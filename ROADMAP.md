@@ -74,6 +74,7 @@
 | 2026-11-28 | Phase 2.1 Copy/reuse page key across web and Android (#85) | Done (Android device QA pending) |
 | 2026-11-28 | Phase 4.2 Accessibility pass on the developer card (#86) | Done (web); Android TalkBack pass pending |
 | 2026-11-28 | Phase 4.4 Cloud Mode security review (docs/security-review-cloud-mode.md) | Done, two non-blocking follow-ups |
+| 2026-11-29 | Phase 1.3 First release on the new line: **v0.1.1** published (v0.1.0 already existed from Nov 26) with APKs, AAB, desktop installers, checksums, updater manifest | Done |
 
-**Waiting on the owner or hardware:** v0.1.0 release publish go-ahead, custom domain (cost), payment buttons (merchant account), NFC writing (hardware), Google Play listing (paid account), device-QA run on a real phone.
+**Waiting on the owner or hardware:** custom domain (cost), payment buttons (merchant account), NFC writing (hardware), Google Play listing (paid account), device-QA run on a real phone.
 **Next, not blocked:** landing page refresh, Cloud Mode security review, localization review.
