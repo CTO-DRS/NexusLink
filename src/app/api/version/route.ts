@@ -9,7 +9,7 @@ import { readEnterprisePolicy, isValidSemver, semverGte } from "@/lib/enterprise
 // سجل الإصدارات = GitHub Releases للمستودع العام (كاش 10 دقائق) — بلا
 // مفاتيح API — مُتحداً مع التاريخ المحلي (البعيد يفوز عند التعارض) وفشل الجلب
 // (أوفلاين/معدل) يعيد قائمة من الإصدار المحلي وحده.
-const CURRENT = "0.1.0"
+const CURRENT = "0.1.1"
 const RELEASES_API = "https://api.github.com/repos/CTO-DRS/NexusLink/releases?per_page=12"
 
 type HistoryEntry = { version: string; tag: string; date: string; items: string[] }
@@ -21,6 +21,16 @@ function localHistory(): HistoryEntry[] {
   return [
     {
       version: CURRENT,
+      tag: "v0.1.1",
+      date: "2026-11-29",
+      items: [
+        "الوضع السحابي الاختياري (مُعطَّل افتراضيًا) على الويب وأندرويد: صفحة روابط مستضافة مع إحصاءات وتصدير جهات الاتصال",
+        "بطاقة المطوّر: رمز QR للحسابات، مشاركة، حفظ جهة الاتصال، لافتات مجدولة، ثلاثة مظاهر",
+        "حدود معدّل للخدمة المستضافة وتصدير JSON، وتحسينات إتاحة الوصول",
+      ],
+    },
+    {
+      version: "0.1.0",
       tag: "v0.1.0",
       date: "2026-11-26",
       items: [
