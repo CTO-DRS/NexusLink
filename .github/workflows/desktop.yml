@@ -156,8 +156,9 @@ jobs:
             throw "installer hung (a step waits for user input)"
           }
           Write-Host "installer exit code $($p.ExitCode)"
-          $exe = Get-ChildItem "$env:LOCALAPPDATA","$env:ProgramFiles" -Recurse -Filter "NexusLink.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
-          if (-not $exe) { throw "NexusLink.exe not found after install" }
+          # الملف التنفيذي باسم حزمة cargo (nexuslink-desktop.exe) في %LOCALAPPDATA%\NexusLink
+          $exe = Get-ChildItem "$env:LOCALAPPDATA\NexusLink" -Filter "*.exe" -ErrorAction SilentlyContinue | Where-Object { $_.Name -notmatch "uninstall|node" } | Select-Object -First 1
+          if (-not $exe) { Get-ChildItem "$env:LOCALAPPDATA\NexusLink" -ErrorAction SilentlyContinue | Format-Table Name,Length; throw "app exe not found after install" }
           Write-Host "installed at $($exe.FullName)"
           "NEXUS_EXE=$($exe.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Append
       - name: Firewall rule present
