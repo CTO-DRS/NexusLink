@@ -144,16 +144,16 @@ fn save_as_dialog(app: &AppHandle, rel_path: &str, file_name: &str) {
 fn open_in_file_manager(path: PathBuf) {
     #[cfg(windows)]
     {
-        let _ = std::process::Command::new("explorer").arg(format!("/select,{}", path.display())).spawn();
+        let _ = crate::winproc::cmd("explorer").arg(format!("/select,{}", path.display())).spawn();
     }
     #[cfg(target_os = "macos")]
     {
-        let _ = std::process::Command::new("open").args(["-R", &path.display().to_string()]).spawn();
+        let _ = crate::winproc::cmd("open").args(["-R", &path.display().to_string()]).spawn();
     }
     #[cfg(target_os = "linux")]
     {
         let dir = path.parent().map(|p| p.to_path_buf()).unwrap_or(path.clone());
-        let _ = std::process::Command::new("xdg-open").arg(dir).spawn();
+        let _ = crate::winproc::cmd("xdg-open").arg(dir).spawn();
     }
 }
 

@@ -82,7 +82,19 @@ class QrPayload {
   final int ts;
   final String? pairToken;
 
-  const QrPayload({required this.host, required this.port, required this.secret, required this.name, required this.ts, this.pairToken});
+  /// عناوين بديلة للكمبيوتر نفسه (محولات أخرى) مرتبة بالأفضلية — تُجرَّب إن
+  /// فشل [host] (مثلًا حين يكون host محول VPN). حقل إضافي: QR القديم بلا hosts.
+  final List<String> altHosts;
+
+  const QrPayload({
+    required this.host,
+    required this.port,
+    required this.secret,
+    required this.name,
+    required this.ts,
+    this.pairToken,
+    this.altHosts = const [],
+  });
 
   static QrPayload? tryParse(String raw) {
     final j = _tryJson(raw);
@@ -99,7 +111,17 @@ class QrPayload {
       name: (j['name'] as String?) ?? 'NexusLink PC',
       ts: (j['ts'] as num?)?.toInt() ?? 0,
       pairToken: j['pair'] is String && (j['pair'] as String).isNotEmpty ? j['pair'] as String : null,
+      altHosts: _altHosts(j['hosts'], host),
     );
+  }
+
+  static List<String> _altHosts(Object? raw, String primary) {
+    if (raw is! List) return const [];
+    final out = <String>[];
+    for (final h in raw) {
+      if (h is String && h.isNotEmpty && h != primary && !out.contains(h) && out.length < 4) out.add(h);
+    }
+    return out;
   }
 
   /// يقبل نص JSON الصريح، أو أي نص يحتوي كائن JSON بين محارف أخرى.

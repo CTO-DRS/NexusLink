@@ -49,14 +49,18 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen> {
     return ok;
   }
 
-  void _connectFromQr(QrPayload qr) {
+  Future<void> _connectFromQr(QrPayload qr) async {
     final mode = qr.port == NexusPorts.rest ? AccessMode.direct : AccessMode.gateway;
-    _connect(
-      // G1 — رمز البوابة الإلزامي يصل مع QR ويُرسل بكل طلب
-      ServerEndpoint(host: qr.host, port: qr.port, mode: mode, pairToken: qr.pairToken),
-      qr.name,
-      secret: qr.secret,
-    );
+    // العنوان الأساسي ثم البدائل (محولات أخرى للكمبيوتر نفسه — VPN/افتراضي)
+    for (final host in [qr.host, ...qr.altHosts]) {
+      final ok = await _connect(
+        // G1 — رمز البوابة الإلزامي يصل مع QR ويُرسل بكل طلب
+        ServerEndpoint(host: host, port: qr.port, mode: mode, pairToken: qr.pairToken),
+        qr.name,
+        secret: qr.secret,
+      );
+      if (ok || !mounted) return;
+    }
   }
 
   void _connectDiscovered(DiscoveredServer s) {
@@ -77,7 +81,7 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen> {
       );
       return;
     }
-    _connectFromQr(qr);
+    await _connectFromQr(qr);
   }
 
   Future<void> _connectManual() async {
@@ -99,11 +103,17 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen> {
         setState(() => _manualBusy = false);
         return;
       }
+      // البوابة ردّت وتطلب الرمز: لا معنى لتجربة 3000 (مغلق على الشبكة أصلًا)
+      if ((ref.read(connectionProvider).value?.error ?? '').contains('QR')) break;
     }
     setState(() => _manualBusy = false);
     if (mounted) {
+      // G1 — الكمبيوتر رد لكنه يطلب رمز الاقتران: الرسالة الصادقة «امسح QR»
+      // بدل «لم يستجب السيرفر» المضللة (الشبكة سليمة، الناقص هو الرمز).
+      final err = ref.read(connectionProvider).value?.error ?? '';
+      final tokenWall = err.contains('QR');
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('connect.healthFail'.tr())),
+        SnackBar(content: Text(tokenWall ? err : 'connect.healthFail'.tr())),
       );
     }
   }
