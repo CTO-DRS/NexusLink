@@ -107,7 +107,7 @@ export async function POST(req: NextRequest) {
         name: String(body.name ?? "هاتف مساعدة").slice(0, 60),
         model: String(body.model ?? "").slice(0, 60),
         kind: ["phone", "tablet", "desktop", "tv"].includes(body.kind) ? body.kind : "phone",
-        ip: String(body.ip ?? "").slice(0, 45) || "غير معروف",
+        ip: String(req.headers.get("x-gw-client-ip") ?? body.ip ?? "").slice(0, 45) || "غير معروف",
         requestedAt: Date.now(),
       }
       s.assistPending = pending
@@ -134,6 +134,7 @@ export async function POST(req: NextRequest) {
       }
       const p = s.assistPending
       if (body.accept !== true) {
+        s.assistOutcome = { pendingId: p.id, state: "denied", at: Date.now(), claimed: false }
         s.assistPending = null
         await audit("assist-deny", `رُفض طلب المساعدة من «${p.name}» بيد المالك`, "warn")
         return NextResponse.json({ ok: true, state: "denied" })
@@ -167,6 +168,7 @@ export async function POST(req: NextRequest) {
       }
       try { ensureDeviceRoot(d.id) } catch { /* معرّف غير قياسي — تجاهل */ }
       s.assistPending = null
+      s.assistOutcome = { pendingId: p.id, state: "accepted", at: Date.now(), claimed: false, deviceId: d.id }
       s.assistSession = { deviceId: d.id, deviceName: d.name, startedAt: Date.now(), via: "short-code" }
       await audit("assist-paired", `اقتران مساعدة مقبول: «${d.name}» — جلسة نشطة قابلة للقطع بضغطة`)
       await recordPairMetric({ deviceId: d.id, deviceName: d.name, qrToPairMs: Date.now() - s.pairingIssuedAt, reregister })

@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/protocol.dart';
+import '../data/device_identity.dart';
+import '../data/nexus_api.dart';
 import '../data/qr_scanner.dart';
 import '../domain/models.dart';
 import '../state/control_providers.dart';
@@ -20,6 +22,7 @@ class ConnectScreen extends ConsumerStatefulWidget {
 class _ConnectScreenState extends ConsumerState<ConnectScreen> {
   final _ipCtrl = TextEditingController();
   final _portCtrl = TextEditingController(text: '${NexusPorts.gateway}');
+  final _codeCtrl = TextEditingController();
   bool _manualBusy = false;
 
   @override
@@ -34,6 +37,7 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen> {
   void dispose() {
     _ipCtrl.dispose();
     _portCtrl.dispose();
+    _codeCtrl.dispose();
     super.dispose();
   }
 
@@ -91,6 +95,14 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen> {
     FocusScope.of(context).unfocus();
     setState(() => _manualBusy = true);
 
+    // §46.و — رمز المساعدة (6 أرقام) بدل QR: موافقة المالك على الكمبيوتر تسلّم رمز البوابة
+    final code = _codeCtrl.text.trim();
+    if (code.isNotEmpty) {
+      await _connectWithAssistCode(host, port, code);
+      if (mounted) setState(() => _manualBusy = false);
+      return;
+    }
+
     // اكتشاف النمط تلقائيًا: جرّب المنفذ المُدخل كبوابة، وإن فشل جرّب 3000 مباشرة
     final candidates = <ServerEndpoint>[
       ServerEndpoint(host: host, port: port, mode: port == NexusPorts.rest ? AccessMode.direct : AccessMode.gateway),
@@ -116,6 +128,55 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen> {
         SnackBar(content: Text(tokenWall ? err : 'connect.healthFail'.tr())),
       );
     }
+  }
+
+  Future<void> _connectWithAssistCode(String host, int port, String code) async {
+    void say(String msg) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(msg)));
+    }
+
+    if (!RegExp(r'^\d{6}$').hasMatch(code)) {
+      say('connect.assistBadCode'.tr());
+      return;
+    }
+    final api = NexusApi(ServerEndpoint(host: host, port: port, mode: AccessMode.gateway));
+    final me = await DeviceIdentity.load();
+    final String pendingId;
+    try {
+      pendingId = await api.assistRequest(code: code, name: me.name, model: me.model);
+    } on ApiException catch (e) {
+      say(e.message);
+      return;
+    } catch (_) {
+      say('connect.healthFail'.tr());
+      return;
+    }
+    say('connect.assistWaiting'.tr());
+    final deadline = DateTime.now().add(const Duration(minutes: 2));
+    while (mounted && DateTime.now().isBefore(deadline)) {
+      await Future<void>.delayed(const Duration(milliseconds: 1500));
+      final ({String state, String? pairToken}) st;
+      try {
+        st = await api.assistStatus(pendingId);
+      } catch (_) {
+        continue; // انقطاع لحظي — نعيد المحاولة حتى المهلة
+      }
+      if (st.state == 'pending') continue;
+      if (st.state == 'accepted' && st.pairToken != null) {
+        _codeCtrl.clear();
+        await _connect(
+          ServerEndpoint(host: host, port: port, mode: AccessMode.gateway, pairToken: st.pairToken),
+          host,
+        );
+        return;
+      }
+      say(st.state == 'denied' ? 'connect.assistDenied'.tr() : 'connect.assistExpired'.tr());
+      return;
+    }
+    say('connect.assistExpired'.tr());
   }
 
   @override
@@ -217,6 +278,18 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen> {
                       ),
                     ),
                   ],
+                ),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: _codeCtrl,
+                  keyboardType: TextInputType.number,
+                  maxLength: 6,
+                  decoration: InputDecoration(
+                    labelText: 'connect.assistCode'.tr(),
+                    helperText: 'connect.assistHint'.tr(),
+                    helperMaxLines: 2,
+                    counterText: '',
+                  ),
                 ),
                 const SizedBox(height: 10),
                 FilledButton.icon(

@@ -390,6 +390,10 @@ function pairGateHttp(req, res, reqUrl) {
   }
   let u
   try { u = new URL(reqUrl, "http://gw") } catch { u = new URL("/", "http://gw") }
+  // §46.و — الاستثناء الوحيد بلا رمز: باب «رمز المساعدة» للهاتف (POST إلى REST،
+  // غير مرحّل، بلا XTransformPort). الرمز نفسه لا يُسلَّم إلا بعد موافقة المالك
+  // على الكمبيوتر — والتخمين محدود بسقف §46.د في المسار نفسه.
+  if (!relayed(req) && req.method === "POST" && u.pathname === "/api/devices/assist/claim" && !u.searchParams.has("XTransformPort")) return true
   const cand = pairCandidate(req, u)
   if (pair && cand && tokenMatches(cand, pair.token)) { pairFails.delete(ip); return true }
   const lockMs = pairLockedMs(ip)
