@@ -93,7 +93,7 @@ bunx @tauri-apps/cli@^2 build --bundles "dmg app" --config '{"bundle":{"external
 > `CMAKE_POLICY_VERSION_MINIMUM=3.5` — CMake 4 أزال توافق <3.5 وlibopus المضمن قديم.
 
 النواتج في `apps/desktop/src-tauri/target/release/bundle/`:
-`nsis/NexusLink_1.1.0_x64-setup.exe` · `msi/NexusLink_1.1.0_x64_en-US.msi` ·
+`nsis/NexusLink_0.1.0_x64-setup.exe` · `msi/NexusLink_0.1.0_x64_en-US.msi` ·
 `appimage/*.AppImage` · `deb/*.deb` · `dmg/*.dmg`.
 
 ### نسخة Portable ZIP (ويندوز)
@@ -184,13 +184,13 @@ codesign --deep --force --options runtime \
   --sign "Developer ID Application: …" NexusLink.app
 
 # Notarization عبر notarytool ثم staple:
-xcrun notarytool submit NexusLink_1.1.0_aarch64.dmg \
+xcrun notarytool submit NexusLink_0.1.0_aarch64.dmg \
   --key ~/AuthKey.p8 --key-id KEYID --issuer ISSUERID --wait
-xcrun stapler staple NexusLink_1.1.0_aarch64.dmg
+xcrun stapler staple NexusLink_0.1.0_aarch64.dmg
 
 # تحقق نهائي:
 spctl -a -vv -t install NexusLink.app
-stapler validate NexusLink_1.1.0_aarch64.dmg
+stapler validate NexusLink_0.1.0_aarch64.dmg
 ```
 
 > حدود صادقة: بلا حساب مدفوع يبقى Gatekeeper يحذر — موثق في §15 من العقد.
@@ -234,7 +234,7 @@ curl -sL https://github.com/CTO-DRS/NexusLink/releases/latest/download/latest.js
 
 1. **أصول إصدار منشور لا تُستبدل** — تواقيع latest.json مبنية على محتواها.
 2. الوسم فقط يُنشئ إصدارًا جديدًا تلقائيًا (draft أولًا، مراجعة ثم Publish).
-3. تحديث `latest.json` يدويًا (بعد استبدال قسري): `scripts/build-latest-json.sh`
+3. `latest.json` يُولَّد ويُرفع آليًا في `release.yml` (وظيفة release) من توقيعات البناء
    (يتطلب المفتاح الخاص محليًا — عند فقدانه استخدم مسار الوسم في CI).
 4. الملفات الأربعة للإصدار تُعدّل معًا (جدول أعلى الملف) — أي اختلاف = فشل
    فحص E2E التعاقدي (توحيد الإصدار).

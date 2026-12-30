@@ -8,7 +8,7 @@ name: Release — NexusLink (5 platforms)
 #   iOS     : IPA (بلا توقيع — يتطلب حساب Apple)
 # الإرفاق بالـ Release تلقائي على وسوم v*؛ وعند workflow_dispatch البناء
 # يُنتج artifacts فقط ما لم تُفعَّل مدخل attach_to_release صراحةً
-# (حماية: لا تُستبدل أصول إصدار منشور موقّع بالخطأ — نمط v1.0.0/v1.1.0).
+# (حماية: لا تُستبدل أصول إصدار منشور موقّع بالخطأ).
 #
 # G9 — أمان الإصدار: كل خطوة تُنشئ/ترفع إلى Release تعمل على مسودة (draft) حصرًا.
 #   · وظيفة prepare-release تُنشئ مسودة الوسم مرة واحدة قبل أي رفع (لا سباق
@@ -344,7 +344,7 @@ jobs:
             apps/desktop/src-tauri/target/release/bundle/**/*.AppImage
             apps/desktop/src-tauri/target/release/bundle/**/*.deb
             # ‏.exe محصورة بمخرجات NSIS حصرًا — الموارد (مثبّت vcam داخل AppDir/nsis staging)
-            # ‌ لا تُرفع أصلًا (كانت سبب سباق الإرفاق 404 بين الوظائف — v1.1.0-fix1)
+            # ‌ لا تُرفع أصلًا (كانت سبب سباق الإرفاق 404 بين الوظائف)
             apps/desktop/src-tauri/target/release/bundle/nsis/*.exe
             apps/desktop/src-tauri/target/release/bundle/**/*.msi
             apps/desktop/src-tauri/target/release/bundle/**/*.dmg
@@ -534,7 +534,7 @@ jobs:
           import glob, json, os
           from datetime import datetime, timezone
 
-          tag = os.environ["GITHUB_REF_NAME"]            # v1.0.0 | v1.1.0-fix1
+          tag = os.environ["GITHUB_REF_NAME"]            # v0.1.0 | v0.1.1
           # الإصدار من البيئة الموحدة VERSION (تطابق الملفات الأربعة) — لاحقة الوسم
           # (fix1 مثلاً) اسم وسم بناء CI فقط بعد فشل جولة، ولا تدخل إصدار المحدّث أبدًا
           # (وإلا لتقرأ latest.json ‏1.1.0-fix1 وهو أقل من 1.1.0 في semver — كسر ترقية)
