@@ -65,6 +65,12 @@ jobs:
       - name: Bridges bind loopback only (P0)
         run: node scripts/bridge-bind-check.mjs
 
+      - name: Windows — no console windows from subprocesses (winproc::cmd)
+        run: node scripts/win-console-check.mjs
+
+      - name: QR LAN address picks Wi-Fi over VPN/virtual adapters
+        run: bun scripts/lan-ip-check.mjs
+
       - name: P1 discovery beacon E2E (pcId + whitelisted UDP beacon)
         run: node scripts/discovery-beacon-e2e.mjs
 
