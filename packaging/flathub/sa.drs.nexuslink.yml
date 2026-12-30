@@ -32,7 +32,7 @@ modules:
       - type: file
         only-arches: [x86_64]   # صدق: لا بناء aarch64 Linux منشور (dmg أندرويد/ماك فقط)
         url: https://github.com/CTO-DRS/NexusLink/releases/download/v0.1.0/NexusLink_0.1.0_amd64.AppImage
-        sha256: 57e5c5d7b36e370bee75b67a90ab7c6436e09bb23c922e649b5b34b16ac26e75 # من SHA256SUMS.txt الحية لإصدار v0.1.0 (بوابة هـ تتحقق حيًّا)
+        sha256: fd30d0111174d867a1b562dc96fcf21e707cc4f00640279f86a6fbac4d67c759 # من SHA256SUMS.txt الحية لإصدار v0.1.0 (بوابة هـ تتحقق حيًّا)
         x-checker-data:
           type: github-releases
           url: https://api.github.com/repos/CTO-DRS/NexusLink/releases
