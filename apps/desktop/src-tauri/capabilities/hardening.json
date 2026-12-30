@@ -1,0 +1,13 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "hardening-local",
+  "description": "FA-19 — نوافذ المحتوى المحلي (سياق local): splash تحصي أحداث الحالة (desktop://status عبر core:event) و lock تتحقق بـ PIN/بيومتري (مجموعة lock). بعد إضافة بيان صلاحيات التطبيق (permissions/) يصبح حارس ACL فعّالًا للمحلي أيضًا (has_app_manifest) — أي أمر من هاتين النافذتين يُمنح هنا صراحة أو يُرفض. حوار الحفظ انتقل إلى main-remote-ipc حيث مستدعيه الفعلي (أصل بعيد).",
+  "windows": [
+    "splash",
+    "lock"
+  ],
+  "permissions": [
+    "core:event:default",
+    "lock"
+  ]
+}

@@ -1,0 +1,384 @@
+/* FA-18 (تكليف 45): الخط مستضاف محليًا — صفر طلب خارجي (كان @import من fonts.googleapis.com
+ * يسرب كل تحميل واجهة إلى غوغل وينقض عقد «صفر بايت يغادر جهازك») */
+@import "./fonts.css";
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--nexus-font);
+  --font-mono: var(--nexus-font-mono);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+:root {
+  --radius: 0.75rem;
+  --nexus-font: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, sans-serif;
+  --nexus-font-mono: "Sarasa Mono SC", ui-monospace, monospace;
+  --background: oklch(0.98 0.006 180);
+  --foreground: oklch(0.22 0.02 200);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.22 0.02 200);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.22 0.02 200);
+  --primary: oklch(0.62 0.11 185);
+  --primary-foreground: oklch(0.99 0 0);
+  --secondary: oklch(0.955 0.012 180);
+  --secondary-foreground: oklch(0.3 0.03 200);
+  --muted: oklch(0.955 0.012 180);
+  --muted-foreground: oklch(0.5 0.02 200);
+  --accent: oklch(0.94 0.03 180);
+  --accent-foreground: oklch(0.35 0.05 190);
+  --destructive: oklch(0.577 0.215 25);
+  --border: oklch(0.9 0.012 180);
+  --input: oklch(0.9 0.012 180);
+  --ring: oklch(0.62 0.11 185);
+  --chart-1: oklch(0.62 0.11 185);
+  --chart-2: oklch(0.72 0.13 75);
+  --chart-3: oklch(0.55 0.15 25);
+  --chart-4: oklch(0.68 0.13 320);
+  --chart-5: oklch(0.75 0.12 130);
+  --sidebar: oklch(1 0 0);
+  --sidebar-foreground: oklch(0.22 0.02 200);
+  --sidebar-primary: oklch(0.62 0.11 185);
+  --sidebar-primary-foreground: oklch(0.99 0 0);
+  --sidebar-accent: oklch(0.955 0.012 180);
+  --sidebar-accent-foreground: oklch(0.3 0.03 200);
+  --sidebar-border: oklch(0.9 0.012 180);
+  --sidebar-ring: oklch(0.62 0.11 185);
+}
+
+.dark {
+  --background: oklch(0.17 0.015 220);
+  --foreground: oklch(0.95 0.008 180);
+  --card: oklch(0.215 0.018 215);
+  --card-foreground: oklch(0.95 0.008 180);
+  --popover: oklch(0.225 0.018 215);
+  --popover-foreground: oklch(0.95 0.008 180);
+  --primary: oklch(0.7 0.115 182);
+  --primary-foreground: oklch(0.16 0.02 220);
+  --secondary: oklch(0.27 0.02 215);
+  --secondary-foreground: oklch(0.95 0.008 180);
+  --muted: oklch(0.27 0.02 215);
+  --muted-foreground: oklch(0.68 0.015 200);
+  --accent: oklch(0.3 0.03 200);
+  --accent-foreground: oklch(0.95 0.008 180);
+  --destructive: oklch(0.65 0.19 25);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 14%);
+  --ring: oklch(0.7 0.115 182);
+  --chart-1: oklch(0.7 0.115 182);
+  --chart-2: oklch(0.78 0.13 75);
+  --chart-3: oklch(0.62 0.16 25);
+  --chart-4: oklch(0.72 0.13 320);
+  --chart-5: oklch(0.76 0.12 130);
+  --sidebar: oklch(0.215 0.018 215);
+  --sidebar-foreground: oklch(0.95 0.008 180);
+  --sidebar-primary: oklch(0.7 0.115 182);
+  --sidebar-primary-foreground: oklch(0.16 0.02 220);
+  --sidebar-accent: oklch(0.27 0.02 215);
+  --sidebar-accent-foreground: oklch(0.95 0.008 180);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.7 0.115 182);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+}
+
+.nexus-font {
+  font-family: var(--nexus-font);
+}
+
+/* elegant slim scrollbars */
+.nexus-scroll::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.nexus-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.nexus-scroll::-webkit-scrollbar-thumb {
+  background: oklch(0.6 0.02 200 / 35%);
+  border-radius: 8px;
+}
+.nexus-scroll::-webkit-scrollbar-thumb:hover {
+  background: oklch(0.62 0.11 185 / 60%);
+}
+
+@keyframes nexus-pulse-ring {
+  0% { box-shadow: 0 0 0 0 oklch(0.7 0.115 182 / 45%); }
+  70% { box-shadow: 0 0 0 9px oklch(0.7 0.115 182 / 0%); }
+  100% { box-shadow: 0 0 0 0 oklch(0.7 0.115 182 / 0%); }
+}
+.nexus-live {
+  animation: nexus-pulse-ring 2.2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+@keyframes nexus-float-up {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.nexus-enter {
+  animation: nexus-float-up 0.35s ease-out both;
+}
+
+@keyframes nexus-call-pulse {
+  0% { box-shadow: 0 0 0 0 oklch(0.72 0.17 155 / 50%); }
+  70% { box-shadow: 0 0 0 16px oklch(0.72 0.17 155 / 0%); }
+  100% { box-shadow: 0 0 0 0 oklch(0.72 0.17 155 / 0%); }
+}
+.nexus-call-pulse {
+  animation: nexus-call-pulse 1.6s ease-out infinite;
+}
+
+/* ===== المرحلة 6: التحكم عن بُعد ===== */
+@keyframes nexus-ripple {
+  0% { opacity: 0.9; transform: translate(-50%, -50%) scale(0.2); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(2.4); }
+}
+.nexus-ripple {
+  animation: nexus-ripple 0.7s ease-out forwards;
+}
+@keyframes nexus-laser-glow {
+  0%, 100% { box-shadow: 0 0 10px 3px rgba(239, 68, 68, 0.85), 0 0 26px 10px rgba(239, 68, 68, 0.35); }
+  50% { box-shadow: 0 0 14px 5px rgba(239, 68, 68, 1), 0 0 34px 14px rgba(239, 68, 68, 0.45); }
+}
+.nexus-laser {
+  animation: nexus-laser-glow 0.5s ease-in-out infinite;
+}
+@keyframes nexus-caret-blink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+.nexus-caret {
+  animation: nexus-caret-blink 1.05s step-end infinite;
+}
+@keyframes nexus-media-bar {
+  0%, 100% { transform: scaleY(0.35); }
+  50% { transform: scaleY(1); }
+}
+.nexus-eqbar {
+  transform-origin: bottom;
+  animation: nexus-media-bar 0.9s ease-in-out infinite;
+}
+@keyframes nexus-packet-fly {
+  0% { opacity: 0; transform: translateY(14px) scale(0.8); }
+  30% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-34px) scale(1.05); }
+}
+.nexus-packet {
+  animation: nexus-packet-fly 1.6s ease-out forwards;
+}
+.nexus-touchpad {
+  background-image: radial-gradient(circle at 1px 1px, oklch(0.6 0.02 200 / 22%) 1px, transparent 0);
+  background-size: 14px 14px;
+  touch-action: none;
+}
+.nexus-cursor-shadow {
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.45));
+}
+
+@keyframes nexus-kenburns {
+  0% { transform: scale(1) translate(0, 0); }
+  50% { transform: scale(1.07) translate(-1.2%, 1%); }
+  100% { transform: scale(1) translate(0, 0); }
+}
+.nexus-kenburns {
+  animation: nexus-kenburns 18s ease-in-out infinite;
+}
+
+/* ===== المرحلة 11: التلميع — الإتاحة والأدوات ===== */
+
+/* تباين عالٍ */
+html.contrast-high {
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.05 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.05 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.05 0 0);
+  --secondary: oklch(0.96 0 0);
+  --secondary-foreground: oklch(0.05 0 0);
+  --muted: oklch(0.96 0 0);
+  --muted-foreground: oklch(0.25 0 0);
+  --accent: oklch(0.94 0 0);
+  --accent-foreground: oklch(0.05 0 0);
+  --border: oklch(0.35 0 0);
+  --input: oklch(0.3 0 0);
+  --primary: oklch(0.5 0.13 182);
+  --primary-foreground: oklch(1 0 0);
+  --ring: oklch(0.35 0.1 182);
+}
+html.contrast-high.dark {
+  --background: oklch(0.02 0 0);
+  --foreground: oklch(1 0 0);
+  --card: oklch(0.08 0 0);
+  --card-foreground: oklch(1 0 0);
+  --popover: oklch(0.08 0 0);
+  --popover-foreground: oklch(1 0 0);
+  --secondary: oklch(0.16 0 0);
+  --secondary-foreground: oklch(1 0 0);
+  --muted: oklch(0.16 0 0);
+  --muted-foreground: oklch(0.85 0 0);
+  --accent: oklch(0.2 0 0);
+  --accent-foreground: oklch(1 0 0);
+  --border: oklch(0.8 0 0);
+  --input: oklch(0.85 0 0);
+  --primary: oklch(0.85 0.14 182);
+  --primary-foreground: oklch(0.02 0 0);
+  --ring: oklch(0.85 0.14 182);
+}
+html.contrast-high .border,
+html.contrast-high [class*="border"] {
+  border-color: var(--border) !important;
+}
+html.contrast-high .bg-gradient-to-b,
+html.contrast-high .bg-gradient-to-br,
+html.contrast-high .bg-gradient-to-t {
+  background-image: none !important;
+}
+
+/* تقليل الحركة */
+html.motion-reduced *,
+html.motion-reduced *::before,
+html.motion-reduced *::after {
+  animation-duration: 0.001s !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001s !important;
+  scroll-behavior: auto !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  html:not(.motion-full) *,
+  html:not(.motion-full) *::before,
+  html:not(.motion-full) *::after {
+    animation-duration: 0.001s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001s !important;
+  }
+}
+
+/* رابط تخطي إلى المحتوى (قارئ الشاشة) */
+.nexus-skip-link {
+  position: fixed;
+  top: -48px;
+  inset-inline-start: 50%;
+  transform: translateX(50%);
+  z-index: 999;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  padding: 0.5rem 1rem;
+  border-radius: 0.75rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  transition: top 0.2s ease;
+}
+.nexus-skip-link:focus-visible {
+  top: 8px;
+}
+
+/* حلقات التركيز مرئية دائمًا (M1.4 — عقد §31.ب.2) — وتشتد في وضع قارئ الشاشة */
+*:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+html[data-sr="on"] *:focus-visible {
+  outline: 3px solid var(--ring) !important;
+  outline-offset: 2px !important;
+}
+
+/* الطرفية CLI */
+.nexus-term {
+  background: oklch(0.14 0.015 220);
+  color: oklch(0.92 0.01 180);
+  font-family: var(--nexus-font-mono);
+  font-size: 12.5px;
+  line-height: 1.75;
+}
+.nexus-term .t-ok { color: oklch(0.78 0.15 150); }
+.nexus-term .t-err { color: oklch(0.72 0.19 25); }
+.nexus-term .t-dim { color: oklch(0.62 0.02 220); }
+.nexus-term .t-warn { color: oklch(0.8 0.13 75); }
+.nexus-term .t-cmd { color: oklch(0.85 0.12 182); }
+.nexus-term-scroll::-webkit-scrollbar { width: 6px; }
+.nexus-term-scroll::-webkit-scrollbar-thumb { background: oklch(0.5 0.02 220 / 50%); border-radius: 6px; }
+
+/* شبكة مصفوفة البناء */
+.nexus-matrix { border-collapse: separate; border-spacing: 0; }
+
+/* ===== Download site (R5-download-site) ===== */
+@keyframes dash {
+  to { stroke-dashoffset: -28; }
+}
+
+/* ===== تكليف 49 (M1 PERF) — نظام reveal بالـCSS حصرًا (إزاحة framer-motion عن مسار الإقلاع) =====
+   نفس لغة الحركة السابقة (opacity+y، تأخيرات متدرجة) بلا مكتبة — البداية مخفية
+   وتُشغّل عند الدخول في المنظر (IntersectionObserver) أو فورًا (load)،
+   مع احترام تفضيل تقليل الحركة الموجود في المنصة (html.motion-reduced + النظامي). */
+.nx-reveal { opacity: 0; transform: translateY(14px); }
+.nx-reveal-in { animation: nx-reveal-in 0.45s cubic-bezier(0.22, 0.61, 0.36, 1) both; }
+@keyframes nx-reveal-in {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+html.motion-reduced .nx-reveal,
+html.motion-reduced .nx-reveal-in { opacity: 1 !important; transform: none !important; animation: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .nx-reveal, .nx-reveal-in { opacity: 1 !important; transform: none !important; animation: none !important; }
+}
+
+/* دخول بطاقة إشعارات comms (كان framer x:-40+scale) — بلا خروج متحرك (إغلاق فوري) */
+@keyframes nx-toast-in {
+  from { opacity: 0; transform: translateX(-40px) scale(0.95); }
+  to { opacity: 1; transform: none; }
+}
+.nx-toast-in { animation: nx-toast-in 0.28s cubic-bezier(0.22, 0.61, 0.36, 1) both; }
+html.motion-reduced .nx-toast-in { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .nx-toast-in { animation: none !important; } }
+
+@keyframes nx-aurora {
+  from { transform: translate(-60%, 0) scale(1); opacity: .8; }
+  to { transform: translate(-40%, 14px) scale(1.25); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) { [style*="nx-aurora"] { animation: none !important; } }
+html.motion-reduced [style*="nx-aurora"] { animation: none !important; }
