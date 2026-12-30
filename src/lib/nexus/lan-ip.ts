@@ -45,3 +45,14 @@ export function rankLanIpv4(ifaces: Record<string, IfaceAddr[] | undefined>): st
   cands.sort((x, y) => x.score - y.score || x.order - y.order)
   return [...new Set(cands.map((c) => c.ip))]
 }
+
+/** وصف كل عنوان IPv4 مرشح (للتشخيص): اسم المحول، خاص/عام، افتراضي/VPN — مرتبة كالاختيار. */
+export function describeLanIpv4(ifaces: Record<string, IfaceAddr[] | undefined>): { name: string; address: string; private: boolean; virtual: boolean }[] {
+  const order = rankLanIpv4(ifaces)
+  const out: { name: string; address: string; private: boolean; virtual: boolean }[] = []
+  for (const ip of order) {
+    const name = Object.entries(ifaces).find(([, l]) => (l ?? []).some((a) => a.address === ip))?.[0] ?? ""
+    out.push({ name, address: ip, private: privateRank(ip) <= 2, virtual: VIRTUAL_NAME.test(name) })
+  }
+  return out
+}
