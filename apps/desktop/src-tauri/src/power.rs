@@ -133,7 +133,7 @@ fn detect_platform_mac() -> Option<String> {
 
 #[cfg(target_os = "macos")]
 fn detect_platform_mac() -> Option<String> {
-    let out = std::process::Command::new("ifconfig").output().ok()?;
+    let out = crate::winproc::cmd("ifconfig").output().ok()?;
     let text = String::from_utf8_lossy(&out.stdout);
     let mut iface = String::new();
     for line in text.lines() {
@@ -156,7 +156,7 @@ fn detect_platform_mac() -> Option<String> {
 #[cfg(windows)]
 fn detect_platform_mac() -> Option<String> {
     // الأدق: أول محوّل نشط (Status = Up) عبر PowerShell
-    if let Ok(out) = std::process::Command::new("powershell")
+    if let Ok(out) = crate::winproc::cmd("powershell")
         .args([
             "-NoProfile",
             "-Command",
@@ -170,7 +170,7 @@ fn detect_platform_mac() -> Option<String> {
         }
     }
     // احتياط: getmac CSV (أول MAC صالح)
-    if let Ok(out) = std::process::Command::new("getmac").args(["/fo", "csv", "/nh"]).output() {
+    if let Ok(out) = crate::winproc::cmd("getmac").args(["/fo", "csv", "/nh"]).output() {
         let s = String::from_utf8_lossy(&out.stdout);
         for line in s.lines() {
             for cell in line.split(',') {
@@ -202,7 +202,7 @@ pub fn detect_mac() -> Option<String> {
 // ---------------------------------------------------------------------------
 
 fn run(cmd: &str, args: &[&str]) -> Result<(), String> {
-    std::process::Command::new(cmd)
+    crate::winproc::cmd(cmd)
         .args(args)
         .spawn()
         .map(|_| ())
@@ -416,6 +416,15 @@ pub fn power_cancel(app: AppHandle) -> bool {
 
 /// عنوان MAC الفعلي لهذا الكمبيوتر — يُبث عبر desktop:register (إعلان للأجهزة الموثوقة)
 #[tauri::command]
-pub fn system_mac() -> String {
+pub async fn system_mac() -> String {
+    // خيط خلفي: الأوامر المتزامنة في Tauri تعمل على خيط الواجهة، وهذا الأمر
+    // يشغّل عمليات/شبكة قد تأخذ ثواني فتتجمّد النافذة («لا يستجيب») — ويندوز خصوصًا.
+    match tauri::async_runtime::spawn_blocking(move || system_mac_blocking()).await {
+        Ok(v) => v,
+        Err(e) => { let _ = &e; String::new() }
+    }
+}
+
+fn system_mac_blocking() -> String {
     detect_mac().unwrap_or_default()
 }

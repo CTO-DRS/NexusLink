@@ -36,7 +36,16 @@ fn probe_tcp(port: u16) -> (bool, u128) {
 }
 
 #[tauri::command]
-pub fn diag_sidecar_ports() -> serde_json::Value {
+pub async fn diag_sidecar_ports() -> serde_json::Value {
+    // خيط خلفي: الأوامر المتزامنة في Tauri تعمل على خيط الواجهة، وهذا الأمر
+    // يشغّل عمليات/شبكة قد تأخذ ثواني فتتجمّد النافذة («لا يستجيب») — ويندوز خصوصًا.
+    match tauri::async_runtime::spawn_blocking(move || diag_sidecar_ports_blocking()).await {
+        Ok(v) => v,
+        Err(e) => { let _ = &e; serde_json::json!({ "ok": false, "error": format!("diag_sidecar_ports: {e}") }) }
+    }
+}
+
+fn diag_sidecar_ports_blocking() -> serde_json::Value {
     let ports: Vec<serde_json::Value> = SIDECAR_PORTS
         .iter()
         .map(|(p, role)| {
@@ -106,7 +115,16 @@ fn speed_once(bytes: usize, download: bool) -> Result<f64, String> {
 }
 
 #[tauri::command]
-pub fn diag_speed_test() -> serde_json::Value {
+pub async fn diag_speed_test() -> serde_json::Value {
+    // خيط خلفي: الأوامر المتزامنة في Tauri تعمل على خيط الواجهة، وهذا الأمر
+    // يشغّل عمليات/شبكة قد تأخذ ثواني فتتجمّد النافذة («لا يستجيب») — ويندوز خصوصًا.
+    match tauri::async_runtime::spawn_blocking(move || diag_speed_test_blocking()).await {
+        Ok(v) => v,
+        Err(e) => { let _ = &e; serde_json::json!({ "ok": false, "error": format!("diag_speed_test: {e}") }) }
+    }
+}
+
+fn diag_speed_test_blocking() -> serde_json::Value {
     // مكتمل بالأخطاء بصدق — النواة غير جاهزة (إقلاع) يعيد ok=false
     let down = speed_once(24 * 1024 * 1024, true);
     let up = speed_once(8 * 1024 * 1024, false);

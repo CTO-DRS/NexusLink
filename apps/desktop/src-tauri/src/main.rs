@@ -48,6 +48,7 @@ mod updater;
 // الجولة 4 مرحلة ① (عقد §19) — الشاشة الثانية: النواة النقية + طبقة المنصات
 mod vdisplay;
 mod vdisplay_core;
+mod winproc;
 
 use tauri::{Manager, RunEvent, WindowEvent};
 
