@@ -19,6 +19,7 @@ import { useNexus, fmtSize } from "@/lib/store"
 import dynamic from "next/dynamic"
 import { PairPanel } from "@/components/nexus/pair-panel"
 import { AssistBanner, AssistCodeBlock } from "@/components/nexus/assist-panel"
+import { NetworkDiag } from "@/components/nexus/network-diag"
 
 // تكليف 49 (M1 PERF): HealthPanel يسحب recharts (~374KB) — كسول + مؤجّل حتى بعد
 // حدث load: الهيكل يُرى فورًا، وجلب/تجميع recharts لا ينافس أول رسم.
@@ -212,6 +213,7 @@ function PairDialog() {
             </div>
             {/* §46 — الطريق البديل لمن لا يستطيع المسح (سيناريو العائلة) */}
             <AssistCodeBlock assistCode={assistCode} />
+            <NetworkDiag />
             {step === "scan" ? (
               <Button className="w-full" onClick={confirm} disabled={loading}>
                 {loading ? "جارٍ تبادل المفاتيح…" : "لقد مسحت الرمز — تأكيد الاقتران"}
