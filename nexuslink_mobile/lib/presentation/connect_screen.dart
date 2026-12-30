@@ -7,6 +7,7 @@ import '../data/device_identity.dart';
 import '../data/nexus_api.dart';
 import '../data/qr_scanner.dart';
 import '../domain/models.dart';
+import '../domain/network_hint.dart';
 import '../state/control_providers.dart';
 import '../state/providers.dart';
 
@@ -65,6 +66,18 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen> {
       );
       if (ok || !mounted) return;
     }
+    await _showNetHint(qr.host);
+  }
+
+  /// بعد فشل كل المحاولات: تلميح الشبكة الصادق (بيانات الجوال / Wi-Fi آخر).
+  /// يعيد true إن عرض تلميحًا.
+  Future<bool> _showNetHint(String host) async {
+    final key = netHintKey(await currentNetHint(host));
+    if (key == null || !mounted) return false;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(key.tr()), duration: const Duration(seconds: 8)),
+    );
+    return true;
   }
 
   void _connectDiscovered(DiscoveredServer s) {
@@ -124,6 +137,8 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen> {
       // بدل «لم يستجب السيرفر» المضللة (الشبكة سليمة، الناقص هو الرمز).
       final err = ref.read(connectionProvider).value?.error ?? '';
       final tokenWall = err.contains('QR');
+      if (!tokenWall && await _showNetHint(host)) return;
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(tokenWall ? err : 'connect.healthFail'.tr())),
       );
