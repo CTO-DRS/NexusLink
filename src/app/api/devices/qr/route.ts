@@ -5,6 +5,7 @@ import { deriveAssistCode, ASSIST_CODE_TTL_MS } from "@/lib/nexus/assist-code"
 import crypto from "crypto"
 import os from "node:os"
 import { ensurePairToken } from "@/lib/nexus/pair-token"
+import { pickLanIpv4, rankLanIpv4 } from "@/lib/nexus/lan-ip"
 import { readEnterprisePolicy, resolveEffectivePosture } from "@/lib/enterprise-policy"
 
 export const dynamic = "force-dynamic"
@@ -24,12 +25,9 @@ function isLoopbackHost(h: string): boolean {
   return x === "localhost" || x === "::1" || /^127\.\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(x)
 }
 
-/** أول IPv4 غير داخلي — عنوان الجهاز على الشبكة المحلية (للهاتف). */
+/** عنوان الجهاز على الشبكة المحلية (للهاتف) — خاص RFC1918 أولًا، VPN/افتراضي آخرًا. */
 function lanIpv4(): string | null {
-  for (const list of Object.values(os.networkInterfaces())) {
-    for (const a of list ?? []) if (a && !a.internal && a.family === "IPv4") return a.address
-  }
-  return null
+  return pickLanIpv4(os.networkInterfaces())
 }
 
 /** منفذ البوابة الفعلي: NEXUSLINK_GATEWAY_PORT أو فحص 81 ثم 8180 (تراجع المنافذ المميزة). */
@@ -69,10 +67,16 @@ export async function GET(req: NextRequest) {
 
   // G1 — نافذة سطح المكتب تفتح 127.0.0.1:3000 (والهاتف لا يصل لعنوان حلقي):
   // نعلن عنوان الشبكة المحلية ومنفذ البوابة — الباب الوحيد المفتوح للشبكة.
+  // بدائل: عناوين الكمبيوتر الأخرى (حين يخطئ الترتيب — VPN/محولات افتراضية)؛
+  // الهاتف يجرّبها بالترتيب إن فشل host. إضافي: الهاتف القديم يتجاهلها.
+  let hosts: string[] = []
   if (isLoopbackHost(host)) {
     const lan = lanIpv4()
     const gw = await gatewayPort()
-    if (lan && gw) { host = lan; port = gw }
+    if (lan && gw) {
+      host = lan; port = gw
+      hosts = rankLanIpv4(os.networkInterfaces()).slice(0, 4)
+    }
   }
 
   // G1 — رمز الاقتران الإلزامي يُحمل تلقائيًا في QR (الهاتف يرسله بكل طلب عبر
@@ -94,6 +98,7 @@ export async function GET(req: NextRequest) {
     // G1 — رمز البوابة (x-pair-token / ?pair=) — غيابه = الوصول من الشبكة مغلق
     ...(pairRec ? { pair: pairRec.token } : {}),
     lan: !!pairRec,
+    ...(hosts.length > 1 ? { hosts } : {}),
   }
   const dataUrl = await QRCode.toDataURL(JSON.stringify(payload), {
     width: 320, margin: 1,

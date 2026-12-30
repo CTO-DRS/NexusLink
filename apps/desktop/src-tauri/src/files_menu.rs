@@ -271,7 +271,7 @@ pub fn reveal(path: &str) -> Result<(), String> {
     let p = p.canonicalize().unwrap_or(p);
     #[cfg(target_os = "windows")]
     {
-        std::process::Command::new("explorer")
+        crate::winproc::cmd("explorer")
             .arg(format!("/select,{}", p.to_string_lossy()))
             .spawn()
             .map_err(|e| e.to_string())?;
@@ -279,7 +279,7 @@ pub fn reveal(path: &str) -> Result<(), String> {
     }
     #[cfg(target_os = "macos")]
     {
-        std::process::Command::new("open")
+        crate::winproc::cmd("open")
             .args(["-R", &p.to_string_lossy()])
             .spawn()
             .map_err(|e| e.to_string())?;
@@ -293,7 +293,7 @@ pub fn reveal(path: &str) -> Result<(), String> {
         } else {
             p.parent().map(|x| x.to_path_buf()).unwrap_or(p.clone())
         };
-        let ok = std::process::Command::new("dbus-send")
+        let ok = crate::winproc::cmd("dbus-send")
             .args([
                 "--session", "--dest=org.freedesktop.FileManager1",
                 "--type=method_call", "/org/freedesktop/FileManager1",
@@ -304,7 +304,7 @@ pub fn reveal(path: &str) -> Result<(), String> {
             .spawn()
             .is_ok();
         if !ok {
-            std::process::Command::new("xdg-open")
+            crate::winproc::cmd("xdg-open")
                 .arg(dir)
                 .spawn()
                 .map_err(|e| e.to_string())?;
@@ -471,7 +471,7 @@ fn run_stream(
 fn open_with_default_player(p: &PathBuf) -> Result<(), String> {
     #[cfg(target_os = "windows")]
     {
-        std::process::Command::new("cmd")
+        crate::winproc::cmd("cmd")
             .args(["/C", "start", "", &p.to_string_lossy()])
             .spawn()
             .map_err(|e| e.to_string())?;
@@ -479,7 +479,7 @@ fn open_with_default_player(p: &PathBuf) -> Result<(), String> {
     }
     #[cfg(target_os = "macos")]
     {
-        std::process::Command::new("open")
+        crate::winproc::cmd("open")
             .arg(p)
             .spawn()
             .map_err(|e| e.to_string())?;
@@ -487,7 +487,7 @@ fn open_with_default_player(p: &PathBuf) -> Result<(), String> {
     }
     #[cfg(all(unix, not(target_os = "macos")))]
     {
-        std::process::Command::new("xdg-open")
+        crate::winproc::cmd("xdg-open")
             .arg(p)
             .spawn()
             .map_err(|e| e.to_string())?;
