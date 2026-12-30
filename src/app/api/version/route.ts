@@ -9,7 +9,7 @@ import { readEnterprisePolicy, isValidSemver, semverGte } from "@/lib/enterprise
 // سجل الإصدارات = GitHub Releases للمستودع العام (كاش 10 دقائق) — بلا
 // مفاتيح API — مُتحداً مع التاريخ المحلي (البعيد يفوز عند التعارض) وفشل الجلب
 // (أوفلاين/معدل) يعيد قائمة من الإصدار المحلي وحده.
-const CURRENT = "0.1.2"
+const CURRENT = "0.1.3"
 const RELEASES_API = "https://api.github.com/repos/CTO-DRS/NexusLink/releases?per_page=12"
 
 type HistoryEntry = { version: string; tag: string; date: string; items: string[] }
@@ -21,6 +21,15 @@ function localHistory(): HistoryEntry[] {
   return [
     {
       version: CURRENT,
+      tag: "v0.1.3",
+      date: "2026-12-30",
+      items: [
+        "الهاتف يقول لك السبب لو فشل الاقتران: «لست على Wi-Fi» (بيانات الجوال) أو «شبكة Wi-Fi مختلفة عن الكمبيوتر»",
+        "اختبارات آلية لـ QR متعدد العناوين في الهاتف والخادم، وتنظيف ملاحظات الفحص الثابت",
+      ],
+    },
+    {
+      version: "0.1.2",
       tag: "v0.1.2",
       date: "2026-12-30",
       items: [
