@@ -6,7 +6,7 @@
 // ============================================================
 const {
   Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell,
-  ImageRun, PageBreak, Header, Footer, PageNumber, NumberFormat,
+  ImageRun, Header, Footer, PageNumber, NumberFormat,
   AlignmentType, HeadingLevel, WidthType, BorderStyle, ShadingType,
   SectionType, TableLayoutType, TableOfContents,
 } = require("docx");

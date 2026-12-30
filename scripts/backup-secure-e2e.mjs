@@ -34,7 +34,7 @@ const LIVE_DIR = (() => {
 const {
   sealBackup, openBackup, validatePassphrase, retentionFilter,
   backupFileName, kindFromName, newLocalKey,
-  PBKDF2_ITERATIONS, PASSPHRASE_MIN, RETENTION_LIMITS,
+  PBKDF2_ITERATIONS, PASSPHRASE_MIN,
 } = await import("../src/lib/nexus/backup-secure-core.ts")
 
 const T0 = 1_700_000_000_000
@@ -127,7 +127,6 @@ if (!APP) {
   ok("ب9 تمكين الجدولة 24س", r.status === 200 && r.j?.ok === true)
   r = await postJson("/api/backup-secure", { action: "schedule-tick" })
   ok("ب10 النبضة الأولى أنشأت نسخة مجدولة", r.j?.ran === true && r.j.file?.endsWith("-scheduled.nexusbackup"))
-  let schedFile = r.j?.file
   r = await postJson("/api/backup-secure", { action: "schedule-tick" })
   ok("ب11 النبضة الثانية لا تكرر (داخل النافذة)", r.j?.ran === false)
 

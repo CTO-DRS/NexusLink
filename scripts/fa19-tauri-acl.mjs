@@ -68,7 +68,6 @@ const caps = readdirSync(capDir).filter((x) => x.endsWith('.json')).map((f) => (
   name: f, ...JSON.parse(readFileSync(path.join(capDir, f), 'utf8')),
 }))
 const remoteCap = caps.find((c) => c.remote)
-const localCaps = caps.filter((c) => !c.remote)
 check('FA19/CAP: قدرة واحدة بسياق remote وحيدة (main-remote-ipc)', remoteCap?.identifier === 'main-remote-ipc')
 check('FA19/CAP: remote.urls == http://127.0.0.1:' + restPort + ' — الأصل الدقيق لا نمط واسع',
   remoteCap?.remote?.urls?.length === 1 && remoteCap.remote.urls[0] === `http://127.0.0.1:${restPort}`,

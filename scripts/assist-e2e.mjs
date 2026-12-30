@@ -11,7 +11,6 @@
 //   node scripts/assist-e2e.mjs                                (طور أ حصرًا)
 // خروج 0 = أخضر، 1 = أحمر. القاعدة: جولتان متتاليتان أخضرتان.
 
-import http from "node:http"
 
 let pass = 0
 let fail = 0

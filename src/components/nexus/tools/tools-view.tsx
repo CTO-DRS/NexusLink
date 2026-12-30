@@ -295,7 +295,7 @@ function DiagnosticsTab() {
           session?: { targetId: string; w: number; h: number } | null;
         }>("vdisplay_status")
         let det: string
-        let st: "pass" | "warn" | "fail" | "na" = "na"
+        let st: "pass" | "warn" | "fail" | "na"
         if (r?.platform === "windows") {
           det = r.driverInstalled
             ? `${t("السائق مثبت")} · ${r.driverEnabled ? t("ممكّن") : t("معطّل")} · ${r.modesReady ? t("الأوضاع جاهزة") : t("أوضاع NexusLink غير مكتوبة")} · ${r.virtualActive ? t("الشاشة الافتراضية نشطة") : t("غير نشطة")}`

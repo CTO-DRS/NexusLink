@@ -10,8 +10,7 @@
 //   سليمة حرفيًا (الإضافة قابلة للجمع لا قابلة للكسر).
 // المرحلة د (حدود صادقة): التوثيق موجود — §13 من دليل النشر وعقد §43.
 import { spawnSync } from "node:child_process"
-import { readFileSync, mkdtempSync, writeFileSync, rmSync } from "node:fs"
-import { tmpdir } from "node:os"
+import { readFileSync } from "node:fs"
 import { join } from "node:path"
 
 const ROOT = new URL("..", import.meta.url).pathname

@@ -163,7 +163,7 @@ async function phaseA() {
     ok("A5 x-forwarded-proto=https من البوابة", lastReq.headers["x-forwarded-proto"] === "https")
 
     // SEC: قيمة واردة من العميل تُستبدل حرفيًا
-    const r2 = await httpsJson(GW_TLS_PORT, "/api/ping", { "x-forwarded-proto": "http", "x-gw-client-ip": "9.9.9.9" })
+    await httpsJson(GW_TLS_PORT, "/api/ping", { "x-forwarded-proto": "http", "x-gw-client-ip": "9.9.9.9" })
     ok("A6 قيمة العميل الزائفة تُستبدل بالحقيقة", lastReq.headers["x-forwarded-proto"] === "https" && lastReq.headers["x-gw-client-ip"] !== "9.9.9.9")
 
     // WSS عبر TLS إلى جسر وهمي مسموح

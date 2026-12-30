@@ -36,7 +36,6 @@ const LIVE_DIR = (() => {
 const {
   isJpegBytes, jpegDimensions, sanitizeScanTitle, scanPdfFileName,
   rotatePage, movePage, removePage, isScanRotation,
-  SCAN_MAX_PAGES, SCAN_PAGE_MAX_BYTES,
 } = await import("../src/lib/nexus/scan-core.ts")
 const { buildScanPdf, placeMatrix } = await import("../src/lib/nexus/scan-pdf.ts")
 

@@ -37,9 +37,8 @@ const { registerTsResolve } = await import("../scripts/ts-resolve-hooks.cjs")
 registerTsResolve()
 const {
   isValidLocalKey, inspectPayload, sealPayload, openPayload, sealItemsPure,
-  AT_REST_MARKER, AT_REST_VERSION, AT_REST_IV_BYTES,
+  AT_REST_MARKER, AT_REST_VERSION,
 } = await import("../src/lib/nexus/handoff-crypto.ts")
-const { newLocalKey } = await import("../src/lib/nexus/backup-secure-core.ts")
 
 const b64url = (buf) => Buffer.from(buf).toString("base64url")
 const K1 = b64url(crypto.getRandomValues(new Uint8Array(32)))
@@ -107,7 +106,7 @@ if (!APP) {
   let r = await postJson("/api/handoff", { action: "push", kind: "text", payload: SECRET_TEXT, sourceDevice: "هاتف القفل" })
   const id1 = r.j?.item?.id
   ok("ب1 الدفع يعمل كالعادة (شفافية كاملة)", r.status === 200 && r.j?.ok === true && typeof id1 === "string")
-  const disk1 = readDisk()
+  readDisk()
   const rawDisk1 = fs.existsSync(HANDOFF_FILE) ? fs.readFileSync(HANDOFF_FILE, "utf8") : ""
   ok("ب2 القرص لا يرى النص العاري — مغلف §57 حصرًا", !rawDisk1.includes("R3stLock") && rawDisk1.includes(AT_REST_MARKER), `bytes=${rawDisk1.length}`)
 

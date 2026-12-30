@@ -26,7 +26,6 @@
  */
 import fs from "node:fs"
 import path from "node:path"
-import crypto from "node:crypto"
 
 const ROOT = path.resolve(import.meta.dirname, "..")
 const KIT = path.join(ROOT, "packaging/flathub")

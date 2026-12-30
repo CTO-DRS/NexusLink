@@ -35,10 +35,6 @@ const APP = (() => {
   const i = process.argv.indexOf("--app")
   return i > 0 ? process.argv[i + 1] : "http://127.0.0.1:3000"
 })()
-const LIVE_DIR = (() => {
-  const i = process.argv.indexOf("--dir")
-  return i > 0 ? process.argv[i + 1] : "/tmp/nexuslink-e56-live"
-})()
 
 import fs from "node:fs"
 import path from "node:path"

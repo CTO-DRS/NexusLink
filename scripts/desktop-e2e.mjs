@@ -8,7 +8,6 @@
 // 5) هاتف محاكى عبر البوابة (نفس مسار الوكيل: ?XTransformPort) → beacon → tray=متصل
 // النجاح: كل الفحوص خضراء ثم نظافة المنافذ عند الخروج.
 import { spawn } from "node:child_process"
-import dgram from "node:dgram"
 import os from "node:os"
 import { setTimeout as sleep } from "node:timers/promises"
 
@@ -1065,7 +1064,6 @@ check("R4 §18-ت: ts مُقتطع 32-بت عند العميل والجسر (Dar
     const vRs19 = await fsMod.readFile("apps/desktop/src-tauri/src/vdisplay.rs", "utf8").catch(() => "")
     const mainRs19 = await fsMod.readFile("apps/desktop/src-tauri/src/main.rs", "utf8").catch(() => "")
     const hooks19 = await fsMod.readFile("apps/desktop/src-tauri/installer-hooks.nsh", "utf8").catch(() => "")
-    const rbTs19 = await fsMod.readFile("src/lib/nexus/remote-bridge.ts", "utf8").catch(() => "")
     const dbTsx19 = await fsMod.readFile("src/components/nexus/desktop-bridge.tsx", "utf8").catch(() => "")
     const mediaSvc19 = await fsMod.readFile("nexuslink_mobile/lib/data/media_service.dart", "utf8").catch(() => "")
     const pcScreen19 = await fsMod.readFile("nexuslink_mobile/lib/presentation/pc_screen_screen.dart", "utf8").catch(() => "")
@@ -1238,7 +1236,6 @@ check("R4 §18-ت: ts مُقتطع 32-بت عند العميل والجسر (Dar
         pl[8] = 1
         return Buffer.concat([head, pl])
       }
-      const t0 = Date.now() & 0xffffffff
       udp2.send(penEnc(2, 61, liveReady2.key), 3010, "127.0.0.1") // eraser
       await sleep(120)
       udp2.send(penEnc(4, 62, liveReady2.key), 3010, "127.0.0.1") // finger
@@ -1518,7 +1515,6 @@ check("R4 §18-ت: ts مُقتطع 32-بت عند العميل والجسر (Dar
     // (و) التوثيق + الملفات (نفس نمط §18/§19/§20)
     const rbTs3 = await fsMod.readFile("src/lib/nexus/remote-bridge.ts", "utf8").catch(() => "")
     const dbTsx3 = await fsMod.readFile("src/components/nexus/desktop-bridge.tsx", "utf8").catch(() => "")
-    const coreRs3 = await fsMod.readFile("apps/desktop/src-tauri/src/live_core.rs", "utf8").catch(() => "")
     const execRs3 = await fsMod.readFile("apps/desktop/src-tauri/src/input_exec.rs", "utf8").catch(() => "")
     const gyroRs3 = await fsMod.readFile("apps/desktop/src-tauri/src/gyro.rs", "utf8").catch(() => "")
     const gyroCoreRs3 = await fsMod.readFile("apps/desktop/src-tauri/src/gyro_core.rs", "utf8").catch(() => "")
@@ -4118,7 +4114,6 @@ check("§23: العقد §23 موثق (توحيد الإصدار + ملاحظا�
     check("SEC/live: مصافحة comms بـ Origin محلي — مسموحة بترويسة صريحة", !!own && own.acao === "http://127.0.0.1:8180", `acao=${own?.acao ?? "null"}`)
 
     // بوابة الثقة الحية: سوكِت مجهول → rc:power مرفوض ولا يصل لدور الكمبيوتر
-    const { io: ioSec } = await import("socket.io-client")
     const mkSock = () => io(`http://127.0.0.1:${gwPort}`, { query: { XTransformPort: "3004" }, transports: ["polling"], reconnection: false, timeout: 10000 })
     const waitConnect = (s) => new Promise((res, rej) => { s.once("connect", res); s.once("connect_error", (e) => rej(new Error(e.message))); setTimeout(() => rej(new Error("timeout")), 10000) })
     const secDesk = mkSock(); await waitConnect(secDesk)
@@ -4876,7 +4871,6 @@ check("§23: العقد §23 موثق (توحيد الإصدار + ملاحظا�
       const pcKex1 = await pcKex1P
       const phKex1 = await phKex1P
       const key1Pc = pcKex1 ? await deriveKeyS(syncPc.eph, pcKex1.eph, "pc-office", "galaxy-s24") : null
-      const key1Ph = phKex1 ? await deriveKeyS(syncPh.eph, phKex1.eph, "galaxy-s24", "pc-office") : null
       // الهاتف ينقطع — الكمبيوتر يدفع حافظة مشفرة → sec:nack (peer-offline) = مشغل الصندوق
       syncPh.s.disconnect()
       await sleep(500)
@@ -4985,7 +4979,6 @@ check("§23: العقد §23 موثق (توحيد الإصدار + ملاحظا�
       && contractPerfSrc.includes("rc:ack"), "contract §29")
 
     // ---- (ب) حي: RTT حقيقي عبر البوابة + حرس الإقرارات + النبض ----
-    const { io: ioPerf } = await import("socket.io-client")
     const nrP95 = (arr) => {
       const s = [...arr].sort((a, b) => a - b)
       const r = Math.max(1, Math.ceil(0.95 * s.length))
@@ -5373,7 +5366,6 @@ check("§23: العقد §23 موثق (توحيد الإصدار + ملاحظا�
         setTimeout(() => rej(new Error("timeout sd socket")), 12000)
       })
     }
-    const sdHello = (s) => new Promise((res) => { const t = setTimeout(() => res(null), 6000); s.once("prod:hello", (d) => { clearTimeout(t); res(d) }) })
     const sdReplay = (s, since) => new Promise((res) => {
       const t = setTimeout(() => res(null), 9000)
       s.once("prod:replay", (d) => { clearTimeout(t); res(d) })
@@ -5518,7 +5510,6 @@ check("§23: العقد §23 موثق (توحيد الإصدار + ملاحظا�
       const s = ioPs(url, { path: "/", transports: ["polling"], reconnection: false, timeout: 10000 })
       return new Promise((res, rej) => { s.once("connect", () => res(s)); s.once("connect_error", (e) => rej(new Error(e.message))); setTimeout(() => rej(new Error("timeout ps")), 12000) })
     }
-    const psHello = (s) => new Promise((res) => { const t = setTimeout(() => res(null), 6000); s.once("prod:hello", (d) => { clearTimeout(t); res(d) }) })
     const psReplay = (s, since) => new Promise((res) => { const t = setTimeout(() => res(null), 9000); s.once("prod:replay", (d) => { clearTimeout(t); res(d) }); s.emit("prod:resume", { since }) })
 
     const pre = await mkPs("http://127.0.0.1:3007")

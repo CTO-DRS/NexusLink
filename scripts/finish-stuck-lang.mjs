@@ -3,7 +3,7 @@
 // Same system prompt + same union semantics as scripts/translate-batch-lang.mjs (§31.د.1):
 // writes results into BOTH the progress file and the dict, so the generator's own
 // writeAndLog stays consistent on any future run.
-import { readFileSync, writeFileSync, existsSync } from "node:fs"
+import { readFileSync, writeFileSync } from "node:fs"
 import ZAI from "z-ai-web-dev-sdk"
 
 const LANGS = [

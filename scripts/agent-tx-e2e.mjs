@@ -10,7 +10,6 @@
 import { createHash } from "node:crypto"
 import { createReadStream, createWriteStream, promises as fs } from "node:fs"
 import { Readable } from "node:stream"
-import { pipeline } from "node:stream/promises"
 import http from "node:http"
 import { io } from "socket.io-client"
 
