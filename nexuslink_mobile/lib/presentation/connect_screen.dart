@@ -49,14 +49,18 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen> {
     return ok;
   }
 
-  void _connectFromQr(QrPayload qr) {
+  Future<void> _connectFromQr(QrPayload qr) async {
     final mode = qr.port == NexusPorts.rest ? AccessMode.direct : AccessMode.gateway;
-    _connect(
-      // G1 — رمز البوابة الإلزامي يصل مع QR ويُرسل بكل طلب
-      ServerEndpoint(host: qr.host, port: qr.port, mode: mode, pairToken: qr.pairToken),
-      qr.name,
-      secret: qr.secret,
-    );
+    // العنوان الأساسي ثم البدائل (محولات أخرى للكمبيوتر نفسه — VPN/افتراضي)
+    for (final host in [qr.host, ...qr.altHosts]) {
+      final ok = await _connect(
+        // G1 — رمز البوابة الإلزامي يصل مع QR ويُرسل بكل طلب
+        ServerEndpoint(host: host, port: qr.port, mode: mode, pairToken: qr.pairToken),
+        qr.name,
+        secret: qr.secret,
+      );
+      if (ok || !mounted) return;
+    }
   }
 
   void _connectDiscovered(DiscoveredServer s) {
@@ -77,7 +81,7 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen> {
       );
       return;
     }
-    _connectFromQr(qr);
+    await _connectFromQr(qr);
   }
 
   Future<void> _connectManual() async {
