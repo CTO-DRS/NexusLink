@@ -468,7 +468,7 @@ mod win {
     // ----- حالة السائق من السجل (بلا اعتماد على مخرجات مترجمة) -----
     pub fn driver_status() -> (bool, bool, bool) {
         // (installed, enabled, settings_ok)
-        let out = std::process::Command::new("reg")
+        let out = crate::winproc::cmd("reg")
             .args(["query", r"HKLM\SYSTEM\CurrentControlSet\Enum\ROOT\MttVDD"])
             .output();
         let installed = out.as_ref().map(|o| o.status.success()).unwrap_or(false);
@@ -557,12 +557,12 @@ pub fn vdisplay_status() -> Value {
         let x11 = std::env::var("DISPLAY").map(|v| !v.is_empty()).unwrap_or(false);
         let wayland = std::env::var("WAYLAND_DISPLAY").map(|v| !v.is_empty()).unwrap_or(false);
         let xrandr = if x11 {
-            std::process::Command::new("xrandr").arg("--query").output().map(|o| o.status.success()).unwrap_or(false)
+            crate::winproc::cmd("xrandr").arg("--query").output().map(|o| o.status.success()).unwrap_or(false)
         } else {
             false
         };
         let outs = if x11 {
-            std::process::Command::new("xrandr").arg("--query").output().ok().and_then(|o| {
+            crate::winproc::cmd("xrandr").arg("--query").output().ok().and_then(|o| {
                 let t = String::from_utf8_lossy(&o.stdout).to_string();
                 let m = core::xrandr_mode_name(1080, 2400);
                 Some(core::parse_xrandr_query(&t, &m))
@@ -848,7 +848,7 @@ fn win_disable(_device: &str) -> Result<(), String> {
 // ===========================================================================
 #[cfg(target_os = "linux")]
 fn run_xrandr(args: &[String]) -> Result<String, String> {
-    let out = std::process::Command::new("xrandr")
+    let out = crate::winproc::cmd("xrandr")
         .args(args)
         .output()
         .map_err(|e| format!("xrandr: {e}"))?;
@@ -875,7 +875,7 @@ fn linux_enable(w: u32, h: u32) -> Result<(i32, i32, u32, u32, String), String> 
 
     // cvt → modeline (إن لم يكن وضعنا معرفًا على أي مخرج)
     if !outs.iter().any(|o| o.has_our_mode) && !query.contains(&mode_name) {
-        let cvt = std::process::Command::new("cvt")
+        let cvt = crate::winproc::cmd("cvt")
             .args([w.to_string(), h.to_string(), "60".to_string()])
             .output()
             .map_err(|e| format!("cvt: {e}"))?;

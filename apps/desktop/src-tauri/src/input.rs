@@ -141,7 +141,7 @@ pub fn init() {
 // ---------------------------------------------------------------------------
 #[cfg(target_os = "macos")]
 fn macos_volume(_enigo: &mut Enigo, v: f64) -> Result<(), String> {
-    let out = std::process::Command::new("osascript")
+    let out = crate::winproc::cmd("osascript")
         .args(["-e", &format!("set volume output volume {:.0}", v)])
         .output()
         .map_err(|e| format!("osascript: {e}"))?;
@@ -412,7 +412,7 @@ pub fn input_permission() -> serde_json::Value {
 pub fn input_open_permissions() -> bool {
     #[cfg(target_os = "macos")]
     {
-        let _ = std::process::Command::new("open")
+        let _ = crate::winproc::cmd("open")
             .arg("x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility")
             .spawn();
         true
