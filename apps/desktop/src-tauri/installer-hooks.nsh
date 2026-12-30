@@ -105,7 +105,12 @@
   !insertmacro NexusFirewallAdd
   ; السائق اختياري: على 64-bit حصرًا (السائق NTamd64) — فشل التثبيت غير حاجز
   ${If} ${RunningX64}
-    ${If} ${FileExists} "${NEXUS_VDD_DIR}\MttVDD.inf"
+    ; التثبيت الصامت (/S — نشر المؤسسات وCI): سائق الشاشة قد يُظهر مربع «أمان ويندوز»
+    ; (pnpui InstallSecurityPrompt) فيتعلق المثبّت للأبد بلا واجهة — نتخطاه هنا
+    ; ويُثبَّت لاحقًا عند أول استخدام للشاشة الافتراضية (كُشف بـ win-install-smoke)
+    ${If} ${Silent}
+      DetailPrint "NexusLink: تثبيت صامت — سائق الشاشة الافتراضية يُؤجَّل لأول استخدام"
+    ${ElseIf} ${FileExists} "${NEXUS_VDD_DIR}\MttVDD.inf"
       !insertmacro NexusInstallVDD
     ${Else}
       DetailPrint "NexusLink: حزمة سائق الشاشة الافتراضية غير موجودة — تُتخطى (يمكن تثبيتها لاحقًا يدويًا)"
