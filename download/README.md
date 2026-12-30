@@ -13,7 +13,5 @@
 | `NexusLink-خارطة-الطريق-الشاملة.docx` | الاستراتيجية الكاملة (نفس محتوى `docs/ROADMAP.md`) |
 | `NexusLink-المراجعة-الربعية-Q4-2026.docx` | المراجعة الربعية الأولى (2026-10-20 — اجتياز مع تحفظات خارجية) |
 | `NexusLink-Roadmap-Visual.png` | الرسم المرئي لخارطة الطريق |
-| `NexusLink-Release-Page.html` | صفحة النشر للأصول القديمة (الحية في `public/`) |
-| `NexusLink-1.0.0-arm64-release.apk` | أرشيف أول إصدار أندرويد arm64 |
 
 الخطة التشغيلية للتنفيذ: `docs/MASTER-PLAN.md` — والاستراتيجية الحية: `docs/ROADMAP.md`.

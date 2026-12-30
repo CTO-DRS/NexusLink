@@ -720,9 +720,9 @@ v1 (§8.2) تسلسلي: كل PUT ينتظر اللي قبله، فزمن الذ
 ### 16.ب المحدّث الموقّع (بند 2)
 - **tauri-plugin-updater** مع `plugins.updater.endpoints = ["https://github.com/CTO-DRS/NexusLink/releases/latest/download/latest.json"]` و`pubkey` (minisign/Ed25519 — base64 في tauri.conf.json) و`bundle.createUpdaterArtifacts = true`.
 - **مفاتيح التوقيع**: يولدها `tauri signer generate`؛ الخاص في سر CI `TAURI_SIGNING_PRIVATE_KEY` (وكلمة المرور الفارغة في `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`) — **لا يُلتزم الخاص إطلاقًا**؛ العام موثق في tauri.conf.json. CI desktop.yml ينتج أصولًا موقعة تلقائيًا مع كل إصدار جديد.
-- **الإصدار مقفول 1.0.0** (المطلوب الصارم): latest.json على Release v1.0.0 يعلن version=1.0.0 بتواقيع الأصول الثلاثة الموجودة — الفحص يعيد «أنت على الأحدث» فلا حلقة ترقية/تخفيض. عند صدور إصدار مستقبلي يبني CI latest.json موقعة جديدة تلقائيًا.
+- **رقم الإصدار**: latest.json على أحدث Release يعلن رقم الإصدار الموحّد بتواقيع الأصول الثلاثة — عند التساوي يعيد الفحص «أنت على الأحدث» فلا حلقة ترقية/تخفيض. عند صدور إصدار مستقبلي يبني CI latest.json موقعة جديدة تلقائيًا.
 - **فحص الإقلاع**: updater.rs::startup_check — ينتظر جاهزية السيرفر المضمّن (حتى 90ث)، يقرأ `updater.autoCheck` من المخزن المشترك (افتراضي مفعّل؛ تعطيله = تخطٍ بلا اتصال خارجي)، ثم فحص واحد. نتيجة «يتوفر تحديث» ⇒ حدث `desktop://update` + إشعار نظام + تدقيق warn. **الفحص هو الاتصال الخارجي الوحيد للتطبيق** (سجل GitHub API 10 دقائق كاش لسجل الإصدارات).
-- **أوامر**: `updater_state` (إصدار + autoCheck + endpoint + history) · `updater_check_now` (فحص يدوي + تدقيق) · `updater_install` (تنزيل-تثبيت موقّع — لن يُستدعى عمليًا طالما 1.0.0 مقفول؛ المسار مكتمل لأول إصدار مستقبلي).
+- **أوامر**: `updater_state` (إصدار + autoCheck + endpoint + history) · `updater_check_now` (فحص يدوي + تدقيق) · `updater_install` (تنزيل-تثبيت موقّع — لن يُستدعى عمليًا طالما لا إصدار أحدث؛ المسار مكتمل لأول إصدار مستقبلي).
 
 ### 16.ج سجل التدقيق الأصلي (بند 3)
 - **جدول واحد مشترك** `db.AuditEvent` (نفس SQLite) — أفعال الطبقة الأصلية **ببادئة `native-*` حصرية لنا**: native-transfer/clipboard/power/input/screen/vcam/files/sync/lock/updater/diag. مسارات السيرفر تكتب مفرداتها القائمة (transfer/clipboard/settings/screen) عبر `writeServerAudit` — و`GET /api/desktop/audit` يرجع الاثنين (مرشح category/severity، take ≤ 500).
@@ -741,7 +741,7 @@ v1 (§8.2) تسلسلي: كل PUT ينتظر اللي قبله، فزمن الذ
 - `diag_idle_state`: حالة الخمول/القفل الحقيقية (لعرضها في التشخيص).
 - `diag_export(path, content)`: تصدير التقرير إلى ملف عبر حوار حفظ أصلي (صلاحية `dialog:allow-save` في capabilities/hardening.json — الوحيدة الممنوحة؛ أقل سطح هجوم) — خارج التطبيق: تنزيل blob كما كان.
 - `/api/tools/diag` موسع: services تضم mediaBridge/guardBridge/prodBridge/secBridge/gateway + مصفوفة ports (8 منافذ بتحديد دورها). واجهة التشخيص تعرض كلها + «فحص أصلي» + «قياس أصلي» (زر).
-- **تقرير التشخيص** يحمل الإصدار الحقيقي من /api/version (لا القيمة القديمة 2.4.1 — أُصلحت إلى 1.0.0 المقفول).
+- **تقرير التشخيص** يحمل الإصدار الحقيقي من /api/version (لا قيمة مغروسة).
 
 ### 16.و مزامنة الإعدادات — نفس SQLite (بند 6)
 - **المخزن المصدر**: `db.DesktopSetting {key, value(JSON), updatedAt}` — نسخة الويب (متصفح) ونسخة التطبيق (Tauri) يقرآن ويكتبان الكائن نفسه عبر `GET/PUT /api/desktop/settings` (دمج جزئي — آخر كاتب يفوز، تنقية صارمة فاسد ⇒ افتراضي: appLock{enabled,idleLockMin 0..120,biometric,hasPin} · idle{optMinutes 1..120,reducePolling} · updater{autoCheck}).
@@ -751,15 +751,15 @@ v1 (§8.2) تسلسلي: كل PUT ينتظر اللي قبله، فزمن الذ
 
 ### 16.ز التحقق
 - **تنفيذيًا (scripts/hardening-verify)**: نواة نقية واحدة تُضمَّن حرفيًا (نمط media_core) — متجهات PBKDF2 معيارية (4) + حتمية/ملح + hex + متجهات قرار الخمول (7) + طابور التدقيق (8: FIFO/إسقاط-أقدم/قائمة بيضاء/بتر) + تنقية السياسة (4: صالح/خارج-نطاق/فارغ/غير-عددي) + أصول المحدّث (conf/pubkey/endpoints/createUpdaterArtifacts/lock.html/أوامر مسجلة/حصرية native-). **47/47**.
-- **تعاقديًا (E2E §16)**: settings GET/PUT (صالح/فاسد يُنقى) — audit POST→GET→مرشحات→DELETE — status.desktop.hardening — تدقيق نقل المسار السيرفي — /api/version current=1.0.0 + changelog — /api/tools/diag ports الثمانية.
+- **تعاقديًا (E2E §16)**: settings GET/PUT (صالح/فاسد يُنقى) — audit POST→GET→مرشحات→DELETE — status.desktop.hardening — تدقيق نقل المسار السيرفي — /api/version current=<الإصدار> + changelog — /api/tools/diag ports الثمانية.
 - **بنائيًا (CI)**: desktop.yml يبني 3 منصات مع tauri-plugin-updater + windows 0.58 (Hello/BCrypt/GetLastInputInfo) + objc2-local-authentication (Touch ID) + x11rb screensaver — والبناء الفيزيائي للحزم الموقعة إثبات CI.
 - **بروتوكول اختبار النجاح (يدوي على أجهزة حقيقية — الحاوية بلا GUI/بطارية)**: 1) ضبط PIN ثم القفل من الشريط والفتح بالرمز ثم بالبصمة 2) ضبط قفل خمول 1 دقيقة وترك الجهاز ⇒ قفل تلقائي 3) خمول 24 ساعة ⇒ استنزاف بطارية <3% وذاكرة مستقرة (طابور التدقيق وسحب السياسات بلا نشاط شبكة خارج محلي) 4) تغيير إعداد من متصفح الويب ⇒ ظهوره في التطبيق خلال ≤10ث والعكس.
 
-**قيود موثقة بصدق**: البصمة على لينكس غير مدعومة (PIN فقط) — Wayland بلا كشف خمول (ميزتا الخمول/التوفير تتعطلان بأمان) — الإصدار مقفول 1.0.0 فلا تنفيذ فعلي للتحديث (المسار مكتمل وموقع) — استنزاف البطارية 24 ساعة لا يمكن قياسه في حاوية بلا GUI (بروتوكول يدوي موثق أعلاه) — التدقيق يتطلب السيرفر المضمّن حيًا (الطابور يمتص الانقطاع حتى 200 حدث ثم يسقط الأقدم بصدق).
+**قيود موثقة بصدق**: البصمة على لينكس غير مدعومة (PIN فقط) — Wayland بلا كشف خمول (ميزتا الخمول/التوفير تتعطلان بأمان) — لا إصدار أحدث فلا تنفيذ فعلي للتحديث (المسار مكتمل وموقع) — استنزاف البطارية 24 ساعة لا يمكن قياسه في حاوية بلا GUI (بروتوكول يدوي موثق أعلاه) — التدقيق يتطلب السيرفر المضمّن حيًا (الطابور يمتص الانقطاع حتى 200 حدث ثم يسقط الأقدم بصدق).
 
 ## 17. التغليف والإصدار النهائي (الجولة 3 — مصدر: .github/workflows/release.yml + tauri.conf.json + procman.rs::resolve_resources + BUILD.md)
 
-**مبدأ الإصدار**: رقم إصدار موحّد **1.0.0** مقفول عبر الأربعة (tauri.conf.json / Cargo.toml / pubspec.yaml / package.json الجذر) — أي اختلاف = فشل تعاقدي. أصول إصدار منشور **لا تُستبدل** (تواقيع latest.json مبنية على محتواها)؛ الإصدار الجديد = وسم v* جديد فقط.
+**مبدأ الإصدار**: رقم إصدار موحّد مقفول عبر الخمسة (tauri.conf.json / Cargo.toml / pubspec.yaml / package.json الجذر / env.VERSION في release.yml) — أي اختلاف = فشل تعاقدي. أصول إصدار منشور **لا تُستبدل** (تواقيع latest.json مبنية على محتواها)؛ الإصدار الجديد = وسم v* جديد فقط.
 
 ### 17.أ مصفوفة الحزم (job desktop — matrix ثلاث منصات)
 - **Windows**: `NexusLink_<v>_x64-setup.exe` (NSIS — webviewInstallMode downloadBootstrapper: يثبّت WebView2 تلقائيًا إن غاب) + `NexusLink_<v>_x64_en-US.msi` (WiX — **يتطلب تفعيل VBScript** على runners 2026 بلا VBSCRIPT: `Add-WindowsCapability` لأن ICE validation في light.exe يعتمده) + **`NexusLink_<v>_x64-portable.zip`** (بلا تثبيت).
@@ -782,7 +782,7 @@ v1 (§8.2) تسلسلي: كل PUT ينتظر اللي قبله، فزمن الذ
 - بناء `desktop` matrix: win `--bundles "nsis msi"` / linux `"appimage deb"` / mac `"dmg"` — بوصفة desktop.yml المجرّبة حرفيًا (standalone + build-resources.sh + sidecar v20.18.1 + APPIMAGE_EXTRACT_AND_RUN + CMAKE_POLICY_VERSION_MINIMUM=3.5).
 - `TAURI_SIGNING_PRIVATE_KEY`+`_PASSWORD` سرّان: وجودهما ⇒ updater artifacts (.sig بجوار كل حزمة)؛ غيابهما ⇒ `createUpdaterArtifacts:false` بالحقن (البقاء أخضر بلا توقيع).
 - **الإرفاق**: وسم `v*` ⇒ إرفاق تلقائي + `latest.json` موقعة (windows-x86_64→x64-setup.exe · linux-x86_64→AppImage · darwin-aarch64→.app.tar.gz) + SHA256SUMS + Draft Release. `workflow_dispatch` ⇒ artifacts فقط ما لم تُفعَّل مدخل `attach_to_release` صراحة (حماية أصول v1.0.0 الموقعة).
-- نقطة فحص المحدّث: `releases/latest/download/latest.json` — يجب أن ترد `version = 1.0.0` (أنت على الأحدث).
+- نقطة فحص المحدّث: `releases/latest/download/latest.json` — يجب أن ترد `version` مساويًا للإصدار المثبّت (أنت على الأحدث).
 
 ### 17.د التحقق (الجولة 3)
 - **تعاقديًا (E2E §17)**: release.yml بناء حقيقي بلا echo + مصفوفة الصيغ + خطوة portable + latest.json + dispatch inputs — tauri.conf targets الخمسة — procman resolve_resources بالبادئة — PORTABLE-README — BUILD.md (NSIS/MSI/Portable/AppImage/notarization/مفاتيح) — README §0 (المركز/الوكيل + جدول الحزم) — e2e-checklist (اختبار التثبيت النظيف) — توحيد الإصدار بالملفات الأربعة.
@@ -983,63 +983,32 @@ v1 (§8.2) تسلسلي: كل PUT ينتظر اللي قبله، فزمن الذ
 - **E2E §22**: تمرير cast:state عبر الجسر (pc→tv) + صفحة /tv (200 + علامات الاستقبال) + vcam/ في الموارد + hook §22 في installer-hooks.nsh + أوامر §22 الثلاثة في main.rs + media_open_player في cast-tab + تبويب/فحوص الأجهزة الافتراضية + توثيق العقد + القاموس.
 - **اختبار النجاح التعاقدي** (e2e-checklist §16): مكالمة Meet على كمبيوتر بكاميرا حقيقية → «NexusLink Camera» من قائمة Meet مباشرة — الخطوات الميدانية موثقة؛ الحاوية بلا ويندوز/هاتف (نمط §14/§15/§16).
 
-## 23. إصدار 1.1.0 — توحيد الإصدار + ملاحظات AR/EN + المحدّث + مسار الترقية (مصدر: release.yml + docs/releases/v1.1.0.md + src/lib/db.ts + procman.rs + updater.rs)
+## 23. هندسة الإصدار — توحيد الرقم + ملاحظات AR/EN + المحدّث + مسار الترقية (مصدر: release.yml + docs/releases/ + src/lib/db.ts + procman.rs + updater.rs)
 
-> الجولة 4 اكتملت فوق 1.0.0 (§18..§22) — هذا القسم عقد إطلاق الإصدار: رقم موحّد،
-> ملاحظات ثنائية اللغة، أصول موقّعة من الخط الأخضر نفسه، ومسار ترقية يحفظ كل إعداد.
+### 23.أ توحيد الإصدار
+- رقم واحد في: `package.json` (الجذر) · `apps/desktop/src-tauri/tauri.conf.json` · `apps/desktop/src-tauri/Cargo.toml` (+Cargo.lock) ·
+  `nexuslink_mobile/pubspec.yaml` (`<الإصدار>+<versionCode>` — versionCode يتقدّم دائمًا لمسار ترقية APK صحيح) ·
+  `src/app/api/version/route.ts` (`CURRENT` + سجل محلي أوفلاين) · `release.yml` (`env.VERSION`). `scripts/check-version-sync.mjs` يفشل CI عند أي اختلاف.
+- `updater.rs`: User-Agent من `concat!("NexusLink-Desktop/", env!("CARGO_PKG_VERSION"))` بلا إصدار مثبت يدويًا.
 
-### 23.أ توحيد الإصدار — الملفات الستة
-- **1.1.0** في: `package.json` (الجذر) · `apps/desktop/src-tauri/tauri.conf.json` (`version`) ·
-  `apps/desktop/src-tauri/Cargo.toml` (+Cargo.lock للكرِيت نفسه) · `nexuslink_mobile/pubspec.yaml`
-  (`1.1.0+2` — versionCode تقدّم 1→2 لمسار ترقية APK صحيح) ·
-  `nexuslink_mobile/android/app/build.gradle` (fallback `flutterVersionName`).
-- `src/app/api/version/route.ts`: `CURRENT = "1.1.0"` + سجل محلي يحوي v1.1.0 وv1.0.0 (أوفلاين بصدق).
-- `updater.rs`: User-Agent من `concat!("NexusLink-Desktop/", env!("CARGO_PKG_VERSION"))` —
-  بلا إصدار مثبت يدويًا (توحيد وقت الترجمة).
-- `release.yml`: `env.VERSION = "1.1.0"` + وسم الإرفاق اليدوي الافتراضي `v1.1.0`.
-- قاعدة §3 round4-audit (قفل v1.0.0) كانت حصرًا أثناء تطوير الجولة — الإطلاق أمر المستخدم الصريح.
+### 23.ب ملاحظات الإصدار — عربية/إنجليزية
+- **`docs/releases/<tag>.md`** بقسمي `## العربية` و`## English`؛ حارس مبكر في مهمة `release` يفشل الوسم بلا ملاحظات.
+- `softprops/action-gh-release` مع `body_path: docs/releases/${{ github.ref_name }}.md`.
 
-### 23.ب ملاحظات الإصدار — عربية/إنجليزية إلزاميتان لكل وسم
-- **`docs/releases/<tag>.md`** — قسم `## العربية` ثم `## English` (يقرؤه حارس release.yml).
-- **حارس مبكر** في مهمة `release`: وسم بلا ملف ملاحظات أو بلا أحد القسمين = فشل قبل أي رفع.
-- `softprops/action-gh-release` مع `body_path: docs/releases/${{ github.ref_name }}.md` —
-  ملاحظاتنا تُسبق ملاحظات الوسوم المولّدة (`generate_release_notes: true` يبقى للسجل).
-- محتوى v1.1.0 = ميزات §18..§22 الحرفية + هندسة الإصدار + الحدود الصادقة (ماك pkg يدوي،
-  Chromecast غير مدعوم → /tv، Wayland، SmartScreen، iOS) — بلا ميزة غير مشحونة.
+### 23.ج latest.json + SHA256SUMS
+- على وسوم `v*`: مهمة `release` تبني `latest.json` الموقعة للمنصات الثلاث (`windows-x86_64` ← x64-setup.exe · `linux-x86_64` ← AppImage · `darwin-aarch64` ← .app.tar.gz) + `SHA256SUMS.txt` → **Release مسودة**.
+- **نشر المسودة شرط ظهور التحديث**: `releases/latest` لا يرى إلا إصدارًا منشورًا.
 
-### 23.ج latest.json + SHA256SUMS — الخط الأخضر نفسه (بلا تغيير بنيوي)
-- على وسوم `v*`: مهمة `release` تبني `latest.json` من توقيعات البناء (`*.sig`) للمنصات
-  الثلاث (`windows-x86_64` ← x64-setup.exe · `linux-x86_64` ← AppImage · `darwin-aarch64` ← .app.tar.gz)
-  + `SHA256SUMS.txt` (sha256sum *) → **Release مسودة** بأصول كل المنصات (APK/AAB أندرويد منها).
-- **نشر المسودة شرط ظهور التحديث**: نقطة الفحص `releases/latest/download/latest.json` لا تحسم
-  إلا إصدارًا **منشورًا** (المسودات والمسبقات مستبعدة من GitHub) — وُثّق في runbook §23.هـ.
-- مسار توقيع محلي بديل (لأزمات CI): `scripts/build-latest-json-v1.1.0.sh` — نمط v1.0.0
-  (minisign عبر tauri CLI، معرف الإصدار يُكتشف من الوسم عبر API، حذف الأصل فور التوقيع).
+### 23.د مسار الترقية — «بلا تلف أي إعداد»
+- **قاعدة المستخدم لا تُمس**: `procman.rs` يزرع القاعدة حصرًا عند غيابها (`if !db_path.exists()`).
+- **المخطط إضافي حصرًا**: أي تغيير في `prisma/` إضافة بلا حذف/تعديل؛ `src/lib/db.ts` يضمن الجداول الجديدة وقت الإقلاع (`dbReady`) بلا DROP/ALTER.
+- **قرار الفحص**: `tauri-plugin-updater` يقارن semver — الأقدم < الأحدث → إشعار «يتوفر تحديث موقّع»؛ التساوي أو الأقدم → لا شيء.
 
-### 23.د مسار الترقية 1.0.0 → 1.1.0 — «بلا تلف أي إعداد»
-- **قاعدة المستخدم لا تُمس**: `procman.rs` يزرع `app_config_dir/nexuslink.db` عند أول إقلاع
-  حصرًا (`if !db_path.exists()`) — التحديث يستبدل ملفات التطبيق لا قاعدة المستخدم.
-- **المخطط إضافي حصرًا منذ v1.0.0**: `git diff v1.0.0..HEAD -- prisma/` = إضافة `DesktopSetting`
-  (11 سطرًا) بلا أي حذف/تعديل؛ مخطط drift المحمول (`nexuslink_mobile/lib/data/database/`) ثابت.
-- **ضمان وقت الإقلاع** (`src/lib/db.ts` — `ensureUpgradeSchema`): `CREATE TABLE IF NOT EXISTS
-  "DesktopSetting"` إضافيًا بلا DROP/ALTER — ومسار الإعدادات (`desktop-hardening.ts`) ينتظر
-  `dbReady` قبل أول قراءة/كتابة. قاعدة 1.0.0 الفعلية تعمل بعد الترقية بإعداداتها القديمة سليمة.
-- **قرار الفحص**: `tauri-plugin-updater` يقارن semver — 1.0.0 < 1.1.0 → إشعار «يتوفر تحديث موقّع»
-  من الإعدادات/الإقلاع؛ التساوي → «أنت على الأحدث» (لا حلقة ترقية ولا تخفيض).
-- **التحقق الفعلي**: `scripts/updater-path-verify.mjs` — نقطة الفحص الحية + فك توقيعات latest.json
-  المنشورة ومطابقة keynum مع pubkey tauri.conf + تنزيل أصل حقيقي وتدقيق Ed25519 + SHA256SUMS
-  على البايتات + جرد أصول v1.0.0 + **محاكاة ترقية قاعدة v1.0.0 الحرفية** (من مخطط الوسم بـ
-  `prisma db push` + صف بيانات قديم) ثم إقلاع سيرفر 1.1.0 عليها: الإعدادات تعمل والصف سليم.
-- **الاختبار الميداني** (e2e-checklist §17): تثبيت 1.0.0 → إشعار التحديث → ترقية موقّعة إلى
-  1.1.0 → كل الإعدادات والأجهزة المقترنة والسجلات كما كانت.
-
-### 23.هـ Runbook إطلاق v1.1.0 (بترتيب صارم)
-1. دمج الجولة على main + انتظار desktop.yml الأخضر (3/3 منصات).
-2. `git tag v1.1.0 && git push origin v1.1.0` → release.yml يبني 5 منصات وينشئ **مسودة** Release
-   بأصولها + latest.json الموقعة + SHA256SUMS + ملاحظات docs/releases/v1.1.0.md.
-3. مراجعة المسودة: الأصول الثمانية العشرة + التوقيعات — ثم **Publish** (النشر شرط ظهور التحديث).
-4. التحقق بعد النشر: `releases/latest/download/latest.json` تعيد `1.1.0` (updater-path-verify
-   يفحص هذا تلقائيًا) — مستخدمو 1.0.0 يرون إشعار التحديث عند إقلاعهم التالي.
+### 23.هـ Runbook الإطلاق
+1. دمج على main وانتظار CI أخضر.
+2. وسم `v<الإصدار>` → release.yml يبني 5 منصات وينشئ **مسودة** بأصولها + latest.json + SHA256SUMS + الملاحظات.
+3. مراجعة المسودة ثم النشر بموافقة المالك.
+4. التحقق: `releases/latest/download/latest.json` تعيد رقم الإصدار الجديد.
 
 ---
 
@@ -1209,7 +1178,7 @@ v1 (§8.2) تسلسلي: كل PUT ينتظر اللي قبله، فزمن الذ
 - **حدود صادقة (إضافية على §26.هـ)**: (1) الدليل عينات §27 — جهاز لا يُبلّغ صحة (لا نبض ولا report) لا يمكن إثبات شرطه المستمر أبدًا؛ (2) المدة > 1440 دقيقة مرفوضة (تاريخ متاح 24 ساعة فقط)؛ (3) حساسية الكشف مرتبطة بكثافة العينات — **نبض الخدمة الذاتي (§27.هـ) يولّد عينة كل ~30 ث لكل جهاز ما دامت عملية الخادم تعمل** (إغلاق الواجهة لا يوقف التوليد)؛ إيقاف عملية الخادم نفسها يوقف التوليد مؤقتًا، والسلاسل تُقيَّم من التاريخ المحفوظ عند العودة (تسامح الفجوة هو الحكم)؛ (4) القواعد مرسوخة في SQLite وتُستعاد عند الإقلاع (§26.ز) — التاريخ والإحصاءات دائمة.
 
 ### 26.ز ترسيخ القواعد — SQLite عبر Prisma (مصدر: src/lib/nexus/automation-persist.ts + جدول NexusAutomationRule)
-> إغلاق الحد السابق «القواعد بذاكرة الجسر»: نفس قاعدة §27 الحية (db/custom.db) بلا أي مخزن موازٍ — جدول `NexusAutomationRule` يُنشأ بنمط الترقية الآمنة §23 (`CREATE TABLE IF NOT EXISTS` في db.ts) فتعمل على أي قاعدة قديمة 1.0.0/1.1.0 بلا مساس بالبيانات.
+> إغلاق الحد السابق «القواعد بذاكرة الجسر»: نفس قاعدة §27 الحية (db/custom.db) بلا أي مخزن موازٍ — جدول `NexusAutomationRule` يُنشأ بنمط الترقية الآمنة §23 (`CREATE TABLE IF NOT EXISTS` في db.ts) فتعمل على أي قاعدة قديمة بلا مساس بالبيانات.
 
 - **التخزين**: صف لكل قاعدة — `id` = معرف القاعدة في الذاكرة نفسه (uid) + `name` + `enabled` + **`payload` = JSON كامل للقاعدة** (تسامح مستقبلي مع حقول مشغلات/أفعال جديدة بلا ترقية مخطط).
 - **الكتابة (fire-and-forget)**: `rule:upsert` → upsert فور قبول التعقيم · `rule:toggle` → upsert بالحالة الجديدة · `rule:delete` → deleteMany (idempotent) · **كل إطلاق يرسي الإحصاءات** (`lastFiredAt`/`fireCount`) — فتعيش عبر إعادة التشغيل. فشل الترسيخ يُسجَّل في سجل الخادم بصدق ولا يمنع عمل القاعدة في الذاكرة.
@@ -2305,10 +2274,10 @@ WSS upgrade ‏101 + نفق خام حي (صدى إطار). المرحلة ب (ف
 3. **سلسلة السقوط سليمة لا ميتة**: اكتمال المعاجم لا يلغي السقوط — أي
    مفتاح مستقبلي يظهر قبل ترجمته يسقط إلى en ثم raw كما هو دائمًا.
 4. **إصلاحات انجراف رافقتها** (كشفها المقيّس الكامل — أول جولتين 1080
-   كاملتين منذ CAT3 وقبل ترقية الإصدار): gradle fallback (2.0.0→3.0.0
-   وcode 4→5) · default وسم الإرفاق اليدوي في release.yml (v2.0.0→v3.0.0)
-   · فلتر «لا ملاحظات فارغة» في /api/version — الجولتان المحفوظتان
-   v2.0.0-fix1/fix2 نُشرتا بجسم فارغ فكانتا تكسران عقد العرض «قائمة ≤10
+   كاملتين منذ CAT3 وقبل ترقية الإصدار): gradle fallback (رقم الإصدار
+   وversionCode) · default وسم الإرفاق اليدوي في release.yml
+   · فلتر «لا ملاحظات فارغة» في /api/version — جولتان سابقتان
+   نُشرتا بجسم فارغ فكانتا تكسران عقد العرض «قائمة ≤10
    غير فارغة» حين يكون GitHub متاحًا (الفشل كان شرطيًا بالشبكة لا دائمًا).
 5. **الجولتان الفاشلتان تبقيان محفوظتين بلا عرض**: سياسة «الفاشلة تُحفظ ولا
    تُعاد» كما هي — إخفاؤهما من سجل العرض دلالة عرض لا محو تاريخ (الوسمان

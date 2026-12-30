@@ -25,7 +25,7 @@ external call is a GitHub release check that can be fully disabled.
 ب تنبيهات دائمة، مساعد على الجهاز، ومساعدة عن بعد برمز قصير. لا سحابة
 ولا حسابات ولا سيرفر وسيط ولا تتبع — الإنترنت ليس في مسار البيانات أبدًا.
 
-# Download (v3.0.0)
+# Download (v0.1.0)
 
 Official page: https://cto-drs.github.io/NexusLink/
 Releases: https://github.com/CTO-DRS/NexusLink/releases/latest
@@ -41,7 +41,7 @@ Releases: https://github.com/CTO-DRS/NexusLink/releases/latest
 - Android: full agent — screen mirror, input, files, clipboard, SMS/calls notifications, media, sensors.
 - iOS: honest limit — Apple restrictions forbid SMS/calls/notification mirroring; an iOS app serves media, files and clipboard only.
 - Desktop-to-desktop (Windows/macOS/Linux): full hub features.
-- Phone-to-phone control: yes (since v1.1.0), with explicit "allow" dialog on the target phone and mutually authenticated sessions; a device can never control itself.
+- Phone-to-phone control: yes, with explicit "allow" dialog on the target phone and mutually authenticated sessions; a device can never control itself.
 - No cloud relay: two devices on different networks cannot connect directly today (documented honest boundary; a self-hostable relay is on the roadmap discussion, §49 — never a vendor cloud).
 
 # Security architecture
@@ -63,7 +63,7 @@ Central group management: policy schema v2 (backward compatible), selective sett
 
 # Versions & quality
 
-- Current: 3.0.0 (M4 sealed, 2026-10-22).
+- Current: 0.1.0 (first public release, 2026-12-30).
 - 48 signed contract sections; 1258 end-to-end checks; all gates run twice before each release; i18n 6 languages × parity-guarded dictionaries (3,707 keys × 5 dictionaries in web layer).
 - Flathub submission kit prepared.
 
@@ -77,7 +77,7 @@ Central group management: policy schema v2 (backward compatible), selective sett
 
 - Desktop UI ≈ 110 MB RAM at idle; agent engineered for near-zero battery at idle.
 - Streaming P95 ≈ 13 ms stylus latency.
-- 256 commits, 48 contracts, 1258 E2E checks at v3.0.0.
+- 48 contracts, 2136 E2E checks at v0.1.0.
 
 # Citation URLs
 

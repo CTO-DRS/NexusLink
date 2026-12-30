@@ -613,7 +613,7 @@ function healAssets(j){
   try{
     var byKey={},v=String(j.tag_name).replace(/^v/,"");
     (j.assets||[]).forEach(function(a){byKey[a.name.replace(/\d+\.\d+\.\d+/,"X")]=a;});
-    // G4: بعد 3.1.1 (وكل 0.x) صار APK مقسّمًا لكل معمارية واسم AAB تغيّر — نطابق الاسم القديم مع الجديد
+    // G4: APK مقسّم لكل معمارية — نطابق الاسم المنطقي مع اسم الأصل الفعلي
     var SPLIT={"NexusLink-X-release.apk":"NexusLink-X-arm64-v8a-release.apk","app-release.aab":"NexusLink-X-release.aab"};
     function pick(k){return byKey[k]||(SPLIT[k]&&byKey[SPLIT[k]]);}
     document.querySelectorAll(".asset").forEach(function(row){

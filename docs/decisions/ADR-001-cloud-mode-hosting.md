@@ -1,6 +1,6 @@
 # ADR-001: Optional Cloud Mode on Cloudflare Workers + D1
 
-Date: 2026-11-27 (recorded 2026-12-01). Status: accepted and shipped in v0.1.1.
+Date: 2026-11-27 (recorded 2026-12-01). Status: accepted and shipped in v0.1.0.
 
 **Context.** The product is local-first. The owner wanted a shareable hosted links page with visit stats and lead capture, without giving up the "no cloud, no accounts, no telemetry by default" promise.
 

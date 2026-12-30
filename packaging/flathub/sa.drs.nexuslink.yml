@@ -3,7 +3,7 @@
 # النمط: غلاف AppImage المستخرَج (نمط مثبت على Flathub — md.obsidian.Obsidian
 # ونظائره) — الحزمة الثنائية ذاتية الاكتفاء (webkit2gtk 4.1 وGTK 3 وGStreamer
 # مضمّنة في usr/lib داخل الصورة) فلا بناء من مصدر ولا SDK امتداد Rust.
-# الحقيقة المؤسِّسة (فحص فعلي للتخطيط الداخلي v3.0.0):
+# الحقيقة المؤسِّسة (فحص فعلي للتخطيط الداخلي):
 #   squashfs-root/usr/bin/{nexuslink-desktop,node}
 #   squashfs-root/usr/lib/NexusLink/{resources,vcam,vdd}
 #   squashfs-root/apprun-hooks/linuxdeploy-plugin-gtk.sh (متغيرات GTK بـ$APPDIR)

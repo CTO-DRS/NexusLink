@@ -2,7 +2,7 @@
 # §39 — إقلاع تطبيق Next.js ببيئة بوابة audit-e2e (الوصفة الأصلية الموثقة في worklog M4.2)
 # الفارق الجوهري عن boot-e47: ملف السياسة «غائب» عند الإقلاع — الجهاز unmanaged
 # من اللحظة الأولى فتتوقع جولة §39 من.state=unmanaged في S6 — والملفات الثلاثة نظيفة.
-# (درس إصدار v3.1.0: boot-e47 بسياسة managed:{} يجعل from.state=managed فتفشل S6 وحدها)
+# (درس سابق: boot-e47 بسياسة managed:{} يجعل from.state=managed فتفشل S6 وحدها)
 set -u
 cd /home/z/my-project/NexusLink
 E39=/tmp/nexuslink-e39-live
