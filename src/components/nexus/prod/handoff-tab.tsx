@@ -4,7 +4,7 @@
 import { useState } from "react"
 import { toast } from "sonner"
 import {
-  Send, ExternalLink, Monitor, Smartphone, Tablet, Tv, Youtube,
+  Send, ExternalLink, Monitor, Smartphone, Tablet, Tv, Video,
   Newspaper, Link2, CheckCircle2, ArrowUpRight, Loader2,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -26,7 +26,7 @@ function DeviceIcon({ id, className }: { id: string; className?: string }) {
 }
 
 const KIND: Record<string, { label: string; icon: typeof Link2 }> = {
-  video: { label: "مقطع", icon: Youtube },
+  video: { label: "مقطع", icon: Video },
   article: { label: "مقال", icon: Newspaper },
   link: { label: "رابط", icon: Link2 },
 }
