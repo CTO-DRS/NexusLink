@@ -28,7 +28,14 @@ export function NetworkDiag() {
     } catch { /* السيرفر يقلع */ }
   }, [])
 
-  useEffect(() => { void load() }, [load])
+  useEffect(() => {
+    let alive = true
+    fetch("/api/diag/network", { cache: "no-store" })
+      .then((r) => (r.ok ? (r.json() as Promise<Diag>) : null))
+      .then((j) => { if (alive && j) setD(j) })
+      .catch(() => { /* السيرفر يقلع */ })
+    return () => { alive = false }
+  }, [])
 
   const fixFirewall = async () => {
     setBusy(true)
