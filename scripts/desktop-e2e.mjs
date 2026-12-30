@@ -4866,7 +4866,7 @@ check("§23: العقد §23 موثق (توحيد الإصدار + ملاحظا�
       const phKex1P = new Promise((res) => { syncPh.s.once("kex:peer", (d) => res(d)); setTimeout(() => res(null), 8000) })
       announceS(syncPh)
       const pcKex1 = await pcKex1P
-      const phKex1 = await phKex1P
+      await phKex1P // الهاتف يكمل المصافحة (لا نحتاج قيمته هنا)
       const key1Pc = pcKex1 ? await deriveKeyS(syncPc.eph, pcKex1.eph, "pc-office", "galaxy-s24") : null
       // الهاتف ينقطع — الكمبيوتر يدفع حافظة مشفرة → sec:nack (peer-offline) = مشغل الصندوق
       syncPh.s.disconnect()
