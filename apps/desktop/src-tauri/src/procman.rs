@@ -10,7 +10,7 @@ use serde_json::json;
 use std::collections::{HashMap, HashSet};
 use std::io::{BufRead, BufReader, Read, Write};
 use std::path::{Path, PathBuf};
-use std::process::{Child, Command, Stdio};
+use std::process::{Child, Stdio};
 use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 use std::sync::{Mutex, OnceLock};
 use std::time::{Duration, Instant};
@@ -248,7 +248,7 @@ fn spawn_proc(state: &DesktopState, spec: &ProcSpec, arc: &std::sync::Arc<ProcHa
         let _ = old.wait();
         std::thread::sleep(Duration::from_millis(120)); // لحظة تحرير المنفذ
     }
-    let mut cmd = Command::new(&state.node);
+    let mut cmd = crate::winproc::cmd(&state.node);
     cmd.arg(&spec.script)
         .envs(spec.env.iter().map(|(k, v)| (k, v)))
         .stdin(Stdio::null())
@@ -257,13 +257,7 @@ fn spawn_proc(state: &DesktopState, spec: &ProcSpec, arc: &std::sync::Arc<ProcHa
     if let Some(cwd) = &spec.cwd {
         cmd.current_dir(cwd);
     }
-    // ويندوز: بلا نافذة كونسول لكل عملية node
-    #[cfg(windows)]
-    {
-        use std::os::windows::process::CommandExt;
-        const CREATE_NO_WINDOW: u32 = 0x0800_0000;
-        cmd.creation_flags(CREATE_NO_WINDOW);
-    }
+    // ويندوز: بلا نافذة كونسول لكل عملية node (winproc::cmd يضع CREATE_NO_WINDOW)
 
     let mut child = cmd.spawn().map_err(|e| format!("spawn {}: {e}", spec.name))?;
 

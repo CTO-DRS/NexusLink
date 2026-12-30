@@ -79,8 +79,30 @@
   DetailPrint "NexusLink: سائق الشاشة الافتراضية — رمز الخروج $0 (0 = ناجح، 3010 = يلزم إعادة تشغيل)"
 !macroend
 
+; ---- جدار حماية ويندوز (بلاغ المالك 2026-12-30: الهاتف لا يتصل بالكمبيوتر) ----
+; البوابة (:81 أو :8180) ومنارة الاكتشاف UDP تعملان داخل node.exe المرفق.
+; بلا قاعدة، يحجب Windows Defender الوارد على شبكة «عامة» (افتراض ويندوز لأي
+; Wi-Fi جديد) أو حين يُغلق مربع «السماح بالوصول» — فيفشل الاقتران بصمت.
+; القاعدة مقيدة بالبرنامج نفسه وبالشبكة المحلية حصرًا (remoteip=localsubnet)
+; فلا يُفتح شيء للإنترنت. تحتاج صلاحية مدير: إن لم يكن المثبّت مرفوعًا نطلب
+; موجة UAC واحدة؛ رفضها غير حاجز (يبقى مربع ويندوز المعتاد عند أول تشغيل).
+!define NEXUS_FW_RULE "NexusLink (LAN)"
+!macro NexusFirewallAdd
+  nsExec::ExecToLog `netsh advfirewall firewall delete rule name="${NEXUS_FW_RULE}"`
+  Pop $0
+  nsExec::ExecToLog `netsh advfirewall firewall add rule name="${NEXUS_FW_RULE}" dir=in action=allow program="$INSTDIR\node.exe" enable=yes profile=any remoteip=localsubnet`
+  Pop $0
+  ${If} $0 != 0
+    DetailPrint "NexusLink: قاعدة الجدار تحتاج صلاحية مدير — طلب إذن…"
+    nsExec::ExecToLog `powershell -NoProfile -ExecutionPolicy Bypass -Command "Start-Process -FilePath netsh -Verb RunAs -WindowStyle Hidden -Wait -ArgumentList 'advfirewall firewall add rule name=\"${NEXUS_FW_RULE}\" dir=in action=allow program=\"$INSTDIR\node.exe\" enable=yes profile=any remoteip=localsubnet'"`
+    Pop $0
+  ${EndIf}
+  DetailPrint "NexusLink: قاعدة جدار الحماية للشبكة المحلية — رمز الخروج $0 (0 = ناجح)"
+!macroend
+
 !macro NSIS_HOOK_POSTINSTALL
   DetailPrint "NexusLink: تثبيت قائمة الزر الأيمن تم من التطبيق (HKCU) — لا شيء هنا"
+  !insertmacro NexusFirewallAdd
   ; السائق اختياري: على 64-bit حصرًا (السائق NTamd64) — فشل التثبيت غير حاجز
   ${If} ${RunningX64}
     ${If} ${FileExists} "${NEXUS_VDD_DIR}\MttVDD.inf"
@@ -102,6 +124,8 @@
 !macroend
 
 !macro NSIS_HOOK_PREUNINSTALL
+  nsExec::ExecToLog `netsh advfirewall firewall delete rule name="${NEXUS_FW_RULE}"`
+  Pop $0
   DetailPrint "NexusLink: تنظيف مفاتيح قائمة الزر الأيمن (يُنظف أيضًا بعد الإزالة)…"
   DeleteRegKey HKCU "Software\Classes\*\shell\NexusLink"
   DeleteRegKey HKCU "Software\Classes\Directory\shell\NexusLink"

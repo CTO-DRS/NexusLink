@@ -1,0 +1,9 @@
+# Deployed to the owner free Cloudflare account: https://nexuslink-cloud.nexus-link.workers.dev
+name = "nexuslink-cloud"
+main = "index.mjs"
+compatibility_date = "2025-01-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "nexuslink-cloud"
+database_id = "e0670161-32ac-4e1a-816b-08ed29601943"

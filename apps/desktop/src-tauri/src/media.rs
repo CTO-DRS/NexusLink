@@ -1578,8 +1578,12 @@ pub async fn media_vcam_stop() -> Result<Value, String> {
 }
 
 #[tauri::command]
-pub fn media_vcam_status() -> Value {
-    vcam_driver_status_fresh()
+pub async fn media_vcam_status() -> Value {
+    // async + spawn_blocking: الفحص يشغّل عمليات خارجية (AkVCamManager/reg)؛
+    // كأمر متزامن كان يعمل على خيط الواجهة فيجمّد النافذة («لا يستجيب»).
+    tauri::async_runtime::spawn_blocking(vcam_driver_status_fresh)
+        .await
+        .unwrap_or_else(|e| json!({ "ok": false, "error": format!("vcam status: {e}") }))
 }
 
 // ---------------------------------------------------------------------------
@@ -1593,7 +1597,7 @@ pub const VCAM_INSTALLER_SHA256: &str = "6a17c098d05bf380834ede5b1ad275762ebb216
 /// التحقق من بصمة المثبّت عبر certutil (أداة ويندوز معيارية) — بلا كرِيت جديد.
 #[cfg(windows)]
 fn installer_sha256_matches(path: &std::path::Path) -> bool {
-    let out = match std::process::Command::new("certutil")
+    let out = match crate::winproc::cmd("certutil")
         .args(["-hashfile"])
         .arg(path)
         .arg("SHA256")
@@ -1678,7 +1682,7 @@ pub async fn media_vcam_install() -> Result<Value, String> {
             "Start-Process -FilePath '{}' -ArgumentList '/S' -Wait",
             installer.to_string_lossy().replace('\'', "''")
         );
-        let out = std::process::Command::new("powershell")
+        let out = crate::winproc::cmd("powershell")
             .args(["-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", &ps])
             .output()
             .map_err(|e| format!("تشغيل المثبّت: {e}"))?;
@@ -1693,7 +1697,7 @@ pub async fn media_vcam_install() -> Result<Value, String> {
         // ماك: pkg الرسمي — نفتحه (المستخدم يكمل المعاينة يدويًا — توقيع CMIO)
         #[cfg(target_os = "macos")]
         {
-            let _ = std::process::Command::new("open").arg(&installer).spawn();
+            let _ = crate::winproc::cmd("open").arg(&installer).spawn();
         }
         let _ = &installer;
     }
@@ -1727,11 +1731,11 @@ pub fn media_open_player(url: String, name: Option<String>) -> Result<Value, Str
     std::fs::write(&path, m3u).map_err(|e| format!("كتابة قائمة التشغيل: {e}"))?;
     let path_str = path.to_string_lossy().to_string();
     let res = if cfg!(windows) {
-        std::process::Command::new("cmd").args(["/C", "start", "", &path_str]).spawn()
+        crate::winproc::cmd("cmd").args(["/C", "start", "", &path_str]).spawn()
     } else if cfg!(target_os = "macos") {
-        std::process::Command::new("open").arg(&path_str).spawn()
+        crate::winproc::cmd("open").arg(&path_str).spawn()
     } else {
-        std::process::Command::new("xdg-open").arg(&path_str).spawn()
+        crate::winproc::cmd("xdg-open").arg(&path_str).spawn()
     };
     match res {
         Ok(_) => Ok(json!({ "ok": true, "file": path_str })),
@@ -1744,15 +1748,15 @@ pub fn media_open_player(url: String, name: Option<String>) -> Result<Value, Str
 pub fn media_open_sound_settings() -> Result<Value, String> {
     let res = if cfg!(windows) {
         // ms-settings:sound — عنوان معياري في ويندوز 10/11
-        std::process::Command::new("cmd").args(["/C", "start", "ms-settings:sound"]).spawn()
+        crate::winproc::cmd("cmd").args(["/C", "start", "ms-settings:sound"]).spawn()
     } else if cfg!(target_os = "macos") {
         // لوحة الصوت المعيارية في النظام
-        std::process::Command::new("open")
+        crate::winproc::cmd("open")
             .arg("/System/Library/PreferencePanes/Sound.prefPane")
             .spawn()
     } else {
         // لينكس: أفضل مجهود — pavucontrol إن وُجد
-        std::process::Command::new("sh")
+        crate::winproc::cmd("sh")
             .args(["-c", "command -v pavucontrol >/dev/null && exec pavucontrol"])
             .spawn()
     };
@@ -1763,13 +1767,14 @@ pub fn media_open_sound_settings() -> Result<Value, String> {
 }
 
 fn vcam_driver_status_fresh() -> Value {
-    // كاش 2ث — الفحص يشغّل عدة عمليات (reg/-v/system-api/devices) والواجهة
-    // تستعلم كل 5-6ث من بطاقتين؛ بلا كاش يصير عاصفة عمليات على ويندوز
+    // كاش 15ث — الفحص يشغّل عدة عمليات (reg/-v/system-api/devices) والواجهة
+    // تستعلم كل 5-6ث من بطاقتين؛ كاش 2ث كان أقصر من فترة الاستعلام فلا يمنع
+    // العاصفة. التثبيت/البدء يقرآن عبر نفس الدالة بعد تغيير فعلي.
     static CACHE: Mutex<Option<(Instant, Value)>> = Mutex::new(None);
     {
         let c = CACHE.lock().unwrap();
         if let Some((at, v)) = c.as_ref() {
-            if at.elapsed() < Duration::from_secs(2) {
+            if at.elapsed() < Duration::from_secs(15) {
                 return v.clone();
             }
         }
@@ -1820,7 +1825,7 @@ fn vcam_driver_status_uncached() -> Value {
 fn akvcam_manager_resolved() -> Option<std::path::PathBuf> {
     // 1) السجل — مصدر الحقيقة للمثبّت الرسمي (ويندوز فقط)
     if cfg!(windows) {
-        if let Ok(out) = std::process::Command::new("reg")
+        if let Ok(out) = crate::winproc::cmd("reg")
             .args(["query", r"HKLM\SOFTWARE\Webcamoid\VirtualCamera", "/v", "installPath"])
             .output()
         {
@@ -1852,7 +1857,7 @@ fn akvcam_manager_resolved() -> Option<std::path::PathBuf> {
 /// `AkVCamManager -v` → نسخة (cmdparser.cpp يطبع COMMONS_VERSION)
 #[cfg(any(windows, target_os = "macos"))]
 fn run_manager_version(manager: &std::path::Path) -> Option<String> {
-    let out = std::process::Command::new(manager).arg("-v").output().ok()?;
+    let out = crate::winproc::cmd(manager).arg("-v").output().ok()?;
     core::parse_akvcam_version(&String::from_utf8_lossy(&out.stdout))
         .or_else(|| core::parse_akvcam_version(&String::from_utf8_lossy(&out.stderr)))
 }
@@ -1865,7 +1870,7 @@ fn run_manager_version(_m: &std::path::Path) -> Option<String> {
 /// `AkVCamManager system-api` → DirectShow / MediaFoundation / CoreMediaIO
 #[cfg(any(windows, target_os = "macos"))]
 fn run_manager_api(manager: &std::path::Path) -> Option<String> {
-    let out = std::process::Command::new(manager).arg("system-api").output().ok()?;
+    let out = crate::winproc::cmd(manager).arg("system-api").output().ok()?;
     let l = String::from_utf8_lossy(&out.stdout).trim().to_string();
     if l.is_empty() { None } else { Some(l.chars().take(32).collect()) }
 }
@@ -1881,15 +1886,14 @@ fn run_manager_api(_m: &std::path::Path) -> Option<String> {
 fn akvcam_devices_described(
     manager: &std::path::Path,
 ) -> (Vec<String>, Vec<(String, String)>) {
-    use std::process::Command;
-    let ids = Command::new(manager)
+    let ids = crate::winproc::cmd(manager)
         .args(["devices", "-p"])
         .output()
         .map(|o| core::parse_akvcam_devices(&String::from_utf8_lossy(&o.stdout)))
         .unwrap_or_default();
     let mut descriptions = Vec::new();
     for id in ids.iter().take(8) {
-        let d = Command::new(manager)
+        let d = crate::winproc::cmd(manager)
             .args(["description", id])
             .output()
             .ok()
@@ -1920,7 +1924,7 @@ fn camera_names_fresh(_m: &std::path::Path) -> Option<Vec<String>> {
 /// نسخة v4l2loopback من modinfo (لينكس — معلومات الوحدة المعيارية)
 #[cfg(target_os = "linux")]
 fn loopback_version() -> Option<String> {
-    let out = std::process::Command::new("modinfo").args(["-F", "version", "v4l2loopback"]).output().ok()?;
+    let out = crate::winproc::cmd("modinfo").args(["-F", "version", "v4l2loopback"]).output().ok()?;
     let l = String::from_utf8_lossy(&out.stdout).trim().to_string();
     if l.is_empty() { None } else { Some(l.chars().take(24).collect()) }
 }
@@ -1949,7 +1953,7 @@ fn obs_installed() -> bool {
 #[cfg(target_os = "linux")]
 fn obs_installed() -> bool {
     // لينكس: OBS عبر الحزم — الفحص عبر which (القناع الصادق يكفي هنا)
-    std::process::Command::new("sh")
+    crate::winproc::cmd("sh")
         .args(["-c", "command -v obs"])
         .output()
         .map(|o| o.status.success())
@@ -2313,7 +2317,6 @@ fn spawn_akvcam_sink(_status: &Value) -> Result<(), String> {
 /// @NEW@ به في أوامر add-format التالية.
 #[cfg(not(target_os = "linux"))]
 fn run_camera_plan(manager: &std::path::Path, plan: &[Vec<String>]) -> Result<String, String> {
-    use std::process::Command;
     let mut new_id = String::new();
     for argv in plan {
         if argv.is_empty() {
@@ -2323,7 +2326,7 @@ fn run_camera_plan(manager: &std::path::Path, plan: &[Vec<String>]) -> Result<St
             .iter()
             .map(|a| a.replace("@NEW@", &new_id))
             .collect();
-        let mut c = Command::new(manager);
+        let mut c = crate::winproc::cmd(manager);
         c.arg(&argv[0]);
         if argv[0] == "add-device" {
             c.arg("-p"); // المعرف يطبع وحده — نلتقطه للصيغ التالية
@@ -2360,7 +2363,7 @@ fn spawn_akvcam_sink(_status: &Value) -> Result<(), String> {
 #[cfg(not(target_os = "linux"))]
 fn akvcam_writer(manager: String, device: String) {
     use std::io::Write;
-    use std::process::{Child, Command, Stdio};
+    use std::process::{Child, Stdio};
     let mut rx = match vcam_take_rx() {
         Some(r) => r,
         None => return,
@@ -2380,7 +2383,7 @@ fn akvcam_writer(manager: String, device: String) {
                         let _ = c.wait();
                     }
                     stdin = None;
-                    let mut c = match Command::new(&manager)
+                    let mut c = match crate::winproc::cmd(&manager)
                         .args(core::akvcam_stream_args(&device, w, h, 30))
                         .stdin(Stdio::piped())
                         .stdout(Stdio::null())
@@ -2423,10 +2426,10 @@ const MIC_PCM_PATH: &str = "/tmp/nexuslink-mic.pcm";
 #[cfg(target_os = "linux")]
 fn spawn_pulse_sink(_status: &Value) -> Result<(), String> {
     // إنشاء المصدر الافتراضي (idempotent: أزل القديم أولًا)
-    let _ = std::process::Command::new("pactl")
+    let _ = crate::winproc::cmd("pactl")
         .args(["unload-module", "module-pipe-source"])
         .output();
-    let out = std::process::Command::new("pactl")
+    let out = crate::winproc::cmd("pactl")
         .args([
             "load-module", "module-pipe-source",
             "source_name=NexusLinkMic",

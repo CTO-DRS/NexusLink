@@ -117,8 +117,9 @@ pub fn updater_state(app: AppHandle) -> serde_json::Value {
 
 /// فحص يدوي من الواجهة (بطاقة الإعدادات) — يكتب تدقيقًا ويبث حدث الواجهة
 #[tauri::command]
-pub fn updater_check_now(app: AppHandle) -> serde_json::Value {
-    let res = tauri::async_runtime::block_on(check_once(&app));
+pub async fn updater_check_now(app: AppHandle) -> serde_json::Value {
+    // async: كان block_on على خيط الواجهة (شبكة) فيجمّد النافذة أثناء الفحص/التنزيل
+    let res = check_once(&app).await;
     match res {
         Ok((available, version, notes)) => {
             if available {
@@ -151,8 +152,9 @@ pub fn updater_check_now(app: AppHandle) -> serde_json::Value {
 /// المساعد نفسه). لن يُستدعى عمليًا طالما الإصدار مقفول 1.0.0 وlatest.json
 /// يعيد 1.0.0 — المسار موجود ومكتمل لوقت صدور أول إصدار موقّع مستقبلًا.
 #[tauri::command]
-pub fn updater_install(app: AppHandle) -> serde_json::Value {
-    let res = tauri::async_runtime::block_on(async {
+pub async fn updater_install(app: AppHandle) -> serde_json::Value {
+    // async: كان block_on على خيط الواجهة (شبكة) فيجمّد النافذة أثناء الفحص/التنزيل
+    let res = async {
         let updater = app.updater().map_err(|e| format!("updater: {e}"))?;
         let update = updater.check().await.map_err(|e| format!("فحص: {e}"))?;
         let Some(update) = update else {
@@ -172,7 +174,7 @@ pub fn updater_install(app: AppHandle) -> serde_json::Value {
             .await
             .map_err(|e| format!("تنزيل/تثبيت: {e}"))?;
         Ok(ver)
-    });
+    }.await;
     match res {
         Ok(ver) => {
             crate::audit::audit("updater", "warn", format!("ثُبّت التحديث {ver} — إعادة تشغيل"));
