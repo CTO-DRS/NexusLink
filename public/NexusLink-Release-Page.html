@@ -123,7 +123,7 @@
       "name": "هل يمكن التحكم بهاتف من هاتف آخر؟",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "نعم — من إصدار 1.1.0: طلب تحكم عبر المركز يصل للهاتف الهدف بحوار «سماح» صريح، والإدخال يتطلب جلسة موثقة من الطرفين، ولا يمكن لأي جهاز أن يتحكم بنفسه. كل شيء على بروتوكول NexusLink المشفر نفسه."
+        "text": "نعم — طلب تحكم عبر المركز يصل للهاتف الهدف بحوار «سماح» صريح، والإدخال يتطلب جلسة موثقة من الطرفين، ولا يمكن لأي جهاز أن يتحكم بنفسه. كل شيء على بروتوكول NexusLink المشفر نفسه."
       }
     },
     {
@@ -506,7 +506,7 @@ sha256sum -c SHA256SUMS.txt 2>/dev/null | grep OK</div>
         <details><summary data-i="fq2q">ما الذي يعمل على iPhone؟</summary><div class="a" data-i="fq2a">حد صادق: iOS لا يسمح بقراءة SMS/المكالمات/مرآة الإشعارات (قيود Apple). تطبيق iOS يخدم الوسائط والملفات والحافظة فقط — ميزات المرآة الكاملة متاحة على Android.</div></details>
         <details><summary data-i="fq3q">كيف أعرف أن الملف الذي حمّلته سليم؟</summary><div class="a" data-i="fq3a">قارن بصمة SHA-256 مع SHA256SUMS.txt المنشور (أوامر جاهزة في قسم «التحقق» أعلاه)، وملفات .sig الخمسة موقعة بمفتاح minisign الخاص بالمستودع — نفس التحقق الذي يجريه المحدّث الذاتي قبل أي تحديث.</div></details>
         <details><summary data-i="fq4q">الوكيل يتوقف على أندرويد 13+ — ما الحل؟</summary><div class="a" data-i="fq4a">أندرويد 13+ يقيد التطبيقات من مصادر غير معروفة. افتح: الإعدادات ← التطبيقات ← NexusLink ← قائمة ⋮ ← «السماح بالإعدادات المقيدة»، ثم فعّل الإتاحة والتشغيل التلقائي — الخطوات الكاملة في دليل التثبيت أعلاه.</div></details>
-        <details><summary data-i="fq5q">هل يمكن التحكم بهاتف من هاتف آخر؟</summary><div class="a" data-i="fq5a">نعم — من إصدار 1.1.0: طلب تحكم عبر المركز يصل للهاتف الهدف بحوار «سماح» صريح، والإدخال يتطلب جلسة موثقة من الطرفين، ولا يمكن لأي جهاز أن يتحكم بنفسه. كل شيء على بروتوكول NexusLink المشفر نفسه.</div></details>
+        <details><summary data-i="fq5q">هل يمكن التحكم بهاتف من هاتف آخر؟</summary><div class="a" data-i="fq5a">نعم — طلب تحكم عبر المركز يصل للهاتف الهدف بحوار «سماح» صريح، والإدخال يتطلب جلسة موثقة من الطرفين، ولا يمكن لأي جهاز أن يتحكم بنفسه. كل شيء على بروتوكول NexusLink المشفر نفسه.</div></details>
         <details><summary data-i="fq6q">كم يستهلك من الموارد؟ وهل هو مجاني؟</summary><div class="a" data-i="fq6a">واجهة سطح المكتب ~110MB ذاكرة عند التشغيل، والوكيل مصمم بسياسة خمول (بطارية شبه معدومة في الخمول). مجاني للاستخدام الشخصي بالكامل — بلا حسابات ولا اشتراكات.</div></details>
       </div>
     </div>
@@ -590,7 +590,7 @@ fq3a:{ar:"قارن بصمة SHA-256 مع SHA256SUMS.txt المنشور (أوام
 fq4q:{ar:"الوكيل يتوقف على أندرويد 13+ — ما الحل؟",en:"The agent stops on Android 13+ — what's the fix?"},
 fq4a:{ar:"أندرويد 13+ يقيد التطبيقات من مصادر غير معروفة. افتح: الإعدادات ← التطبيقات ← NexusLink ← قائمة ⋮ ← «السماح بالإعدادات المقيدة»، ثم فعّل الإتاحة والتشغيل التلقائي — الخطوات الكاملة في دليل التثبيت أعلاه.",en:"Android 13+ restricts apps from unknown sources. Open: Settings → Apps → NexusLink → ⋮ menu → \"Allow restricted settings\", then enable accessibility and autostart — full steps in the install guide above."},
 fq5q:{ar:"هل يمكن التحكم بهاتف من هاتف آخر؟",en:"Can one phone control another phone?"},
-fq5a:{ar:"نعم — من إصدار 1.1.0: طلب تحكم عبر المركز يصل للهاتف الهدف بحوار «سماح» صريح، والإدخال يتطلب جلسة موثقة من الطرفين، ولا يمكن لأي جهاز أن يتحكم بنفسه. كل شيء على بروتوكول NexusLink المشفر نفسه.",en:"Yes — since 1.1.0: a control request via the hub reaches the target phone with an explicit \"allow\" dialog, input requires a trusted session from both sides, and no device can control itself. All on the same encrypted NexusLink protocol."},
+fq5a:{ar:"نعم — طلب تحكم عبر المركز يصل للهاتف الهدف بحوار «سماح» صريح، والإدخال يتطلب جلسة موثقة من الطرفين، ولا يمكن لأي جهاز أن يتحكم بنفسه. كل شيء على بروتوكول NexusLink المشفر نفسه.",en:"Yes — a control request via the hub reaches the target phone with an explicit \"allow\" dialog, input requires a trusted session from both sides, and no device can control itself. All on the same encrypted NexusLink protocol."},
 fq6q:{ar:"كم يستهلك من الموارد؟ وهل هو مجاني؟",en:"How resource-hungry is it? Is it free?"},
 fq6a:{ar:"واجهة سطح المكتب ~110MB ذاكرة عند التشغيل، والوكيل مصمم بسياسة خمول (بطارية شبه معدومة في الخمول). مجاني للاستخدام الشخصي بالكامل — بلا حسابات ولا اشتراكات.",en:"The desktop UI uses ~110MB of memory at startup, and the agent is designed with an idle policy (near-zero battery when idle). Completely free for personal use — no accounts, no subscriptions."},
 ft_repo:{ar:"المستودع",en:"Repository"},ft_rel:{ar:"الإصدارات",en:"Releases"},

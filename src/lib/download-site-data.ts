@@ -1,6 +1,6 @@
 /**
  * Download-site static data — offline snapshot of the latest GitHub release.
- * Snapshot verified live against api.github.com on 2026-11-11 (v3.1.0 — كل
+ * Snapshot of release v0.1.0 (asset sizes from the CI build, 2026-12-30 — كل
  * الأحجام مأخوذة من المنبع الحي بتاريخ التحقق).
  * The site refreshes these values at runtime via use-release-info.ts which
  * fetches the same-origin proxy /api/releases/latest (تكليف 50 — FA-21);
@@ -39,23 +39,23 @@ export interface ReleaseInfo {
 }
 
 export const STATIC_RELEASE: ReleaseInfo = {
-  tag: "v3.1.0",
-  version: "3.1.0",
-  publishedAt: "2026-10-29T13:07:52Z",
+  tag: "v0.1.0",
+  version: "0.1.0",
+  publishedAt: "2026-12-30T00:00:00Z",
   live: false,
   assets: {
-    "NexusLink_3.1.0_x64-setup.exe": { name: "NexusLink_3.1.0_x64-setup.exe", bytes: 47501272 },
-    "NexusLink_3.1.0_x64_en-US.msi": { name: "NexusLink_3.1.0_x64_en-US.msi", bytes: 89258409 },
-    "NexusLink_3.1.0_x64-portable.zip": { name: "NexusLink_3.1.0_x64-portable.zip", bytes: 108709073 },
-    "NexusLink_3.1.0_aarch64.dmg": { name: "NexusLink_3.1.0_aarch64.dmg", bytes: 119553439 },
-    "NexusLink.app.tar.gz": { name: "NexusLink.app.tar.gz", bytes: 121735260 },
-    "NexusLink_3.1.0_amd64.AppImage": { name: "NexusLink_3.1.0_amd64.AppImage", bytes: 182422008 },
-    "NexusLink_3.1.0_amd64.deb": { name: "NexusLink_3.1.0_amd64.deb", bytes: 101567520 },
-    "NexusLink-3.1.0-release.apk": { name: "NexusLink-3.1.0-release.apk", bytes: 140472698 },
-    "app-release.aab": { name: "app-release.aab", bytes: 67144540 },
-    "NexusLink-Release-Page.html": { name: "NexusLink-Release-Page.html", bytes: 60726 },
-    "latest.json": { name: "latest.json", bytes: 1949 },
-    "SHA256SUMS.txt": { name: "SHA256SUMS.txt", bytes: 1403 },
+    "NexusLink_0.1.0_x64-setup.exe": { name: "NexusLink_0.1.0_x64-setup.exe", bytes: 44712084 },
+    "NexusLink_0.1.0_x64_en-US.msi": { name: "NexusLink_0.1.0_x64_en-US.msi", bytes: 81757888 },
+    "NexusLink_0.1.0_x64-portable.zip": { name: "NexusLink_0.1.0_x64-portable.zip", bytes: 101189337 },
+    "NexusLink_0.1.0_aarch64.dmg": { name: "NexusLink_0.1.0_aarch64.dmg", bytes: 116253614 },
+    "NexusLink.app.tar.gz": { name: "NexusLink.app.tar.gz", bytes: 118308351 },
+    "NexusLink_0.1.0_amd64.AppImage": { name: "NexusLink_0.1.0_amd64.AppImage", bytes: 179907064 },
+    "NexusLink_0.1.0_amd64.deb": { name: "NexusLink_0.1.0_amd64.deb", bytes: 121617910 },
+    "NexusLink-0.1.0-arm64-v8a-release.apk": { name: "NexusLink-0.1.0-arm64-v8a-release.apk", bytes: 40682949 },
+    "NexusLink-0.1.0-release.aab": { name: "NexusLink-0.1.0-release.aab", bytes: 52513791 },
+    "NexusLink-Release-Page.html": { name: "NexusLink-Release-Page.html", bytes: 64377 },
+    "latest.json": { name: "latest.json", bytes: 2556 },
+    "SHA256SUMS.txt": { name: "SHA256SUMS.txt", bytes: 2330 },
   },
 }
 

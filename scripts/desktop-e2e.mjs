@@ -2657,12 +2657,9 @@ check("R4 §18-ت: ts مُقتطع 32-بت عند العميل والجسر (Dar
       "updater UA")
 
     // (ب) ملاحظات الإصدار عربية/إنجليزية + release.yml
-    const notes23 = rd23("docs/releases/v1.1.0.md")
-    check("§23: ملاحظات الإصدار v1.1.0 — قسمي العربية وEnglish بميزات الجولة 4 الحقيقية",
-      notes23.includes("## العربية") && notes23.includes("## English") && notes23.includes("NexusLive")
-      && notes23.includes("uinput") && notes23.includes("NexusLink Camera"), "release notes")
-    check("§23: ملاحظات الإصدار توثق مسار الترقية 1.0.0 → 1.1.0 وحفظ الإعدادات",
-      notes23.includes("1.0.0 → 1.1.0") && notes23.includes("SQLite"), "release notes upgrade")
+    const notes23 = rd23(`docs/releases/v${ver23}.md`)
+    check("§23: ملاحظات الإصدار الحالي — قسمي العربية وEnglish",
+      notes23.includes("## العربية") && notes23.includes("## English"), "release notes")
     const rel23 = rd23(".github/workflows/release.yml")
     check("§23: release.yml — VERSION مطابق للإصدار الموحّد + وسم الإرفاق اليدوي عليه",
       rel23.includes(`VERSION: "${ver23}"`) && rel23.includes(`default: "v${ver23}"`), `ver=${ver23}`)

@@ -121,8 +121,8 @@ check('FA18/REL/src: العنوان العلوي للوكيل ثابت حرفي�
   && !relRoute.includes('searchParams') && !relRoute.includes('req.url'), '')
 check('FA18/REL/src: فشل المنبع يهبط للقطة المضمّنة بصدق live=false',
   relRoute.includes('snapshotPayload') && relRoute.includes('live: false'), '')
-check('FA18/REL/src: اللقطة المضمّنة v3.1.0 حقيقية — صفر أسماء 1.1.0 مغروسة والأسماء مُعاملَة بالإصدار',
-  relData.includes('tag: "v3.1.0"') && relData.includes('{{v}}') && !relData.includes('1.1.0-fix4'), '')
+check('FA18/REL/src: اللقطة المضمّنة v0.1.0 حقيقية — صفر أسماء 1.1.0 مغروسة والأسماء مُعاملَة بالإصدار',
+  relData.includes('tag: "v0.1.0"') && relData.includes('{{v}}') && !relData.includes('1.1.0-fix4'), '')
 const relGuides = readFileSync('src/components/download/install-guides.tsx', 'utf8') + readFileSync('src/components/download/verify-section.tsx', 'utf8')
 check('FA18/REL/src: أدلة التثبيت وأوامر التحقق مُعاملَة بالإصدار — صفر أسماء أصول 1.1.0 مغروسة',
   relGuides.includes('{{v}}') && !relGuides.includes('NexusLink_1.1.0') && !relGuides.includes('NexusLink-1.1.0'), '')

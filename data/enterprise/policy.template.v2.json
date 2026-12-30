@@ -7,6 +7,6 @@
     "lockedSettings": [],
     "accessCodeRotationDays": 30,
     "disabledCapabilities": [],
-    "minimumVersion": "3.1.0"
+    "minimumVersion": "0.1.0"
   }
 }
