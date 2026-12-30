@@ -14,7 +14,7 @@
 //   node scripts/enterprise47-e2e.mjs                     (طور أ حصرًا)
 //   node scripts/enterprise47-e2e.mjs --app http://127.0.0.1:3000 --dir /tmp/nexuslink-e47-live
 //   (السيرفر يُقلع بمتغيري NEXUSLINK_POLICY_FILE/NEXUSLINK_PAIR_FILE على ملفي
-//    --dir نفسه — .zscripts/boot-e47.sh يفعل ذلك)
+//    --dir نفسه)
 // خروج 0 = أخضر، 1 = أحمر. القاعدة: جولتان متتاليتان أخضرتان (كما في كل البوابات).
 
 import fs from "node:fs"
