@@ -11,7 +11,7 @@ function probe(name, url) {
   })
 }
 
-const a = await probe("3000/?XTransformPort=3006", "http://127.0.0.1:3000/?XTransformPort=3006")
-const b = await probe("81/?XTransformPort=3006", "http://127.0.0.1:81/?XTransformPort=3006")
-const c = await probe("direct 3006", "http://127.0.0.1:3006")
+await probe("3000/?XTransformPort=3006", "http://127.0.0.1:3000/?XTransformPort=3006")
+await probe("81/?XTransformPort=3006", "http://127.0.0.1:81/?XTransformPort=3006")
+await probe("direct 3006", "http://127.0.0.1:3006")
 process.exit(0)

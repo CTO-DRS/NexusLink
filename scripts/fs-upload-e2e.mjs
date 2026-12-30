@@ -11,7 +11,7 @@
 // الاستخدام: node scripts/fs-upload-e2e.mjs   (المكدس عامر: next standalone :3000)
 import { request } from 'node:http'
 import { createHash } from 'node:crypto'
-import { readFileSync, existsSync, statSync, rmSync } from 'node:fs'
+import { readFileSync, existsSync, rmSync } from 'node:fs'
 import path from 'node:path'
 
 const REST = { host: '127.0.0.1', port: 3000 }

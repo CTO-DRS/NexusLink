@@ -79,7 +79,6 @@ function pct(arr, p) {
   const idx = Math.min(s.length - 1, Math.max(0, Math.ceil((p / 100) * s.length) - 1))
   return s[idx]
 }
-const round1 = (x) => Math.round(x * 10) / 10
 
 // ---- قياس مسار واحد داخل المتصفح ----
 // درس المعايرة: إعادة استخدام الصفحة تُراكم مصادر performance عبر التنقلات —

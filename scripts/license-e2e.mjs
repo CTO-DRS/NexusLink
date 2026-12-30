@@ -11,7 +11,7 @@
 // لا شبكة إطلاقًا — ملفات محلية حصرًا.
 
 import { readFileSync, readdirSync, statSync } from "node:fs"
-import { join, relative, sep } from "node:path"
+import { join } from "node:path"
 
 const ROOT = join(import.meta.dirname, "..")
 let pass = 0

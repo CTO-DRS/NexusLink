@@ -150,7 +150,6 @@ async function waitGateway() {
 }
 
 const GW = `http://127.0.0.1:${GW_PORT}`
-const UP = `http://127.0.0.1:${UP_PORT}`
 
 try {
   const listenClean = (srv, port, name) => new Promise((res, rej) => {

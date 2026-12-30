@@ -123,7 +123,7 @@ check('الحقل يحمل معرف الجهاز', gotScreen?.deviceId === DEVIC
 
 // عميل ويب ثانٍ يتأخر — يجب أن يجد الأبعاد في guard:hello (حقل إضافي)
 const web2 = bridgeSocket()
-const w2Ok = await connect(web2)
+await connect(web2)
 const hello2 = await new Promise((resolve) => {
   const to = setTimeout(() => resolve(null), 4000)
   web2.on('guard:hello', (d) => { clearTimeout(to); resolve(d) })

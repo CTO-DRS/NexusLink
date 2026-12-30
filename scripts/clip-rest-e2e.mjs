@@ -226,7 +226,6 @@ if (!APP || !DB_PATH) {
   // ب19–ب21 — الجسر الحي (سوكِت الجسر): الدفع مغلف في القاعدة وسجل العمليات معه
   const { io: sockClient } = await import("socket.io-client")
   const sock = sockClient(BRIDGE, { path: "/", transports: ["websocket"], timeout: 8000 })
-  const sockEmit = (ev, payload) => new Promise((res) => sock.emit(ev, payload, res))
   const sockOnce = (ev, ms = 6000) => new Promise((res) => { const t = setTimeout(() => res(null), ms); sock.once(ev, (d) => { clearTimeout(t); res(d) }) })
   // درس مُقاس في §59: مستمع الترحيب يُسجّل قبل الاتصال — ما بعده سباق يُفقد hello
   // فيصير المؤشر صفرًا فتعود أول 200 عملية القديمة لا عمليتنا (فشل ب21 في قواعد السجلات الطويلة)

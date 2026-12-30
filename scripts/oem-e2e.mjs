@@ -226,7 +226,6 @@ if (APP) {
       r = await request(`${APP}/api/remote-access`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: "enable" }) })
       j = JSON.parse(r.body)
       ok("ج7 سياسة force-on: enable يعمل (رمز يُصدر مرة واحدة)", r.status === 200 && j.ok === true && typeof j.token === "string", `status=${r.status}`)
-      const liveToken = j.token || ""
       r = await request(`${APP}/api/remote-access`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: "rotate" }) })
       j = JSON.parse(r.body)
       ok("ج8 سياسة force-on: rotate يعمل (التدوير متروك — §38 تحت §40)", r.status === 200 && j.ok === true && typeof j.token === "string", `status=${r.status}`)

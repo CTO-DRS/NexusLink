@@ -71,7 +71,7 @@ export async function GET(req: Request) {
     return NextResponse.json({ ok: false, error: "locked" }, { status: 429 })
   }
   if (!guestTokenEqual(given, s.token)) {
-    const f = fails.fail(ip, Date.now())
+    fails.fail(ip, Date.now())
     return htmlResponse(guestPageHtml({ mode: "send", lang: "ar", files: [], actionPath, label: "", expired: true }), 403)
   }
   fails.clear(ip)

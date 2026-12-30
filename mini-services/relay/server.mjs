@@ -32,12 +32,9 @@ import http from "node:http"
 import https from "node:https"
 import crypto from "node:crypto"
 import fs from "node:fs"
-import path from "node:path"
-import { fileURLToPath } from "node:url"
 
 // النواة النقية المشتركة (نفس مصدر الحقيقة للخادم والنفق والفحص — node ≥22.18
 // يقشّر الأنواع تلقائيًا عند الاستيراد الديناميكي، نمط بوابات E2E في البيت)
-const HERE = path.dirname(fileURLToPath(import.meta.url))
 const core = await import("../../src/lib/nexus/relay-core.ts")
 const {
   RELAY_PROTOCOL_VERSION, MAX_FRAME_CHARS, MAX_VISITORS_PER_ROOM, MAX_INFLIGHT_PER_VISITOR,

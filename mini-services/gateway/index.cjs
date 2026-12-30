@@ -36,7 +36,6 @@ const pathMod = require("path")
 
 const GATEWAY_PORT = Number(process.env.GATEWAY_PORT || 81)
 const FALLBACK_PORT = Number(process.env.GATEWAY_FALLBACK_PORT || 8180)
-const REST_HOST = process.env.REST_HOST || "127.0.0.1"
 const REST_PORT = Number(process.env.REST_PORT || 3000)
 const STARTED_AT = Date.now()
 let BOUND_PORT = GATEWAY_PORT

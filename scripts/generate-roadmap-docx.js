@@ -3,12 +3,11 @@
 // mirrored for RTL. 3-section architecture: cover (no footer) / TOC (Roman) / body (Arabic, start 1).
 const {
   Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell,
-  ImageRun, PageBreak, Header, Footer, PageNumber, NumberFormat,
+  ImageRun, Header, Footer, PageNumber, NumberFormat,
   AlignmentType, HeadingLevel, WidthType, BorderStyle, ShadingType,
   SectionType, LevelFormat, TableOfContents, TableLayoutType,
 } = require("docx");
 const fs = require("fs");
-const path = require("path");
 let imageSize;
 try { imageSize = require("image-size").imageSize; } catch (e) { /* noop */ }
 if (!imageSize) imageSize = require("image-size");

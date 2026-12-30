@@ -39,10 +39,10 @@ const LIVE_DIR = (() => {
 
 /* ═════════════ الطور أ — رياضيات المخطط v2 (24 فحصًا) ═════════════ */
 const {
-  readEnterprisePolicy, isValidSemver, semverGte, rotationDue,
-  ROTATION_DAYS_MIN, ROTATION_DAYS_MAX, LOCKABLE_SETTINGS, POLICY_CAPABILITIES,
+  readEnterprisePolicy, semverGte, rotationDue,
+  ROTATION_DAYS_MIN, ROTATION_DAYS_MAX,
 } = await import("../src/lib/enterprise-policy.ts")
-const { buildPdf, buildCompliancePdf, complianceSections } = await import("../src/lib/nexus/report-pdf.ts")
+const { buildCompliancePdf, complianceSections } = await import("../src/lib/nexus/report-pdf.ts")
 
 const tmpA = fs.mkdtempSync(path.join(os.tmpdir(), "nexuslink-e47a-"))
 let scenario = 0
