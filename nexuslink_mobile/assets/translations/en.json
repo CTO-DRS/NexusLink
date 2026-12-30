@@ -47,6 +47,8 @@
     "assistDenied": "The request was declined on the PC",
     "assistExpired": "Approval timed out — get a new code and try again",
     "qrInvalid": "That QR is not a valid NexusLink pairing code",
+    "netNoWifi": "Your phone isn't on Wi-Fi — join the same Wi-Fi as the PC (mobile data can't reach it)",
+    "netOtherSubnet": "Your phone is on a different Wi-Fi than the PC — put both on the same network",
     "secret": "Pairing code",
     "current": "Current server",
     "disconnect": "Disconnect",

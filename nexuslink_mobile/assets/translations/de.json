@@ -47,6 +47,8 @@
     "assistDenied": "Die Anfrage wurde am PC abgelehnt",
     "assistExpired": "Zeit abgelaufen — neuen Code holen und erneut versuchen",
     "qrInvalid": "QR-Code ist kein gültiger NexusLink-Pairing-Code",
+    "netNoWifi": "Das Telefon ist nicht im WLAN — verbinde es mit demselben WLAN wie den PC (mobile Daten erreichen ihn nicht)",
+    "netOtherSubnet": "Das Telefon ist in einem anderen WLAN als der PC — beide ins selbe Netzwerk bringen",
     "secret": "Pairing-Code",
     "current": "Aktueller Server",
     "disconnect": "Verbindung trennen",

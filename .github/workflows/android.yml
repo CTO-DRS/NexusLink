@@ -57,6 +57,8 @@ jobs:
           sed -i -e 's/public void onSurfaceAvailable()/public void onSurfaceCreated()/' -e 's/public void onSurfaceCleanup()/public void onSurfaceDestroyed()/' "$PKG/android/src/main/java/com/cloudwebrtc/webrtc/SurfaceTextureRenderer.java"
       - name: Analyze (zero-issue gate)
         run: flutter analyze
+      - name: Unit tests (QR multi-host + network hint)
+        run: flutter test
       - name: Build split per-ABI APKs (G4)
         run: flutter build apk --release --split-per-abi
       - name: Build App Bundle (Play)

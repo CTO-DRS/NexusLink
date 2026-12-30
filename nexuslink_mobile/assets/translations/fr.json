@@ -47,6 +47,8 @@
     "assistDenied": "La demande a été refusée sur le PC",
     "assistExpired": "Délai dépassé — demandez un nouveau code et réessayez",
     "qrInvalid": "Le code QR n'est pas un code d'appariement NexusLink valide",
+    "netNoWifi": "Le téléphone n'est pas en Wi-Fi — connectez-le au même Wi-Fi que le PC (les données mobiles ne l'atteignent pas)",
+    "netOtherSubnet": "Le téléphone est sur un autre Wi-Fi que le PC — mettez-les sur le même réseau",
     "secret": "Code d'appariement",
     "current": "Serveur actuel",
     "disconnect": "Déconnexion",
