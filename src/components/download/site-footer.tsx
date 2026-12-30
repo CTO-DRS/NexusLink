@@ -1,6 +1,7 @@
 "use client"
 
-import { Github, Heart, Globe, ExternalLink, Home, LayoutGrid, Download } from "lucide-react"
+import { Heart, Globe, ExternalLink, Home, LayoutGrid, Download } from "lucide-react"
+import { GithubIcon } from "@/components/icons/github-icon"
 import Image from "next/image"
 import { useI18n } from "@/lib/i18n"
 import { useReleaseInfo } from "@/hooks/use-release-info"
@@ -56,7 +57,7 @@ export function SiteFooter() {
               rel="noopener noreferrer"
               className="inline-flex min-h-11 items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
             >
-              <Github className="size-4" aria-hidden="true" />
+              <GithubIcon className="size-4" aria-hidden="true" />
               GitHub
             </a>
             <a

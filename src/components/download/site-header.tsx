@@ -1,7 +1,8 @@
 "use client"
 
 import Image from "next/image"
-import { Download, Github, Languages } from "lucide-react"
+import { Download, Languages } from "lucide-react"
+import { GithubIcon } from "@/components/icons/github-icon"
 import { Button } from "@/components/ui/button"
 import { useI18n } from "@/lib/i18n"
 import { REPO_URL } from "@/lib/download-site-data"
@@ -81,7 +82,7 @@ export function SiteHeader({ variant = "download" }: { variant?: "home" | "downl
               rel="noopener noreferrer"
               aria-label={t("المستودع على GitHub")}
             >
-              <Github className="size-4" aria-hidden="true" />
+              <GithubIcon className="size-4" aria-hidden="true" />
               <span className="sr-only">{t("المستودع على GitHub")}</span>
             </a>
           </Button>
