@@ -128,3 +128,46 @@ jobs:
       # إزالة الإرفاق هنا: سباق 404 على الأصول بين هذا السير وrelease.yml عند
       # الوسوم (سابقًا: ‏vcam exe كان يُرفع من وظيفتين متزامنتين) — وهذا
       # السير يبقى CI حزم artifacts فقط حتى على الوسوم.
+
+  # تثبيت حقيقي على ويندوز + محاكاة اقتران الهاتف (scripts/install-smoke.mjs):
+  # يثبّت NSIS بصمت، يشغّل التطبيق، ويتحقق من البوابة والـQR وقاعدة الجدار
+  # ومسار الهاتف من عنوان الشبكة. يعمل بعد نجاح بناء ويندوز ولو تعطّل ماك.
+  win-install-smoke:
+    needs: desktop
+    if: ${{ always() }}
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v7
+        with:
+          name: desktop-windows
+          path: bundle
+      - name: Silent install (NSIS)
+        shell: pwsh
+        run: |
+          $setup = Get-ChildItem bundle -Recurse -Filter "*-setup.exe" | Select-Object -First 1
+          if (-not $setup) { throw "no NSIS setup in artifact" }
+          Write-Host "installing $($setup.Name)"
+          Start-Process -FilePath $setup.FullName -ArgumentList "/S" -Wait
+          $exe = Get-ChildItem "$env:LOCALAPPDATA","$env:ProgramFiles" -Recurse -Filter "NexusLink.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $exe) { throw "NexusLink.exe not found after install" }
+          Write-Host "installed at $($exe.FullName)"
+          "NEXUS_EXE=$($exe.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Append
+      - name: Firewall rule present
+        shell: pwsh
+        run: |
+          $r = Get-NetFirewallRule -DisplayName "NexusLink (LAN)" -ErrorAction SilentlyContinue
+          if (-not $r) { throw "firewall rule 'NexusLink (LAN)' missing" }
+          Write-Host "firewall rule ok: $($r.Enabled) $($r.Direction) $($r.Action)"
+      - name: Launch app
+        shell: pwsh
+        run: Start-Process -FilePath $env:NEXUS_EXE
+      - name: Phone pairing smoke
+        run: node scripts/install-smoke.mjs --timeout 240
+      - name: App logs on failure
+        if: failure()
+        shell: pwsh
+        run: |
+          Get-ChildItem "$env:APPDATA\sa.drs.nexuslink","$env:LOCALAPPDATA\sa.drs.nexuslink" -Recurse -ErrorAction SilentlyContinue | Select-Object FullName,Length | Format-Table -AutoSize
+          Get-Process | Where-Object { $_.ProcessName -match "node|NexusLink" } | Format-Table ProcessName,Id
