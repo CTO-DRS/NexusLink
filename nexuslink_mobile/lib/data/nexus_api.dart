@@ -57,6 +57,48 @@ class NexusApi {
     }
   }
 
+  /// §46.و — اقتران «رمز المساعدة» بدون QR: POST /api/devices/assist/claim
+  /// (الباب الوحيد الذي تمرره البوابة بلا رمز). يعيد pendingId، أو يرمي
+  /// [ApiException] برسالة السيرفر (رمز خاطئ/منتهي/لا نافذة/سقف المحاولات).
+  Future<String> assistRequest({required String code, required String name, required String model}) async {
+    final res = await _client
+        .post(
+          endpoint.api('devices/assist/claim'),
+          headers: {'Content-Type': 'application/json'},
+          body: jsonEncode({'action': 'request', 'assistCode': code, 'name': name, 'model': model, 'kind': 'phone'}),
+        )
+        .timeout(Timeouts.restCall);
+    final j = _jsonOrNull(res.body);
+    if (res.statusCode == 200 && j?['ok'] == true && j?['pendingId'] is String) {
+      return j!['pendingId'] as String;
+    }
+    throw ApiException('${j?['error'] ?? 'HTTP ${res.statusCode}'}');
+  }
+
+  /// حالة طلب رمز المساعدة: pending | accepted (+ رمز البوابة مرة واحدة) | denied | expired | unknown
+  Future<({String state, String? pairToken})> assistStatus(String pendingId) async {
+    final res = await _client
+        .post(
+          endpoint.api('devices/assist/claim'),
+          headers: {'Content-Type': 'application/json'},
+          body: jsonEncode({'action': 'status', 'pendingId': pendingId}),
+        )
+        .timeout(Timeouts.restCall);
+    final j = _jsonOrNull(res.body);
+    final state = '${j?['state'] ?? 'unknown'}';
+    final tok = j?['pair'];
+    return (state: state, pairToken: tok is String && tok.isNotEmpty ? tok : null);
+  }
+
+  static Map<String, dynamic>? _jsonOrNull(String body) {
+    try {
+      final j = jsonDecode(body);
+      return j is Map ? j.cast<String, dynamic>() : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
   /// تسجيل الجهاز: POST /api/devices {action:"pair", …}
   /// الحقول مطابقة لما يقبلها السيرفر (بعد إصلاح الحقول الاختيارية للوكيل).
   /// [secret] = سر آخر رمز QR مُصدَر (G-1 عقد §6): الاقتران يُرفض 403 بدونه،
