@@ -38,6 +38,17 @@ interface Store {
   assistAttempts: number
   /** عقد §46.هـ — جلسة المساعدة النشطة (بعد قبول صريح) — تظهر لافتة وقطع بضغطة */
   assistSession: AssistSession | null
+  /** §46.و — نتيجة آخر طلب (قبول/رفض) ليستلمها الهاتف بمعرّف طلبه عبر /api/devices/assist/claim */
+  assistOutcome?: AssistOutcome | null
+}
+
+/** §46.و — نتيجة موافقة المالك: الهاتف يستلم رمز البوابة مرة واحدة خلال دقيقتين */
+export interface AssistOutcome {
+  pendingId: string
+  state: "accepted" | "denied"
+  at: number
+  claimed: boolean
+  deviceId?: string
 }
 
 /** طلب اقتران برمز المساعدة — بيانات وصفية حصرًا (حرس F6 متوافق) */

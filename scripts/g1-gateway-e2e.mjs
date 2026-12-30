@@ -46,9 +46,9 @@ if (!LAN) {
 }
 
 /** طلب HTTP؛ من LAN: الاتصال بعنوان الشبكة ومنه (localAddress) فترى البوابة عنوانًا غير حلقي */
-function request(host, pathQ, { headers = {}, localAddress } = {}) {
+function request(host, pathQ, { headers = {}, localAddress, method = "GET" } = {}) {
   return new Promise((resolve) => {
-    const req = http.request({ host, port: GW_PORT, path: pathQ, method: "GET", headers, localAddress }, (res) => {
+    const req = http.request({ host, port: GW_PORT, path: pathQ, method, headers, localAddress }, (res) => {
       let body = ""
       res.on("data", (d) => { body += d })
       res.on("end", () => resolve({ status: res.statusCode, body }))
@@ -144,6 +144,15 @@ try {
   ok("G1-9 loopback بلا رمز → 200 (الجهاز نفسه معفى)", r.status === 200 && r.body === "up-ok", `status=${r.status}`)
   r = await viaLan("/__gw/health")
   ok("G1-10 /__gw/health معفى من LAN (تشخيص بلا بيانات)", r.status === 200, `status=${r.status}`)
+  // §46.و — باب رمز المساعدة: الاستثناء الوحيد الضيق (POST إلى المسار نفسه حصرًا)
+  r = await viaLan("/api/devices/assist/claim", { method: "POST" })
+  ok("G1-10a POST /api/devices/assist/claim من LAN بلا رمز → يعبر (اقتران رمز المساعدة)", r.status === 200 && r.body === "up-ok" && lastUpstreamUrl === "/api/devices/assist/claim", `status=${r.status}`)
+  r = await viaLan("/api/devices/assist/claim")
+  ok("G1-10b GET على المسار نفسه بلا رمز → 401 (POST حصرًا)", r.status === 401, `status=${r.status}`)
+  r = await viaLan("/api/devices/assist/claim?XTransformPort=3006", { method: "POST" })
+  ok("G1-10c POST بـ XTransformPort بلا رمز → 401 (لا قفز لجسر)", r.status === 401, `status=${r.status}`)
+  r = await viaLan("/api/devices/assist", { method: "POST" })
+  ok("G1-10d POST /api/devices/assist (consent/cut) بلا رمز → 401", r.status === 401, `status=${r.status}`)
 
   // ---------- 3) WS (socket.io) من LAN ----------
   const wsNo = await wsFromLan("/socket.io/?EIO=4&transport=websocket")
