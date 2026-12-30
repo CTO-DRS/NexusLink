@@ -31,7 +31,7 @@ Run on a real Android phone (8+) and at least one desktop OS. Record pass/fail a
 - [ ] Media control, virtual camera, photo sync.
 
 ## 6. Updater
-- [ ] Desktop "check for updates" against `latest.json` verifies the new minisign key (publish a v0.1.1 draft test build first).
+- [ ] Desktop "check for updates" against `latest.json` verifies the new minisign key (publish a v0.1.1 draft test build first, over v0.1.0).
 
 ## 7. Safety
 - [ ] Remote wipe / lost mode flows show the honest UI and require confirmation.

@@ -63,7 +63,7 @@ NEW_KEYS = {
     "تحكم بالكمبيوتر من هاتفك": "Control your PC from your phone",
     "شاشة حية ولمسات ولوحة مفاتيح — أطفئ الجهاز أو شغّله وتحكّم بالماوس من غرفة أخرى.": "Live screen, touch and keyboard — lock or wake the machine and drive the mouse from another room.",
     "تحكم بهاتف من هاتف آخر": "Phone-to-phone control",
-    "جديد في 1.1.0: اعرض شاشة هاتفك الثاني وتحكّم بها من هاتفك الأول عبر المركز — بجلسة موثقة وقطع فوري.": "New in 1.1.0: view and control your second phone from your first one via the hub — with a trusted session and instant disconnect.",
+    "اعرض شاشة هاتفك الثاني وتحكّم بها من هاتفك الأول عبر المركز — بجلسة موثقة وقطع فوري.": "New in 1.1.0: view and control your second phone from your first one via the hub — with a trusted session and instant disconnect.",
     "مرآة شاشة وNexusLive": "Screen mirroring & NexusLive",
     "بث شاشة الهاتف إلى الكمبيوتر مع لوحة رسم وشاشة ثانية افتراضية للعمل المزدوج.": "Stream the phone screen to the computer with a drawing board and a virtual second display.",
     "إشعارات ورسائل ومكالمات": "Notifications, SMS & calls",

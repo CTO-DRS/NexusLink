@@ -43,8 +43,8 @@ modules:
       - type: file
         path: sa.drs.nexuslink.metainfo.xml
     build-commands:
-      - chmod +x NexusLink_3.0.0_amd64.AppImage
-      - ./NexusLink_3.0.0_amd64.AppImage --appimage-extract
+      - chmod +x NexusLink_0.1.0_amd64.AppImage
+      - ./NexusLink_0.1.0_amd64.AppImage --appimage-extract
       # تخطيط usr/ محفوظ حرفيًا — الغلاف يعيد إنتاج خطّاف GTK بـ APPDIR=/app
       - cp -r squashfs-root/usr /app/usr
       - ln -s usr/bin/nexuslink-desktop /app/bin/nexuslink-desktop

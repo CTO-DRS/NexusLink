@@ -9,7 +9,7 @@ body:
     id: context
     attributes:
       label: السياق — ماذا تحاول؟
-      placeholder: "منصة، إصدار (v3.1.0 مثلاً)، وما وصلت إليه"
+      placeholder: "منصة، إصدار (v0.1.0 مثلاً)، وما وصلت إليه"
     validations:
       required: true
   - type: textarea

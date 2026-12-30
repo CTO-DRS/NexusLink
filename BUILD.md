@@ -3,15 +3,15 @@
 كل ما تحتاجه لبناء حزم المنصات الخمس محليًا أو عبر CI — نفس الخطوات التي ينفذها
 `.github/workflows/release.yml` حرفيًا (وصفة مجرّبة أخضر 3/3).
 
-**رقم الإصدار موحّد وموحّد: `2.0.0`** — يُصرَّح به في 5 ملفات يجب أن تبقى متطابقة:
+**رقم الإصدار موحّد: `0.1.0`** — يُصرَّح به في 5 ملفات يجب أن تبقى متطابقة:
 
 | الملف | الحقل | القيمة |
 |---|---|---|
-| `apps/desktop/src-tauri/tauri.conf.json` | `version` | 2.0.0 |
-| `apps/desktop/src-tauri/Cargo.toml` | `package.version` | 2.0.0 |
-| `nexuslink_mobile/pubspec.yaml` | `version` | 2.0.0+4 |
-| `package.json` (الجذر) | `version` | 2.0.0 |
-| `.github/workflows/release.yml` | `env.VERSION` | 2.0.0 |
+| `apps/desktop/src-tauri/tauri.conf.json` | `version` | 0.1.0 |
+| `apps/desktop/src-tauri/Cargo.toml` | `package.version` | 0.1.0 |
+| `nexuslink_mobile/pubspec.yaml` | `version` | 0.1.0+5 |
+| `package.json` (الجذر) | `version` | 0.1.0 |
+| `.github/workflows/release.yml` | `env.VERSION` | 0.1.0 |
 
 > قاعدة صارمة: أي تغيير مستقبلي للإصدار يتم في الملفات الخمسة معًا (الأربعة
 > أعلاه + `env.VERSION` في سير الإصدار) وبإنشاء وسم
@@ -102,7 +102,7 @@ bunx @tauri-apps/cli@^2 build --bundles "dmg app" --config '{"bundle":{"external
 `procman::resolve_resources` أولًا):
 
 ```
-NexusLink-Portable-1.1.0/
+NexusLink-Portable-0.1.0/
 ├── NexusLink.exe        ← target/release (أو nexuslink-desktop.exe مُعاد تسميته)
 ├── node.exe             ← sidecar node-x86_64-pc-windows-msvc.exe مُعاد تسميته
 ├── resources/
@@ -112,7 +112,7 @@ NexusLink-Portable-1.1.0/
 └── README.txt           ← apps/desktop/PORTABLE-README.txt
 ```
 
-ضغط: `/c/Windows/System32/tar.exe -a -cf NexusLink_1.1.0_x64-portable.zip NexusLink-Portable-1.1.0`
+ضغط: `/c/Windows/System32/tar.exe -a -cf NexusLink_0.1.0_x64-portable.zip NexusLink-Portable-0.1.0`
 (bsdtar يتجاوز مشاكل المسارات الطويلة في Compress-Archive مع node_modules).
 
 ### متغيرات بيئة التوقيع للمحدّث (updater)

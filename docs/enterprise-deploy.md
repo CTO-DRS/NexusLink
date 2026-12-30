@@ -64,9 +64,9 @@
 ### Windows (Intune / GPO / أي MDM يدعم MSI أو Win32)
 ```powershell
 # MSI — صامت تمامًا (لا واجهة ولا إعادة تشغيل)
-msiexec /i NexusLink_3.1.0_x64_en-US.msi /qn /norestart
+msiexec /i NexusLink_0.1.0_x64_en-US.msi /qn /norestart
 # NSIS بديل
-NexusLink_3.1.0_x64-setup.exe /S
+NexusLink_0.1.0_x64-setup.exe /S
 ```
 - **Intune**: أضف تطبيق Win32 (IntuneWin) أو MSI مباشرة، ثم سكربت PowerShell
   للخطوة الثانية: `Copy-Item policy.json 'C:\ProgramData\NexusLink\'`.
@@ -79,7 +79,7 @@ NexusLink_3.1.0_x64-setup.exe /S
 ```bash
 # تثبيت DMG بالبرمجة (غير موقّع — زر يمين Open للتشغيل الأول اليدوي، أو
 # زر التحميل المسبق OEM بوضع الحارس الطرفي)
-hdiutil attach NexusLink_3.1.0_aarch64.dmg -nobrowse
+hdiutil attach NexusLink_0.1.0_aarch64.dmg -nobrowse
 cp -R "/Volumes/NexusLink/NexusLink.app" /Applications/
 hdiutil detach "/Volumes/NexusLink"
 # ملف السياسة
@@ -92,13 +92,12 @@ cp policy.json "/Library/Application Support/NexusLink/policy.json"
 
 ### Linux (deb / AppImage)
 ```bash
-sudo apt install ./NexusLink_3.1.0_amd64.deb
+sudo apt install ./NexusLink_0.1.0_amd64.deb
 sudo mkdir -p /etc/nexuslink && sudo cp policy.json /etc/nexuslink/policy.json
 ```
 
 ### Android (Managed Google Play / Intune / المدير المدار)
 - ثبّت `NexusLink-<الإصدار>-release.aab` عبر Play المدار أو `NexusLink-<الإصدار>-arm64-v8a-release.apk`
-  (حتى v3.1.1: `app-release.aab` و`NexusLink-3.1.1-release.apk` الشامل)
   بأي MDM أندرويد (نشر صامت على الأجهزة المدارة بالكامل).
 - ملف السياسة على أندرويد: عبر MDM انسخ الملف إلى التخزين الخارجي للتطبيق
   ومرّر المسار بمتغير البيئة `NEXUSLINK_POLICY_FILE` عند تشغيل خدمة الجهاز
@@ -373,7 +372,7 @@ node scripts/tls-e2e.mjs   # 16 فحصًا: TLS حي + فشل-مغلق + انح�
 
 ### 13.ج التحقق اليدوي بعد التثبيت (يد المدقق/المشتري)
 
-- Windows: `Get-AuthenticodeSignature "NexusLink_3.1.0_x64-setup.exe"`
+- Windows: `Get-AuthenticodeSignature "NexusLink_0.1.0_x64-setup.exe"`
   (Status=Valid + الموضوع + الطابع الزمني) — وSmartScreen لا يحذّر على
   جهاز نظيف (معيار قبول X1 الفعلي يتطلب شهادة OV+ أصلًا).
 - macOS: `spctl --assess -v /Applications/NexusLink.app` (accepted) و
@@ -572,7 +571,7 @@ flatpak run sa.drs.nexuslink   # تحقق حي: إقلاع/اقتران/بث/م�
     "lockedSettings": ["appLock", "updater"],
     "accessCodeRotationDays": 30,
     "disabledCapabilities": ["market"],
-    "minimumVersion": "3.1.0"
+    "minimumVersion": "0.1.0"
   }
 }
 ```
