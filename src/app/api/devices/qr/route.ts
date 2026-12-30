@@ -5,6 +5,7 @@ import { deriveAssistCode, ASSIST_CODE_TTL_MS } from "@/lib/nexus/assist-code"
 import crypto from "crypto"
 import os from "node:os"
 import { ensurePairToken } from "@/lib/nexus/pair-token"
+import { pickLanIpv4 } from "@/lib/nexus/lan-ip"
 import { readEnterprisePolicy, resolveEffectivePosture } from "@/lib/enterprise-policy"
 
 export const dynamic = "force-dynamic"
@@ -24,12 +25,9 @@ function isLoopbackHost(h: string): boolean {
   return x === "localhost" || x === "::1" || /^127\.\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(x)
 }
 
-/** أول IPv4 غير داخلي — عنوان الجهاز على الشبكة المحلية (للهاتف). */
+/** عنوان الجهاز على الشبكة المحلية (للهاتف) — خاص RFC1918 أولًا، VPN/افتراضي آخرًا. */
 function lanIpv4(): string | null {
-  for (const list of Object.values(os.networkInterfaces())) {
-    for (const a of list ?? []) if (a && !a.internal && a.family === "IPv4") return a.address
-  }
-  return null
+  return pickLanIpv4(os.networkInterfaces())
 }
 
 /** منفذ البوابة الفعلي: NEXUSLINK_GATEWAY_PORT أو فحص 81 ثم 8180 (تراجع المنافذ المميزة). */
