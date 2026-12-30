@@ -416,6 +416,15 @@ pub fn power_cancel(app: AppHandle) -> bool {
 
 /// عنوان MAC الفعلي لهذا الكمبيوتر — يُبث عبر desktop:register (إعلان للأجهزة الموثوقة)
 #[tauri::command]
-pub fn system_mac() -> String {
+pub async fn system_mac() -> String {
+    // خيط خلفي: الأوامر المتزامنة في Tauri تعمل على خيط الواجهة، وهذا الأمر
+    // يشغّل عمليات/شبكة قد تأخذ ثواني فتتجمّد النافذة («لا يستجيب») — ويندوز خصوصًا.
+    match tauri::async_runtime::spawn_blocking(move || system_mac_blocking()).await {
+        Ok(v) => v,
+        Err(e) => { let _ = &e; String::new() }
+    }
+}
+
+fn system_mac_blocking() -> String {
     detect_mac().unwrap_or_default()
 }

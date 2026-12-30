@@ -521,7 +521,16 @@ pub fn current_session_device() -> Option<String> {
 
 /// حالة الشاشة الثانية — صادقة لكل منصة (تُستهلك في البطاقة والتشخيص)
 #[tauri::command]
-pub fn vdisplay_status() -> Value {
+pub async fn vdisplay_status() -> Value {
+    // خيط خلفي: الأوامر المتزامنة في Tauri تعمل على خيط الواجهة، وهذا الأمر
+    // يشغّل عمليات/شبكة قد تأخذ ثواني فتتجمّد النافذة («لا يستجيب») — ويندوز خصوصًا.
+    match tauri::async_runtime::spawn_blocking(move || vdisplay_status_blocking()).await {
+        Ok(v) => v,
+        Err(e) => { let _ = &e; serde_json::json!({ "ok": false, "error": format!("vdisplay_status: {e}") }) }
+    }
+}
+
+fn vdisplay_status_blocking() -> Value {
     let sess = SESSION.lock().ok().and_then(|g| {
         g.as_ref().map(|s| json!({"targetId": s.target_id, "w": s.w, "h": s.h, "device": s.device}))
     });

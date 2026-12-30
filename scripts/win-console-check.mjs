@@ -28,9 +28,22 @@ if (/Command::new\("(?!pactl"|amixer")/.test(ie)) {
 }
 const main = readFileSync(join(dir, "main.rs"), "utf8")
 if (!/^mod winproc;$/m.test(main)) { console.error("✗ main.rs لا يسجل mod winproc"); bad++ }
-if (/pub fn media_vcam_status\(/.test(readFileSync(join(dir, "media.rs"), "utf8"))) {
-  console.error("✗ media_vcam_status متزامن — يجمّد خيط الواجهة؛ اجعله async + spawn_blocking")
-  bad++
+// أوامر تشغّل عمليات/شبكة/قياس ثوانٍ — يجب ألا تعمل على خيط الواجهة («لا يستجيب»)
+const mustAsync = {
+  "media.rs": ["media_vcam_status"],
+  "diag.rs": ["diag_sidecar_ports", "diag_speed_test"],
+  "power.rs": ["system_mac"],
+  "vdisplay.rs": ["vdisplay_status"],
+  "updater.rs": ["updater_check_now", "updater_install"],
+}
+for (const [f, fns] of Object.entries(mustAsync)) {
+  const src = readFileSync(join(dir, f), "utf8")
+  for (const fn of fns) {
+    if (!new RegExp(`#\\[tauri::command\\]\\s*\\npub async fn ${fn}\\(`).test(src)) {
+      console.error(`✗ ${f}: ${fn} ليس async — يجمّد خيط الواجهة؛ اجعله async (+ spawn_blocking للعمل المتزامن)`)
+      bad++
+    }
+  }
 }
 if (bad) process.exit(1)
 console.log("✓ win-console-check: لا Command::new خارج winproc (ويندوز بلا نوافذ كونسول)")
