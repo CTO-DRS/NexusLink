@@ -1233,6 +1233,15 @@ class AgentForegroundService : Service() {
                 android.util.Log.i(TAG, "dev:lost-off executed")
                 return
             }
+            // dev:qs — الإعدادات السريعة تُنفَّذ فعليًا (QuickSettings.kt) والرد يصف ما حصل
+            "dev:qs" -> {
+                val key = data?.optString("key", "") ?: ""
+                val value = data?.opt("value")
+                val text = QuickSettings.apply(this, key, value)
+                socket?.emit(AgentBridge.EV_DEV_ACKED, JSONObject().put("text", text).put("key", key))
+                android.util.Log.i(TAG, "dev:qs $key executed")
+                return
+            }
             AgentBridge.EV_WIPE -> {
                 val passes = data?.optInt("passes", 3) ?: 3
                 socket?.emit(AgentBridge.EV_DEV_ACKED, JSONObject().put("text", "بدأ المسح الآمن للملفات المستلمة بـ $passes تمريرات"))

@@ -16,6 +16,10 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- إبقاء المعالج مستيقظًا أثناء استقبال أوامر الرن/الفقدان -->
     <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- dev:qs: عدم الإزعاج + السطوع/التدوير (يمنحها المستخدم من الإعدادات) -->
+    <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
+    <uses-permission android:name="android.permission.WRITE_SETTINGS"
+        tools:ignore="ProtectedPermissions" />
     <!-- النسخ التلقائي للصور: قراءة DCIM/Pictures (وقت الاستخدام مع شرح) -->
     <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
     <uses-permission
