@@ -17,7 +17,7 @@ const ok = (name, cond, extra = "") => {
   if (cond) { pass++; console.log(`✅ ${name}`) } else { fail++; console.log(`❌ ${name} ${extra}`) }
 }
 
-function get(host, pathQ, localAddress) {
+function get(host, pathQ, localAddress, timeoutMs = 8000) {
   return new Promise((resolve) => {
     const req = http.request({ host, port: GW, path: pathQ, method: "GET", localAddress }, (res) => {
       let body = ""
@@ -25,7 +25,7 @@ function get(host, pathQ, localAddress) {
       res.on("end", () => resolve({ status: res.statusCode, body }))
     })
     req.on("error", (e) => resolve({ status: 0, body: String(e.message) }))
-    req.setTimeout(8000, () => { req.destroy(); resolve({ status: 0, body: "timeout" }) })
+    req.setTimeout(timeoutMs, () => { req.destroy(); resolve({ status: 0, body: "timeout" }) })
     req.end()
   })
 }
@@ -77,8 +77,23 @@ if (lan && p.pair) {
   ok("LAN address available for the phone path", false, "no LAN IPv4 or no token")
 }
 
-// 4) diagnostics
-const d = await get("127.0.0.1", "/api/diag/network")
+// 4) the live channel: socket.io handshake (polling) through the gateway to each
+// bridge, from the LAN address with the token — exactly what the phone agent does
+const BRIDGES = { comms: 3003, remote: 3004, media: 3005, guard: 3006, prod: 3007, sec: 3009 }
+if (lan && p.pair) {
+  for (const [name, port] of Object.entries(BRIDGES)) {
+    let r = { status: 0, body: "" }
+    for (let i = 0; i < 10; i++) {
+      r = await get(lan, `/socket.io/?EIO=4&transport=polling&XTransformPort=${port}&pair=${encodeURIComponent(p.pair)}`, lan)
+      if (r.status === 200 && r.body.includes('"sid"')) break
+      await sleep(3000)
+    }
+    ok(`live channel ${name} (:${port}) handshake from LAN`, r.status === 200 && r.body.includes('"sid"'), `status=${r.status} ${r.body.slice(0, 100)}`)
+  }
+}
+
+// 5) diagnostics (runs PowerShell probes on Windows — can take a while)
+const d = await get("127.0.0.1", "/api/diag/network", undefined, 45000)
 const dj = json(d.body)
 ok("/api/diag/network answers on loopback", d.status === 200 && !!dj, `status=${d.status}`)
 
