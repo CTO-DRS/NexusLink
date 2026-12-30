@@ -103,11 +103,17 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen> {
         setState(() => _manualBusy = false);
         return;
       }
+      // البوابة ردّت وتطلب الرمز: لا معنى لتجربة 3000 (مغلق على الشبكة أصلًا)
+      if ((ref.read(connectionProvider).value?.error ?? '').contains('QR')) break;
     }
     setState(() => _manualBusy = false);
     if (mounted) {
+      // G1 — الكمبيوتر رد لكنه يطلب رمز الاقتران: الرسالة الصادقة «امسح QR»
+      // بدل «لم يستجب السيرفر» المضللة (الشبكة سليمة، الناقص هو الرمز).
+      final err = ref.read(connectionProvider).value?.error ?? '';
+      final tokenWall = err.contains('QR');
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('connect.healthFail'.tr())),
+        SnackBar(content: Text(tokenWall ? err : 'connect.healthFail'.tr())),
       );
     }
   }
