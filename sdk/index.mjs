@@ -30,7 +30,7 @@ export class NexusError extends Error {
  *   const rules = await nx.automation.list()
  */
 export class NexusLink {
-  constructor({ port = 3000, url, timeoutMs } = {}) {
+  constructor({ port = 3000, url, timeoutMs, corePort = 3018, wirePort = 3017 } = {}) {
     const base = url || `http://127.0.0.1:${port}`
     if (!LOCALHOST_RE.test(base)) {
       // الحرس التعاقدي: الـSDK لا يتحدث إلا مع الجهاز المحلي
@@ -40,6 +40,13 @@ export class NexusLink {
     this.base = base.replace(/\/$/, "")
     const t = Number(timeoutMs)
     this.timeoutMs = Number.isFinite(t) && t > 0 && t <= 120_000 ? Math.floor(t) : DEFAULT_TIMEOUT_MS
+    // منافذ القلب §53 وNexusWire §52 — loopback حصرًا كسائر SDK
+    for (const [name, value] of [["corePort", corePort], ["wirePort", wirePort]]) {
+      if (!Number.isInteger(value) || value <= 0 || value > 65535)
+        throw new NexusError(0, `${name} يجب أن يكون منفذًا صالحًا`, "constructor")
+    }
+    this.corePort = corePort
+    this.wirePort = wirePort
   }
 
   async #req(path, { method = "GET", body } = {}) {
@@ -80,6 +87,37 @@ export class NexusLink {
   version() { return this.#req("/api/version") }
   /** فحص صحة الخادم المضمن */
   health() { return this.#req("/api/health") }
+
+  // ————— القلب المستقل §53 وNexusWire §52 (منصة §55) —————
+  /** حالة القلب المستقل: جسور مقلعة بلا Next (GET :3018/status).
+   *  القلب غير مقلع = NexusError ‏0 صريح، لا حالة مخترعة. */
+  async core() {
+    let res
+    try {
+      res = await fetch(`http://127.0.0.1:${this.corePort}/status`, {
+        redirect: "error",
+        signal: typeof AbortSignal !== "undefined" &&
+          typeof AbortSignal.timeout === "function"
+          ? AbortSignal.timeout(this.timeoutMs) : undefined,
+      })
+    } catch (e) {
+      throw new NexusError(0,
+        `القلب المستقل لا يرد على 127.0.0.1:${this.corePort} — أقلعه بـbun run core (${e.message})`,
+        "/status")
+    }
+    const json = await res.json().catch(() => null)
+    if (!res.ok || !json)
+      throw new NexusError(res.status, `رد قلب غير صالح: HTTP ${res.status}`, "/status")
+    return json
+  }
+
+  /** عميل NexusWire §52 (sdk/nexuswire.mjs) — استيراد كسول
+   *  فيبقى هذا الملف صالحًا للمتصفح. الخادم إيقاف افتراضي:
+   *  NEXUS_NEXUSWIRE=1 عند إقلاع القلب. */
+  async wire() {
+    const { NexusWireClient } = await import("./nexuswire.mjs")
+    return new NexusWireClient({ port: this.wirePort, timeoutMs: this.timeoutMs })
+  }
 
   // ————— الأجهزة (عقد 2.0: الأجهزة) —————
   /** قائمة الأجهزة المرتبطة مع الحالة الحية */

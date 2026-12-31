@@ -169,3 +169,22 @@ node cli/nexus.mjs --url http://127.0.0.1:3000 health   # منفذ/عنوان ص
 - **التنبؤ الاستباقي**: `GET /api/predictions` — توقعات إطلاق الروتينات
   واقتراحات مسبّبة بالدليل، قراءة حصرًا (حدود §35.د: حتمي من 14 يومًا،
   ≥3 إطلاقات تبني نمطًا، الإنشاء بيد المستخدم حصرًا).
+
+## القلب وNexusWire (§53/§52 — منصة §55)
+
+```js
+const core = await nx.core()   // حالة القلب المستقل وجسوره (:3018)
+                               // غير مقلع = NexusError صريح
+const wire = await nx.wire()   // عميل NexusWire، الخادم NEXUS_NEXUSWIRE=1
+await wire.connect()
+await wire.join("guard")
+wire.on("guard", "guard:hello", (d) => console.log(d))
+const reply = await wire.emit("guard", "guard:ping", [{}]) // ينتظر ack
+wire.close()
+```
+
+من الطرفية: `node cli/nexus.mjs core` و
+`node cli/nexus.mjs wire ping guard` و
+`node cli/nexus.mjs wire emit guard guard:ping '[{}]'` و
+`node cli/nexus.mjs spec`. فهرس المنصة وحدودها:
+`docs/platform.md`.

@@ -107,6 +107,9 @@ jobs:
       - name: Design system core (§54 owned primitives, no Radix)
         run: bun scripts/design-system-verify.mjs
 
+      - name: SDK and CLI platform (§55 NexusWire client, core status)
+        run: bun scripts/sdk-cli-verify.mjs
+
       - name: Virtual drive core verify (path escape, consent, cache cap)
         run: cargo run --quiet --manifest-path scripts/vdrive-verify/Cargo.toml
 
