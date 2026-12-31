@@ -40,6 +40,15 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
+  /* نظام التصميم (المرحلة 2): ألوان دلالية موحدة لكل الحالات */
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
+  --color-surface: var(--surface);
+  --color-elevated: var(--elevated);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -47,74 +56,96 @@
 }
 
 :root {
-  --radius: 0.75rem;
+  /* هوية NexusLink 2027 (المرحلة 2 — docs/ia/system-map.md §6):
+     نيلي كهربائي أساسي + أسطح محايدة دافئة + ألوان حالة دلالية. */
+  --radius: 1rem;
   --nexus-font: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, sans-serif;
   --nexus-font-mono: "Sarasa Mono SC", ui-monospace, monospace;
-  --background: oklch(0.98 0.006 180);
-  --foreground: oklch(0.22 0.02 200);
+  --background: oklch(0.975 0.004 270);
+  --foreground: oklch(0.2 0.02 270);
+  --surface: oklch(0.955 0.006 270);
+  --elevated: oklch(1 0 0);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.22 0.02 200);
+  --card-foreground: oklch(0.2 0.02 270);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.22 0.02 200);
-  --primary: oklch(0.62 0.11 185);
+  --popover-foreground: oklch(0.2 0.02 270);
+  --primary: oklch(0.55 0.2 268);
   --primary-foreground: oklch(0.99 0 0);
-  --secondary: oklch(0.955 0.012 180);
-  --secondary-foreground: oklch(0.3 0.03 200);
-  --muted: oklch(0.955 0.012 180);
-  --muted-foreground: oklch(0.5 0.02 200);
-  --accent: oklch(0.94 0.03 180);
-  --accent-foreground: oklch(0.35 0.05 190);
-  --destructive: oklch(0.577 0.215 25);
-  --border: oklch(0.9 0.012 180);
-  --input: oklch(0.9 0.012 180);
-  --ring: oklch(0.62 0.11 185);
-  --chart-1: oklch(0.62 0.11 185);
-  --chart-2: oklch(0.72 0.13 75);
-  --chart-3: oklch(0.55 0.15 25);
-  --chart-4: oklch(0.68 0.13 320);
-  --chart-5: oklch(0.75 0.12 130);
+  --secondary: oklch(0.95 0.01 270);
+  --secondary-foreground: oklch(0.3 0.04 270);
+  --muted: oklch(0.955 0.006 270);
+  --muted-foreground: oklch(0.5 0.02 270);
+  --accent: oklch(0.94 0.03 268);
+  --accent-foreground: oklch(0.35 0.12 268);
+  --destructive: oklch(0.58 0.21 25);
+  --success: oklch(0.62 0.15 155);
+  --success-foreground: oklch(0.99 0 0);
+  --warning: oklch(0.75 0.15 70);
+  --warning-foreground: oklch(0.25 0.05 70);
+  --info: oklch(0.62 0.13 230);
+  --info-foreground: oklch(0.99 0 0);
+  --border: oklch(0.91 0.008 270);
+  --input: oklch(0.9 0.01 270);
+  --ring: oklch(0.55 0.2 268);
+  --chart-1: oklch(0.55 0.2 268);
+  --chart-2: oklch(0.72 0.14 185);
+  --chart-3: oklch(0.75 0.15 70);
+  --chart-4: oklch(0.62 0.15 155);
+  --chart-5: oklch(0.6 0.2 330);
   --sidebar: oklch(1 0 0);
-  --sidebar-foreground: oklch(0.22 0.02 200);
-  --sidebar-primary: oklch(0.62 0.11 185);
+  --sidebar-foreground: oklch(0.2 0.02 270);
+  --sidebar-primary: oklch(0.55 0.2 268);
   --sidebar-primary-foreground: oklch(0.99 0 0);
-  --sidebar-accent: oklch(0.955 0.012 180);
-  --sidebar-accent-foreground: oklch(0.3 0.03 200);
-  --sidebar-border: oklch(0.9 0.012 180);
-  --sidebar-ring: oklch(0.62 0.11 185);
+  --sidebar-accent: oklch(0.95 0.01 270);
+  --sidebar-accent-foreground: oklch(0.3 0.04 270);
+  --sidebar-border: oklch(0.91 0.008 270);
+  --sidebar-ring: oklch(0.55 0.2 268);
+  --shadow-soft: 0 1px 2px oklch(0.2 0.02 270 / 6%), 0 4px 16px oklch(0.2 0.02 270 / 6%);
+  --shadow-lift: 0 2px 4px oklch(0.2 0.02 270 / 8%), 0 12px 32px oklch(0.2 0.02 270 / 10%);
 }
 
 .dark {
-  --background: oklch(0.17 0.015 220);
-  --foreground: oklch(0.95 0.008 180);
-  --card: oklch(0.215 0.018 215);
-  --card-foreground: oklch(0.95 0.008 180);
-  --popover: oklch(0.225 0.018 215);
-  --popover-foreground: oklch(0.95 0.008 180);
-  --primary: oklch(0.7 0.115 182);
-  --primary-foreground: oklch(0.16 0.02 220);
-  --secondary: oklch(0.27 0.02 215);
-  --secondary-foreground: oklch(0.95 0.008 180);
-  --muted: oklch(0.27 0.02 215);
-  --muted-foreground: oklch(0.68 0.015 200);
-  --accent: oklch(0.3 0.03 200);
-  --accent-foreground: oklch(0.95 0.008 180);
-  --destructive: oklch(0.65 0.19 25);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 14%);
-  --ring: oklch(0.7 0.115 182);
-  --chart-1: oklch(0.7 0.115 182);
-  --chart-2: oklch(0.78 0.13 75);
-  --chart-3: oklch(0.62 0.16 25);
-  --chart-4: oklch(0.72 0.13 320);
-  --chart-5: oklch(0.76 0.12 130);
-  --sidebar: oklch(0.215 0.018 215);
-  --sidebar-foreground: oklch(0.95 0.008 180);
-  --sidebar-primary: oklch(0.7 0.115 182);
-  --sidebar-primary-foreground: oklch(0.16 0.02 220);
-  --sidebar-accent: oklch(0.27 0.02 215);
-  --sidebar-accent-foreground: oklch(0.95 0.008 180);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.7 0.115 182);
+  --background: oklch(0.155 0.015 270);
+  --foreground: oklch(0.95 0.006 270);
+  --surface: oklch(0.19 0.017 270);
+  --elevated: oklch(0.23 0.02 270);
+  --card: oklch(0.205 0.018 270);
+  --card-foreground: oklch(0.95 0.006 270);
+  --popover: oklch(0.225 0.02 270);
+  --popover-foreground: oklch(0.95 0.006 270);
+  --primary: oklch(0.7 0.17 268);
+  --primary-foreground: oklch(0.15 0.02 270);
+  --secondary: oklch(0.26 0.02 270);
+  --secondary-foreground: oklch(0.95 0.006 270);
+  --muted: oklch(0.26 0.02 270);
+  --muted-foreground: oklch(0.7 0.015 270);
+  --accent: oklch(0.29 0.05 268);
+  --accent-foreground: oklch(0.95 0.006 270);
+  --destructive: oklch(0.66 0.19 25);
+  --success: oklch(0.72 0.15 155);
+  --success-foreground: oklch(0.15 0.02 155);
+  --warning: oklch(0.8 0.14 75);
+  --warning-foreground: oklch(0.2 0.04 75);
+  --info: oklch(0.72 0.12 230);
+  --info-foreground: oklch(0.15 0.02 230);
+  --border: oklch(1 0 0 / 9%);
+  --input: oklch(1 0 0 / 13%);
+  --ring: oklch(0.7 0.17 268);
+  --chart-1: oklch(0.7 0.17 268);
+  --chart-2: oklch(0.76 0.12 185);
+  --chart-3: oklch(0.8 0.14 75);
+  --chart-4: oklch(0.72 0.15 155);
+  --chart-5: oklch(0.7 0.18 330);
+  --sidebar: oklch(0.205 0.018 270);
+  --sidebar-foreground: oklch(0.95 0.006 270);
+  --sidebar-primary: oklch(0.7 0.17 268);
+  --sidebar-primary-foreground: oklch(0.15 0.02 270);
+  --sidebar-accent: oklch(0.26 0.02 270);
+  --sidebar-accent-foreground: oklch(0.95 0.006 270);
+  --sidebar-border: oklch(1 0 0 / 9%);
+  --sidebar-ring: oklch(0.7 0.17 268);
+  --shadow-soft: 0 1px 2px oklch(0 0 0 / 30%), 0 4px 16px oklch(0 0 0 / 25%);
+  --shadow-lift: 0 2px 4px oklch(0 0 0 / 35%), 0 12px 32px oklch(0 0 0 / 35%);
 }
 
 @layer base {
@@ -143,13 +174,13 @@
   border-radius: 8px;
 }
 .nexus-scroll::-webkit-scrollbar-thumb:hover {
-  background: oklch(0.62 0.11 185 / 60%);
+  background: color-mix(in oklch, var(--primary) 60%, transparent);
 }
 
 @keyframes nexus-pulse-ring {
-  0% { box-shadow: 0 0 0 0 oklch(0.7 0.115 182 / 45%); }
-  70% { box-shadow: 0 0 0 9px oklch(0.7 0.115 182 / 0%); }
-  100% { box-shadow: 0 0 0 0 oklch(0.7 0.115 182 / 0%); }
+  0% { box-shadow: 0 0 0 0 color-mix(in oklch, var(--success) 45%, transparent); }
+  70% { box-shadow: 0 0 0 9px transparent; }
+  100% { box-shadow: 0 0 0 0 transparent; }
 }
 .nexus-live {
   animation: nexus-pulse-ring 2.2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
@@ -382,3 +413,14 @@ html.motion-reduced .nx-toast-in { animation: none !important; }
 }
 @media (prefers-reduced-motion: reduce) { [style*="nx-aurora"] { animation: none !important; } }
 html.motion-reduced [style*="nx-aurora"] { animation: none !important; }
+
+/* ===== نظام التصميم (المرحلة 2) — طبقات وظلال وحركة موحدة ===== */
+.nx-shadow-soft { box-shadow: var(--shadow-soft); }
+.nx-shadow-lift { box-shadow: var(--shadow-lift); }
+.nx-press { transition: transform 0.15s ease, box-shadow 0.2s ease, background-color 0.2s ease; }
+.nx-press:hover { transform: translateY(-1px); box-shadow: var(--shadow-lift); }
+.nx-press:active { transform: translateY(0) scale(0.99); }
+.motion-reduced .nx-press, .motion-reduced .nexus-enter { transition: none; animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .nx-press, .nexus-enter { transition: none; animation: none; }
+}

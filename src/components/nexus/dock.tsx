@@ -47,15 +47,15 @@ export function Dock() {
 
   const badge: Partial<Record<SectionId, { n?: number; alert?: boolean; tone: string }>> = {
     phone: activeCount + unreadNotifs + unreadMsgs > 0
-      ? { n: activeCount + unreadNotifs + unreadMsgs, tone: unreadNotifs + unreadMsgs > 0 ? "bg-red-500" : "bg-amber-500" }
+      ? { n: activeCount + unreadNotifs + unreadMsgs, tone: unreadNotifs + unreadMsgs > 0 ? "bg-destructive" : "bg-warning" }
       : undefined,
-    pc: unseenClips > 0 ? { n: unseenClips, tone: "bg-violet-500" } : undefined,
-    protect: ringing || lostActive ? { alert: true, tone: "bg-red-500" } : undefined,
+    pc: unseenClips > 0 ? { n: unseenClips, tone: "bg-primary" } : undefined,
+    protect: ringing || lostActive ? { alert: true, tone: "bg-destructive" } : undefined,
   }
 
   return (
     <nav aria-label={t("التنقل الرئيسي")} className="fixed bottom-3 inset-x-0 z-50 flex justify-center px-2">
-      <div className="flex items-end gap-1 rounded-3xl border bg-card/90 backdrop-blur-xl shadow-2xl shadow-black/10 px-1.5 py-1.5 max-w-[98vw]">
+      <div className="flex items-end gap-1 rounded-3xl border bg-card/90 backdrop-blur-xl nx-shadow-lift px-1.5 py-1.5 max-w-[98vw]">
         {SECTIONS.map((s) => {
           const active = s.id === cur.id
           const Icon = ICONS[s.id]
@@ -71,7 +71,7 @@ export function Dock() {
                   }}
                   aria-label={label}
                   aria-current={active ? "page" : undefined}
-                  className={`relative flex flex-col items-center gap-0.5 rounded-2xl px-3 sm:px-5 py-2 transition-all duration-200 ${
+                  className={`relative flex flex-col items-center gap-0.5 rounded-2xl px-3 sm:px-5 py-2 transition-all duration-200 focus-visible:outline-2 focus-visible:outline-ring ${
                     active
                       ? "bg-primary text-primary-foreground shadow-lg shadow-primary/30"
                       : "text-muted-foreground hover:bg-accent hover:text-accent-foreground"
