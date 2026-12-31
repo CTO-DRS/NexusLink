@@ -11,7 +11,7 @@
 import {
   NW_TYPE, NW_FLAG_ACK_REQ, NW_FLAG_ENCRYPTED, NW_CONTROL, NW_HEADER_BYTES,
   NwSessionCore, nwChannelByName, nwDecode, nwDecodeJson, nwDecodeMsg,
-  nwEncode, nwEncodeJson, nwEncodeMsg,
+  nwEncode, nwEncodeJson, nwEncodeMsg, nwHeader,
 } from "./nexus/nexuswire-core"
 import type { ChannelSocket } from "./unified-socket"
 
@@ -51,6 +51,22 @@ export function nexusWireChannelSocket(channel: NexusWireChannel): ChannelSocket
   let open = true
   let attempts = 0
   let sendChain: Promise<void> = Promise.resolve()
+  let pendingAck = 0
+  let ackScheduled = false
+  // ack تراكمي مجمّع: دفعة إطارات = إطار ack واحد، ويُحمل على
+  // أول msg صادر قبل موعده فلا إطار إضافي أصلًا
+  const scheduleAck = (seq: number) => {
+    if (seq > pendingAck) pendingAck = seq
+    if (ackScheduled) return
+    ackScheduled = true
+    queueMicrotask(() => {
+      ackScheduled = false
+      if (!pendingAck || !core) return
+      const ack = pendingAck; pendingAck = 0
+      core.noteAckSent(def.id, ack)
+      sendSealed(NW_TYPE.ack, 0, 0, ack, new Uint8Array(0))
+    })
+  }
 
   const fire = (event: string, ...args: unknown[]) => {
     const set = handlers.get(event)
@@ -60,11 +76,8 @@ export function nexusWireChannelSocket(channel: NexusWireChannel): ChannelSocket
   async function seal(type: number, flags: number, seq: number, ack: number,
     plain: Uint8Array): Promise<Uint8Array> {
     const iv = crypto.getRandomValues(new Uint8Array(12))
-    const header = nwEncode({
-      type: type as never, channelId: def.id, flags: flags | NW_FLAG_ENCRYPTED,
-      seq, ack, sessionId: core!.sessionId,
-      payload: new Uint8Array(iv.length + plain.length + 16),
-    }).subarray(0, NW_HEADER_BYTES)
+    const header = nwHeader(type as never, def.id, flags | NW_FLAG_ENCRYPTED,
+      seq, ack, core!.sessionId, iv.length + plain.length + 16)
     const ct = new Uint8Array(await crypto.subtle.encrypt(
       { name: "AES-GCM", iv, additionalData: header }, key!, plain))
     const out = new Uint8Array(header.length + iv.length + ct.length)
@@ -83,7 +96,9 @@ export function nexusWireChannelSocket(channel: NexusWireChannel): ChannelSocket
     if (!core) return
     const seq = core.nextSeq(def.id)
     if (ack) pendingAcks.set(seq, ack)
-    const framePromise = seal(NW_TYPE.msg, ack ? NW_FLAG_ACK_REQ : 0, seq, 0,
+    const carriedAck = pendingAck; pendingAck = 0
+    if (carriedAck) core.noteAckSent(def.id, carriedAck)
+    const framePromise = seal(NW_TYPE.msg, ack ? NW_FLAG_ACK_REQ : 0, seq, carriedAck,
       nwEncodeMsg(event, args))
     sendChain = sendChain.then(async () => {
       const frame = await framePromise
@@ -166,13 +181,12 @@ export function nexusWireChannelSocket(channel: NexusWireChannel): ChannelSocket
       return
     }
     if (peek.type !== NW_TYPE.msg || peek.channelId !== def.id) return
+    if (peek.ack) core.onAck(def.id, peek.ack) // ack نقل محمول على الرد
     if (core.acceptInbound(def.id, peek.seq) !== "ok") {
-      core.noteAckSent(def.id, peek.seq)
-      sendSealed(NW_TYPE.ack, 0, 0, peek.seq, new Uint8Array(0))
+      scheduleAck(peek.seq)
       return
     }
-    core.noteAckSent(def.id, peek.seq)
-      sendSealed(NW_TYPE.ack, 0, 0, peek.seq, new Uint8Array(0))
+    scheduleAck(peek.seq)
     const msg = nwDecodeMsg(plain)
     if (!msg) return
     if (msg.event === "$ack") {

@@ -130,8 +130,21 @@ class Client {
     if (f.type === NW_TYPE.ack) { this.core.onAck(f.channelId, f.ack); return }
     if (f.type === NW_TYPE.error) { this.lastError = nwDecodeJson(plain)?.error; this.notify(); return }
     if (f.type !== NW_TYPE.msg) return
+    if (f.ack) { this.carriedAck = f.ack; this.core.onAck(f.channelId, f.ack) }
     if (this.core.acceptInbound(f.channelId, f.seq) !== "ok") { this.dupSeen = true; return }
-    if (!this.holdAck) { this.core.noteAckSent(f.channelId, f.seq); this.sendSealed(NW_TYPE.ack, f.channelId, 0, 0, f.seq, new Uint8Array(0)) }
+    if (!this.holdAck) { // ack مجمّع كما عميل الواجهة
+      this.pendingAck = Math.max(this.pendingAck ?? 0, f.seq)
+      if (!this.ackScheduled) {
+        this.ackScheduled = true
+        queueMicrotask(() => {
+          this.ackScheduled = false
+          if (!this.pendingAck) return
+          const ack = this.pendingAck; this.pendingAck = 0
+          this.core.noteAckSent(f.channelId, ack)
+          this.sendSealed(NW_TYPE.ack, f.channelId, 0, 0, ack, new Uint8Array(0))
+        })
+      }
+    }
     const msg = nwDecodeMsg(plain)
     if (msg?.event === "$ack") { this.acks.get(msg.args[0])?.(msg.args[1]); return }
     this.msgs.push(msg); this.notify()
@@ -165,7 +178,9 @@ class Client {
   emit(event, args, ack, channelId = 4) {
     const seq = this.core.nextSeq(channelId)
     if (ack) this.acks.set(seq, (res) => ack(res[0]))
-    const frame = this.seal(NW_TYPE.msg, channelId, ack ? NW_FLAG_ACK_REQ : 0, seq, 0,
+    const carried = this.pendingAck ?? 0; this.pendingAck = 0
+    if (carried) this.core.noteAckSent(channelId, carried)
+    const frame = this.seal(NW_TYPE.msg, channelId, ack ? NW_FLAG_ACK_REQ : 0, seq, carried,
       nwEncodeMsg(event, args))
     this.core.trackOutbound(channelId, seq, frame)
     this.ws.send(frame)
@@ -198,6 +213,7 @@ check("حمولة معبث بها لا تصل الجسر", bridgeCount === befor
 // ack تطبيق حقيقي
 const ackRes = await new Promise((res) => c.emit("guard:echo", [{ n: 7 }], res))
 check("ack التطبيق يعود من الجسر", ackRes?.echo?.n === 7)
+check("ack النقل محمول على إطار الرد لا إطار منفصل", (c.carriedAck ?? 0) > 0)
 
 // استئناف: حدث بلا ack من العميل، انقطاع، عودة، إعادة إرسال بseq نفسه
 c.holdAck = true
