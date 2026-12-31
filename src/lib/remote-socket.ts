@@ -1,12 +1,12 @@
 "use client"
-// NexusLink — عميل socket.io لجسر التحكم عن بُعد (XTransformPort=3004)
-import { io, type Socket } from "socket.io-client"
+// NexusLink — عميل القناة الموحدة لجسر التحكم عن بُعد (قناة remote الموحدة)
+import { channelSocket, type ChannelSocket } from "./unified-socket"
 import type {
   RcClickPayload, RcClipboardPayload, RcGamepadPayload, RcKeyPayload,
   RcMediaPayload, RcPowerPayload, RcPresenterPayload, RcSource, DesktopStateReport,
 } from "./remote-types"
 
-let socket: Socket | null = null
+let socket: ChannelSocket | null = null
 
 // ------------------------------------------------------------------
 // PERF (عقد §29) — قياس استجابة التحكم: كل أمر متقطع يحمل ختم قياس
@@ -53,18 +53,11 @@ export const MEASURED_EVENTS = new Set([
   "rc:click", "rc:key", "rc:presenter", "rc:media", "rc:power", "rc:clipboard", "rc:handoff",
 ])
 
-export function getRemoteSocket(): Socket {
+export function getRemoteSocket(): ChannelSocket {
   if (!socket) {
-    socket = io("/?XTransformPort=3004", {
-      transports: ["websocket", "polling"],
-      forceNew: true,
-      reconnection: true,
-      reconnectionAttempts: 20,
-      reconnectionDelay: 1200,
-      timeout: 10000,
-    })
+    socket = channelSocket("remote")
     // تسهيل التشخيص في وحدة التحكم
-    ;(window as unknown as { __nexusRemoteSocket?: Socket }).__nexusRemoteSocket = socket
+    ;(window as unknown as { __nexusRemoteSocket?: ChannelSocket }).__nexusRemoteSocket = socket
     // FA-input (عقد §13) — في وضع سطح المكتب، وحدة التحكم الويبية هي واجهة
     // الكمبيوتر نفسها (صاحب الجهاز) — تسجلها ليميّزها الجسر عن الأجهزة البعيدة
     // (حقن __src=desktop). في المتصفح العادي لا تسجيل (سلوك قائم كما هو).

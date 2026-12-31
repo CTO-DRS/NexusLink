@@ -67,6 +67,9 @@ jobs:
       - name: Unified channel E2E (one connection, named channels)
         run: bun scripts/unified-channel-e2e.mjs
 
+      - name: Unified clients E2E (UI facades, queue, ack, rejoin)
+        run: bun scripts/unified-clients-e2e.mjs
+
       - name: Windows — no console windows from subprocesses (winproc::cmd)
         run: node scripts/win-console-check.mjs
 

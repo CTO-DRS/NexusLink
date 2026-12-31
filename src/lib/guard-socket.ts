@@ -1,21 +1,14 @@
 "use client"
-// NexusLink — عميل socket.io لجسر الحماية (XTransformPort=3006)
-import { io, type Socket } from "socket.io-client"
+// NexusLink — عميل القناة الموحدة لجسر الحماية (قناة guard الموحدة)
+import { channelSocket, type ChannelSocket } from "./unified-socket"
 
-let socket: Socket | null = null
+let socket: ChannelSocket | null = null
 
-export function getGuardSocket(): Socket {
+export function getGuardSocket(): ChannelSocket {
   if (!socket) {
-    socket = io("/?XTransformPort=3006", {
-      transports: ["websocket", "polling"],
-      forceNew: true,
-      reconnection: true,
-      reconnectionAttempts: 30,
-      reconnectionDelay: 1200,
-      timeout: 10000,
-    })
+    socket = channelSocket("guard")
     // تسهيل التشخيص والاختبار من الكونسول
-    ;(window as unknown as { __nexusGuardSocket?: Socket }).__nexusGuardSocket = socket
+    ;(window as unknown as { __nexusGuardSocket?: ChannelSocket }).__nexusGuardSocket = socket
   }
   return socket
 }

@@ -1,19 +1,12 @@
 "use client"
-// NexusLink — اتصال socket.io مع جسر Nexus Protocol + إجراءات الطرف المرسل
-import { io, type Socket } from "socket.io-client"
+// NexusLink — اتصال القناة الموحدة مع جسر Nexus Protocol + إجراءات الطرف المرسل
+import { channelSocket, type ChannelSocket } from "./unified-socket"
 
-let socket: Socket | null = null
+let socket: ChannelSocket | null = null
 
-export function getCommsSocket(): Socket {
+export function getCommsSocket(): ChannelSocket {
   if (!socket) {
-    socket = io("/?XTransformPort=3003", {
-      transports: ["websocket", "polling"],
-      forceNew: true,
-      reconnection: true,
-      reconnectionAttempts: 20,
-      reconnectionDelay: 1200,
-      timeout: 10000,
-    })
+    socket = channelSocket("comms")
   }
   return socket
 }
