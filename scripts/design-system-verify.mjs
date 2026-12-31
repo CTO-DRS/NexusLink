@@ -7,11 +7,15 @@ import {
   dialogDismisses,
   dialogInitialFocusIndex,
   dialogTrapIndex,
+  menuNextIndex,
+  menuTypeaheadIndex,
   mergeSlotProps,
   nextChecked,
+  overlayPlacement,
   progressDataState,
   progressPercent,
   separatorAttrs,
+  submenuSide,
   sliderKeyboardValue,
   sliderPercent,
   sliderSnap,
@@ -147,6 +151,44 @@ check("dialog focuses first", dialogInitialFocusIndex(false, 2, 3) === 0);
 check("alert no cancel focuses first", dialogInitialFocusIndex(true, -1, 3) === 0);
 check("no focusable focuses container", dialogInitialFocusIndex(true, -1, 0) === -1);
 
+// Menu/listbox keyboard model: wrap, skip disabled, Home/End/Page
+const dis = [false, true, false, false];
+check("menu down skips disabled", menuNextIndex(0, dis, "ArrowDown") === 2);
+check("menu up wraps", menuNextIndex(0, dis, "ArrowUp") === 3);
+check("menu down wraps", menuNextIndex(3, dis, "ArrowDown") === 0);
+check("menu home first enabled", menuNextIndex(3, dis, "Home") === 0);
+check("menu end last enabled", menuNextIndex(0, dis, "End") === 3);
+check("menu home skips disabled head", menuNextIndex(2, [true, false], "Home") === 1);
+check("menu page down jumps ten", menuNextIndex(0, Array(20).fill(false), "PageDown") === 10);
+check("menu page up jumps ten", menuNextIndex(15, Array(20).fill(false), "PageUp") === 5);
+check("menu all disabled null", menuNextIndex(0, [true, true], "ArrowDown") === null);
+check("menu other key null", menuNextIndex(0, dis, "Enter") === null);
+
+// Typeahead: prefix, wrap, disabled skip, repeated char cycles
+const labels = ["نسخ", "نقل", "حذف", "نسخ إلى"];
+const noneDis = [false, false, false, false];
+check("typeahead prefix", menuTypeaheadIndex(labels, noneDis, "نق", 0) === 1);
+check("typeahead single advances", menuTypeaheadIndex(labels, noneDis, "ن", 0) === 1);
+check("typeahead wraps", menuTypeaheadIndex(labels, noneDis, "ن", 3) === 0);
+check("typeahead repeated cycles", menuTypeaheadIndex(labels, noneDis, "نن", 1) === 3);
+check("typeahead skips disabled", menuTypeaheadIndex(labels, [false, true, false, false], "ن", 0) === 3);
+check("typeahead no match", menuTypeaheadIndex(labels, noneDis, "ز", 0) === -1);
+check("typeahead case-insensitive", menuTypeaheadIndex(["Alpha", "beta"], [false, false], "B", 0) === 1);
+
+// Overlay placement: flip, clamp, RTL align, submenu side
+const ov = overlayPlacement(trig, body, "bottom", 4, "start", vp);
+check("overlay bottom start", ov.side === "bottom" && ov.x === 400 && ov.y === 324);
+const ovFlip = overlayPlacement({ ...trig, y: 580 }, body, "bottom", 4, "start", vp);
+check("overlay flips to top", ovFlip.side === "top" && ovFlip.y === 546);
+const ovRtl = overlayPlacement(trig, body, "bottom", 4, "end", vp, 8, "rtl");
+check("overlay rtl end is physical start", ovRtl.x === 400);
+const ovClamp = overlayPlacement({ ...trig, x: 790 }, body, "bottom", 4, "start", vp);
+check("overlay clamped in viewport", ovClamp.x === 800 - 100 - 8);
+const ovNoAvoid = overlayPlacement({ ...trig, y: 580 }, body, "bottom", 4, "start", vp, 8, "ltr", false);
+check("overlay no-avoid keeps side clamped", ovNoAvoid.side === "bottom" && ovNoAvoid.y === 600 - 30 - 8);
+check("submenu side ltr", submenuSide("ltr") === "right");
+check("submenu side rtl", submenuSide("rtl") === "left");
+
 // Migrated wrappers: no Radix import, owned primitive used
 const migrated = [
   "button",
@@ -161,6 +203,10 @@ const migrated = [
   "tooltip",
   "dialog",
   "alert-dialog",
+  "select",
+  "dropdown-menu",
+  "context-menu",
+  "popover",
 ];
 for (const name of migrated) {
   const src = readFileSync(
@@ -187,13 +233,19 @@ for (const dep of [
   "@radix-ui/react-tooltip",
   "@radix-ui/react-dialog",
   "@radix-ui/react-alert-dialog",
+  "@radix-ui/react-select",
+  "@radix-ui/react-dropdown-menu",
+  "@radix-ui/react-context-menu",
+  "@radix-ui/react-popover",
 ]) {
   check(`dep removed ${dep}`, !(dep in pkg.dependencies));
 }
 check(
   "unmigrated radix stays",
-  "@radix-ui/react-select" in pkg.dependencies &&
-    "@radix-ui/react-popover" in pkg.dependencies,
+  "@radix-ui/react-scroll-area" in pkg.dependencies &&
+    "@radix-ui/react-accordion" in pkg.dependencies &&
+    "@radix-ui/react-collapsible" in pkg.dependencies &&
+    "@radix-ui/react-toast" in pkg.dependencies,
 );
 
 // A11y + RTL markers in primitives/wrappers
@@ -217,6 +269,12 @@ for (const [file, markers] of [
   ["nexus-slider.tsx", ['role="slider"', "aria-valuenow", "aria-valuemin", "aria-valuemax", "setPointerCapture", "insetInlineStart"]],
   ["nexus-tooltip.tsx", ['role="tooltip"', "aria-describedby", "createPortal", "Escape", "data-side"]],
   ["nexus-dialog.tsx", ['"alertdialog"', '"dialog"', "aria-modal", "aria-labelledby", "aria-describedby", "aria-haspopup", "aria-expanded", "createPortal", "Escape", "dialogTrapIndex", "data-nexus-dialog-cancel", 'document.body.style.overflow = "hidden"', '"aria-hidden"']],
+  ["nexus-overlay.tsx", ["overlayPlacement", "useAnchoredPlacement", "useOutsideDismiss", "useScrollLock", "position: \"fixed\""]],
+  ["nexus-popover.tsx", ['role="dialog"', "aria-haspopup", "aria-expanded", "aria-controls", "createPortal", "Escape", "dialogTrapIndex", "data-side"]],
+  ["nexus-menu-shared.tsx", ['"menuitem"', '"menuitemcheckbox"', '"menuitemradio"', "aria-checked", "aria-haspopup", "menuNextIndex", "menuTypeaheadIndex", "data-nexus-menu-item"]],
+  ["nexus-menu.tsx", ['role="menu"', "aria-haspopup", "aria-expanded", "createPortal", "submenuSide", "data-side"]],
+  ["nexus-context-menu.tsx", ['role="menu"', "onContextMenu", "ContextMenu", "Shift", "createPortal", "data-side"]],
+  ["nexus-select.tsx", ['role: "combobox"', 'role="listbox"', 'role="option"', "aria-selected", "aria-haspopup", "aria-expanded", "registerItem", "menuTypeaheadIndex", "createPortal"]],
 ]) {
   const src = readFileSync(
     new URL(`../src/components/ui/${file}`, import.meta.url),
@@ -230,6 +288,18 @@ const switchSrc = readFileSync(
   "utf8",
 );
 check("switch RTL thumb", switchSrc.includes("rtl:data-[state=checked]"));
+for (const [file, markers] of [
+  ["select.tsx", ["pe-8 ps-2", "end-2", "--nexus-select-trigger-width"]],
+  ["dropdown-menu.tsx", ["ps-8", "start-2", "ms-auto", "rtl:rotate-180"]],
+  ["context-menu.tsx", ["ps-8", "start-2", "ms-auto", "rtl:rotate-180"]],
+  ["popover.tsx", ["--nexus-popover-content-transform-origin"]],
+]) {
+  const src = readFileSync(
+    new URL(`../src/components/ui/${file}`, import.meta.url),
+    "utf8",
+  );
+  for (const marker of markers) check(`${file} RTL marker ${marker}`, src.includes(marker));
+}
 
 // Syntax of every touched tsx/ts file via Bun transpiler
 const transpiler = new Bun.Transpiler({ loader: "tsx" });
@@ -240,6 +310,12 @@ for (const rel of [
   "src/components/ui/nexus-slider.tsx",
   "src/components/ui/nexus-tooltip.tsx",
   "src/components/ui/nexus-dialog.tsx",
+  "src/components/ui/nexus-overlay.tsx",
+  "src/components/ui/nexus-popover.tsx",
+  "src/components/ui/nexus-menu-shared.tsx",
+  "src/components/ui/nexus-menu.tsx",
+  "src/components/ui/nexus-context-menu.tsx",
+  "src/components/ui/nexus-select.tsx",
   "src/components/ui/nexus-core.ts",
 ]) {
   const src = readFileSync(new URL(`../${rel}`, import.meta.url), "utf8");

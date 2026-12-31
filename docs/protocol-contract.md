@@ -2771,3 +2771,26 @@ E2E حي (scripts/sign-core-e2e.mjs) ‏32 فحصًا مرتين متتاليت�
   وreact-alert-dialog من الاعتماديات وأعيد توليد
   bun.lock. الباقي Radix: select وقوائم وpopover
   وscroll-area وaccordion وcollapsible وtoast.
+- شريحة select والقوائم وpopover: طبقة تراكب خاصة
+  `nexus-overlay.tsx` (موضع مثبت ينقلب وينحصر في الشاشة
+  من نواة نقية، إغلاق عند النقر أو التركيز خارجاً، قفل
+  تمرير في الوضع modal) وبدائيات `nexus-popover.tsx`
+  (محتوى portal بدور dialog، تركيز يدخل المحتوى ويعود
+  للمشغّل، Escape وإغلاق خارجي، حصر تركيز في modal)
+  ومحرك قائمة مشترك `nexus-menu-shared.tsx` يخدم
+  dropdown وcontext-menu (تنقل أسهم/Home/End/Page يتخطى
+  المعطّل ويلفّ، بحث بالكتابة، عناصر checkbox/radio
+  بمؤشر، قوائم فرعية تفتح نحو نهاية السطر وتنعكس في
+  RTL) و`nexus-context-menu.tsx` (نقر يمين وضغط مطوّل
+  وShift+F10 عند نقطة المؤشر) و`nexus-select.tsx`
+  (مشغّل combobox وقائمة listbox/option، بحث بالكتابة
+  مفتوحاً ومغلقاً، عنوان القيمة المختارة يظهر والمحتوى
+  مغلق من سجل عناصر، أزرار تمرير عند الحاجة، select
+  أصلي مخفي للنموذج عند name). بنفس الواجهة والفئات
+  حرفياً مع فئات منطقية RTL (مؤشر الاختيار عند نهاية
+  السطر وسهم القائمة الفرعية ينعكس)؛ خرجت حزم
+  react-select وreact-dropdown-menu وreact-context-menu
+  وreact-popover من الاعتماديات وأعيد توليد bun.lock.
+  الباقي Radix: scroll-area وaccordion وcollapsible
+  وtoast. حد صريح: position=item-aligned في select
+  يتصرف كـpopper، والإغلاق فوري بلا أنيميشن خروج.
