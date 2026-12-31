@@ -2704,8 +2704,17 @@ E2E حي (scripts/sign-core-e2e.mjs) ‏32 فحصًا مرتين متتاليت�
   (3018): `/health` و`/status` بحالة كل جسر.
 - Next واجهة رقيقة: `instrumentation.ts` يفوّض `bootCore()`
   عند `NEXUSLINK_EAGER_BRIDGES=1` كما كان، بلا تغيير سلوك.
-- حد صريح: مسارات API في Next ما زالت تستدعي ensure* كسولًا
-  كما هي؛ نقلها فوق القلب خطوة لاحقة، وحذف Next لا يُعلن
-  حتى تخدم الواجهة من القلب أو بديله.
-- إثبات: `scripts/core-decouple-verify.mjs` في quality CI —
-  إقلاع فعلي بلا Next وصحة وغياب استيراد next عن القلب.
+- مسارات API فوق القلب: معالجات `/api/*` كلها (85) في
+  `src/lib/nexus/api/` بطلب ورد قياسيين بلا استيراد next،
+  وسجلها `api-registry.ts` تحميل كسول، و`dispatchCoreApi`
+  في `core-api.ts` يوجهها. كل `src/app/api/**/route.ts`
+  واجهة رقيقة تعيد تصدير المعالج نفسه، والمدخل المستقل
+  يخدم المسارات نفسها من القلب وحده على منفذ الصحة
+  loopback. حراس `x-gw-client-ip` كما هي: المحوّل يمرر
+  الترويسات ولا يخترع عنوان عميل. مسار غير مسجل 404
+  وطريقة غير معرّفة 405 في سطح القلب.
+- حد صريح: حذف Next لا يُعلن حتى تخدم الواجهة (الصفحات)
+  من القلب أو بديله؛ API وحدها انتقلت.
+- إثبات: `scripts/core-decouple-verify.mjs` و
+  `scripts/core-api-verify.mjs` في quality CI — إقلاع فعلي
+  بلا Next وردود مسارات من القلب وغياب استيراد next.

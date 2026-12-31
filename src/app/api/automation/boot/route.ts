@@ -1,14 +1,3 @@
-// تشغيل محرك الروتينات (idempotent) — يُستدعى من الصفحات عند الإقلاع (عقد §26)
-import { ensureAutomationBridge } from "@/lib/nexus/automation-bridge"
-
+// واجهة Next الرقيقة §53 — المعالج في القلب ويُخدم منه وحده أيضًا.
 export const dynamic = "force-dynamic"
-
-export async function GET() {
-  const status = ensureAutomationBridge()
-  return Response.json({ ok: true, ...status })
-}
-
-export async function POST() {
-  const status = ensureAutomationBridge()
-  return Response.json({ ok: true, ...status })
-}
+export { GET, POST } from "@/lib/nexus/api/automation/boot"

@@ -1,14 +1,3 @@
-// تشغيل جسر الوسائط والكاميرا (idempotent) — يُستدعى من الصفحات عند الإقلاع
-import { ensureMediaBridge } from "@/lib/nexus/media-bridge"
-
+// واجهة Next الرقيقة §53 — المعالج في القلب ويُخدم منه وحده أيضًا.
 export const dynamic = "force-dynamic"
-
-export async function GET() {
-  const status = ensureMediaBridge()
-  return Response.json({ ok: true, ...status })
-}
-
-export async function POST() {
-  const status = ensureMediaBridge()
-  return Response.json({ ok: true, ...status })
-}
+export { GET, POST } from "@/lib/nexus/api/media/boot"

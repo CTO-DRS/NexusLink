@@ -1,9 +1,3 @@
-import { NextResponse } from "next/server"
-
-// ping endpoint — client measures RTT via Date.now() delta
-export async function GET() {
-  return NextResponse.json(
-    { pong: true, t: Date.now() },
-    { headers: { "Cache-Control": "no-store" } },
-  )
-}
+// واجهة Next الرقيقة §53 — المعالج في القلب ويُخدم منه وحده أيضًا.
+export const dynamic = "force-dynamic"
+export { GET } from "@/lib/nexus/api/tools/ping"

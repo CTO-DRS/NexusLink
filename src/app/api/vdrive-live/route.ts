@@ -1,29 +1,3 @@
-// NexusLink — ترحيل القرص الافتراضي الحي (عقد §49)
-// Rust (loopback) ← هنا ← جسر guard ← وكيل الهاتف بـack ومهلة.
-// loopback حصرًا: أي واصل عبر البوابة من الشبكة يُرفض قبل أي ترحيل.
-import { NextRequest, NextResponse } from "next/server"
-import { ensureGuardBridge, guardRequestAgent } from "@/lib/nexus/guard-bridge"
-import { guardPcOnly } from "@/lib/nexus/http-guard"
-import {
-  VDRIVE_LIVE_EVENT, capVDriveLiveReply, parseVDriveLiveRequest,
-} from "@/lib/nexus/vdrive-live-core"
-
+// واجهة Next الرقيقة §53 — المعالج في القلب ويُخدم منه وحده أيضًا.
 export const dynamic = "force-dynamic"
-
-export async function POST(req: NextRequest) {
-  if (!guardPcOnly(req, "transfer.denied", "vdrive-live")) {
-    return NextResponse.json({ ok: false, error: "pc-only" }, { status: 403 })
-  }
-  const parsed = parseVDriveLiveRequest(await req.json().catch(() => null))
-  if (!parsed) {
-    return NextResponse.json({ ok: false, error: "invalid-request" }, { status: 400 })
-  }
-  ensureGuardBridge()
-  try {
-    const reply = await guardRequestAgent(VDRIVE_LIVE_EVENT, parsed, parsed.timeoutMs)
-    return NextResponse.json(capVDriveLiveReply(parsed.op, reply))
-  } catch (e) {
-    const error = e instanceof Error ? e.message : "io"
-    return NextResponse.json({ ok: false, error }, { status: 502 })
-  }
-}
+export { POST } from "@/lib/nexus/api/vdrive-live"

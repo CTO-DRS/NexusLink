@@ -1,5 +1,3 @@
-import { NextResponse } from "next/server";
-
-export async function GET() {
-  return NextResponse.json({ message: "Hello, world!" });
-}
+// واجهة Next الرقيقة §53 — المعالج في القلب ويُخدم منه وحده أيضًا.
+export const dynamic = "force-dynamic"
+export { GET } from "@/lib/nexus/api/root"

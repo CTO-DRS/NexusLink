@@ -101,6 +101,9 @@ jobs:
       - name: Core boots without Next (§53)
         run: bun scripts/core-decouple-verify.mjs
 
+      - name: Core API routes without Next (§53)
+        run: bun scripts/core-api-verify.mjs
+
       - name: Virtual drive core verify (path escape, consent, cache cap)
         run: cargo run --quiet --manifest-path scripts/vdrive-verify/Cargo.toml
 
