@@ -4067,5 +4067,17 @@
   "مزامنة المجلد": "Sincronizar carpeta",
   "تلقائي كل 5 دقائق": "Automático cada 5 min",
   "اكتملت المزامنة": "Sincronización completa",
-  "فتح المستند في نافذة مستقلة": "Abrir documento en otra ventana"
+  "فتح المستند في نافذة مستقلة": "Abrir documento en otra ventana",
+  "ضيف": "Invitado",
+  "مالك": "Propietario",
+  "ملفات فقط، بلا شاشة أو رسائل أو إشعارات": "Solo archivos: sin pantalla, mensajes ni notificaciones",
+  "هاتفك: كل الميزات": "Tu teléfono: todas las funciones",
+  "ضيف · ملفات فقط": "Invitado · solo archivos",
+  "تحويل إلى مالك": "Convertir en propietario",
+  "تحويل إلى ضيف": "Convertir en invitado",
+  "تحويل إلى مالك (كل الميزات)": "Convertir en propietario (todas las funciones)",
+  "تحويل إلى ضيف (ملفات فقط)": "Convertir en invitado (solo archivos)",
+  "صار ضيفًا: ملفات فقط": "Ahora invitado: solo archivos",
+  "صار مالكًا: كل الميزات": "Ahora propietario: todas las funciones",
+  "دور الجهاز": "Rol del dispositivo"
 }

@@ -31,6 +31,8 @@ export interface NexusDevice {
   rttMs: number
   pairedAt: number
   trusted: boolean
+  /** مالك = كل الميزات، ضيف = ملفات فقط (src/lib/nexus/device-roles.ts) */
+  role?: "owner" | "guest"
 }
 
 export type TransferStatus =

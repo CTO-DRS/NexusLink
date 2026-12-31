@@ -7,6 +7,8 @@ import { isAgentOnline, getAgentDeviceId, guardEmitToAgent } from "@/lib/nexus/g
 import { writeServerAudit } from "@/lib/nexus/desktop-hardening"
 import { recordPairMetric } from "@/lib/nexus/pair-metrics"
 import type { NexusDevice } from "@/lib/nexus/types"
+import { roleOf, setRole, takePendingPairRole } from "@/lib/nexus/device-roles"
+import { guardPcOnly } from "@/lib/nexus/http-guard"
 
 export const dynamic = "force-dynamic"
 
@@ -20,7 +22,7 @@ const forceHealthTick = () => {
 
 export async function GET() {
   heartbeatBump()
-  return NextResponse.json({ devices: store().devices })
+  return NextResponse.json({ devices: store().devices.map((d) => ({ ...d, role: roleOf(d.id) })) })
 }
 
 export async function POST(req: NextRequest) {
@@ -44,6 +46,23 @@ export async function POST(req: NextRequest) {
       d.lastSeen = Date.now()
       forceHealthTick()
       return NextResponse.json({ ok: true, device: d })
+    }
+    case "set-role": {
+      // تغيير الدور من واجهة الكمبيوتر نفسه حصرًا (الضيف لا يرقّي نفسه)
+      if (!guardPcOnly(req, "prod.denied", "device-set-role")) {
+        return NextResponse.json({ error: "pc-only" }, { status: 403 })
+      }
+      const d = s.devices.find((x) => x.id === body.id)
+      if (!d) return NextResponse.json({ error: "الجهاز غير موجود" }, { status: 404 })
+      const role = body.role === "guest" ? "guest" : "owner"
+      setRole(d.id, role)
+      void writeServerAudit({
+        action: "device-role",
+        detail: `«${d.name}» صار ${role === "guest" ? "ضيفًا (ملفات فقط)" : "مالكًا (كل الميزات)"}`,
+        actor: "PC",
+        deviceId: d.id,
+      }).catch(() => null)
+      return NextResponse.json({ ok: true, device: { ...d, role } })
     }
     case "forget": {
       s.devices = s.devices.filter((x) => x.id !== body.id)
@@ -124,6 +143,9 @@ export async function POST(req: NextRequest) {
         trusted: true,
       }
       s.devices.push(d)
+      // دور الاقتران المختار في مربع الاقتران (مالك افتراضيًا)
+      const pairRole = takePendingPairRole()
+      if (pairRole === "guest") setRole(d.id, "guest")
       // جذر فعلي لمرآة ملفات الوكيل الجديد
       try { ensureDeviceRoot(d.id) } catch { /* معرّف غير قياسي — تجاهل */ }
       // G-1 — تدقيق نجاح الاقتران (إثبات قرب: سر آخر رمز QR مُصدَر)

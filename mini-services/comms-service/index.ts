@@ -64,7 +64,18 @@ function refuse(socket: { emit: (e: string, d: unknown) => void }, action: strin
   socket.emit('comms:unsupported', { action, reason: 'no-phone-agent', at: Date.now() })
   phoneLog(`رُفض «${action}»: لا يوجد وكيل هاتف للاتصالات بعد (المحاكاة تعمل فقط في وضع العرض)`, 'info')
 }
-const agents = new Map<string, { deviceId: string; name: string; notif: number; windowAt: number }>()
+const agents = new Map<string, { deviceId: string; name: string; notif: number; windowAt: number; guest?: Promise<boolean> }>()
+
+/** دور الجهاز من خادم سطح المكتب: الضيف (ملفات فقط) لا تُعكس إشعاراته */
+async function fetchIsGuest(deviceId: string): Promise<boolean> {
+  try {
+    const r = await fetch(`${NEXT_BASE}/api/devices`, { signal: AbortSignal.timeout(3000) })
+    const j = (await r.json()) as { devices?: { id?: string; role?: string }[] }
+    return !!j.devices?.some((d) => d.id === deviceId && d.role === 'guest')
+  } catch {
+    return false
+  }
+}
 const phone = {
   name: DEMO ? 'Galaxy-S24' : '',
   dnd: false,
@@ -434,7 +445,10 @@ io.on('connection', (socket) => {
     const name = String(d?.name ?? '').trim().slice(0, 60) || 'هاتف Nexus'
     const deviceId = String(d?.deviceId ?? '').trim().slice(0, 80)
     if (!deviceId) return
-    agents.set(socket.id, { deviceId, name, notif: 0, windowAt: Date.now() })
+    // الدور يُسأل مرة؛ كل إشعار ينتظر الجواب — لا يتسرب إشعار ضيف قبل التحقق
+    const guest = fetchIsGuest(deviceId)
+    agents.set(socket.id, { deviceId, name, notif: 0, windowAt: Date.now(), guest })
+    void guest.then((g) => { if (g) phoneLog(`${name} جهاز ضيف — مرآة الإشعارات معطلة (ملفات فقط)`, 'info') })
     if (!DEMO) phone.name = name
     io?.emit('comms:agent', { online: true, name, deviceId, features: ['notif'] })
     phoneLog(`وكيل الهاتف متصل بجسر الاتصالات: ${name} — مرآة الإشعارات`, 'ok')
@@ -449,7 +463,10 @@ io.on('connection', (socket) => {
     const title = String(d?.title ?? '').trim().slice(0, 200)
     const body = String(d?.body ?? '').trim().slice(0, 600)
     if (!appId || (!title && !body)) return
-    void mirrorNotification({ appId, appName: String(d?.appName ?? '').trim().slice(0, 60), title, body, actionable: false })
+    void (a.guest ?? Promise.resolve(false)).then((g) => {
+      if (g) return // جهاز ضيف: ملفات فقط
+      void mirrorNotification({ appId, appName: String(d?.appName ?? '').trim().slice(0, 60), title, body, actionable: false })
+    })
   })
 
   socket.on('disconnect', () => {

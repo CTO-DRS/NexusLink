@@ -186,6 +186,9 @@ interface GuardState {
   setBridgeOnline: (b: boolean) => void
   phoneOnline: boolean
   setPhoneOnline: (b: boolean) => void
+  /** الهاتف المتصل جهاز ضيف (ملفات فقط) — لا فتح تلقائي لشاشته */
+  phoneGuest: boolean
+  setPhoneGuest: (b: boolean) => void
 
   targetDeviceId: string
   setTargetDevice: (id: string) => void
@@ -269,6 +272,8 @@ export const useGuard = create<GuardState>((set, get) => ({
   setBridgeOnline: (b) => set({ bridgeOnline: b }),
   phoneOnline: false,
   setPhoneOnline: (b) => set({ phoneOnline: b }),
+  phoneGuest: false,
+  setPhoneGuest: (b) => set({ phoneGuest: b }),
 
   targetDeviceId: "galaxy-s24",
   setTargetDevice: (id) => set({ targetDeviceId: id }),
