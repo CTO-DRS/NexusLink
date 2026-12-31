@@ -16,7 +16,7 @@
   "dependencies": {
     "@noble/curves": "1.8.2",
     "@noble/hashes": "1.8.0",
-    "@tanstack/react-query": "^5.107.1",
+    "@tanstack/react-query": "^5.109.0",
     "@types/qrcode": "^1.5.6",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
