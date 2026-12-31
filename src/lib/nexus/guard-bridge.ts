@@ -247,6 +247,27 @@ export function guardEmitToAgent(event: string, data: unknown): boolean {
   }
 }
 
+/**
+ * §49 — طلب للوكيل مع ack ومهلة (قرص افتراضي حي): رد واحد أو خطأ
+ * صريح عند غياب الوكيل/انتهاء المهلة — لا انتظار مفتوح يعلّق FUSE.
+ */
+export function guardRequestAgent(
+  event: string, data: unknown, timeoutMs: number,
+): Promise<unknown> {
+  const ioX = currentIo()
+  const reg = agentReg()
+  if (!ioX || !reg.socketId) return Promise.reject(new Error("agent-offline"))
+  const s = ioX.sockets?.sockets?.get(reg.socketId)
+  if (!s) return Promise.reject(new Error("agent-offline"))
+  const ms = Math.min(30_000, Math.max(100, timeoutMs || 8000))
+  return new Promise((resolve, reject) => {
+    s.timeout(ms).emit(event, data, (err: Error | null, res: unknown) => {
+      if (err) reject(new Error("agent-timeout"))
+      else resolve(res)
+    })
+  })
+}
+
 /** هل الوكيل الحقيقي متصل الآن؟ */
 export function isAgentOnline(): boolean {
   const ioX = currentIo()

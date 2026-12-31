@@ -7,6 +7,7 @@
 // fs-server) فيُفتح ويُعدَّل مباشرة؛ قناة هاتف حية تستبدل Store فقط.
 
 use crate::vdrive_core::{mount_plan, Entry, FsError, FsResult, Store, VDrive};
+use crate::vdrive_live_core::{LiveOp, LiveReply, LiveStore, LiveTransport};
 use serde::Serialize;
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
@@ -141,6 +142,128 @@ impl Store for LocalRootStore {
     }
 }
 
+
+/// مخزن مؤطر: محلي أو حي خلف واجهة Store نفسها — النواة والمحولان
+/// لا يعرفان الفرق، والتبديل عند منح الموافقة فقط.
+impl Store for Box<dyn Store + Send> {
+    fn stat(&mut self, path: &str) -> FsResult<Entry> { (**self).stat(path) }
+    fn list(&mut self, path: &str) -> FsResult<Vec<Entry>> { (**self).list(path) }
+    fn read(&mut self, path: &str, off: u64, len: usize) -> FsResult<Vec<u8>> {
+        (**self).read(path, off, len)
+    }
+    fn write(&mut self, path: &str, off: u64, data: &[u8]) -> FsResult<usize> {
+        (**self).write(path, off, data)
+    }
+    fn create(&mut self, path: &str) -> FsResult<()> { (**self).create(path) }
+    fn mkdir(&mut self, path: &str) -> FsResult<()> { (**self).mkdir(path) }
+    fn remove(&mut self, path: &str) -> FsResult<()> { (**self).remove(path) }
+    fn rename(&mut self, from: &str, to: &str) -> FsResult<()> {
+        (**self).rename(from, to)
+    }
+    fn truncate(&mut self, path: &str, size: u64) -> FsResult<()> {
+        (**self).truncate(path, size)
+    }
+}
+
+/// نقل حي: HTTP loopback إلى Next (/api/vdrive-live) الذي يرحّل عبر
+/// جسر guard لوكيل الهاتف بـack ومهلة. لا عنوان خارج loopback أبدًا،
+/// والمهلة على المقبس نفسه فلا عملية FUSE معلقة بلا حد.
+pub struct HttpLiveTransport {
+    base: String,
+}
+impl HttpLiveTransport {
+    pub fn new() -> Self {
+        let port = std::env::var("NEXUS_NEXT_PORT").unwrap_or_else(|_| "3000".into());
+        HttpLiveTransport { base: format!("http://127.0.0.1:{port}/api/vdrive-live") }
+    }
+}
+fn b64_encode(data: &[u8]) -> String {
+    const T: &[u8] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    let mut out = String::new();
+    for c in data.chunks(3) {
+        let b = [c[0], *c.get(1).unwrap_or(&0), *c.get(2).unwrap_or(&0)];
+        out.push(T[(b[0] >> 2) as usize] as char);
+        out.push(T[(((b[0] & 3) << 4) | (b[1] >> 4)) as usize] as char);
+        out.push(if c.len() > 1 { T[(((b[1] & 15) << 2) | (b[2] >> 6)) as usize] as char } else { '=' });
+        out.push(if c.len() > 2 { T[(b[2] & 63) as usize] as char } else { '=' });
+    }
+    out
+}
+fn b64_decode(s: &str) -> FsResult<Vec<u8>> {
+    fn val(c: u8) -> FsResult<u8> {
+        match c {
+            b'A'..=b'Z' => Ok(c - b'A'),
+            b'a'..=b'z' => Ok(c - b'a' + 26),
+            b'0'..=b'9' => Ok(c - b'0' + 52),
+            b'+' => Ok(62),
+            b'/' => Ok(63),
+            _ => Err(FsError::Io("base64 فاسد من الهاتف".into())),
+        }
+    }
+    let bytes: Vec<u8> = s.bytes().filter(|b| *b != b'=').collect();
+    let mut out = Vec::new();
+    for c in bytes.chunks(4) {
+        if c.len() == 1 { return Err(FsError::Io("base64 فاسد من الهاتف".into())); }
+        let v: Vec<u8> = c.iter().map(|b| val(*b)).collect::<FsResult<_>>()?;
+        out.push((v[0] << 2) | (v[1] >> 4));
+        if v.len() > 2 { out.push(((v[1] & 15) << 4) | (v[2] >> 2)); }
+        if v.len() > 3 { out.push(((v[2] & 3) << 6) | v[3]); }
+    }
+    Ok(out)
+}
+impl LiveTransport for HttpLiveTransport {
+    fn call(&mut self, id: u64, op: &LiveOp, timeout_ms: u64) -> FsResult<LiveReply> {
+        let (name, mut body) = match op {
+            LiveOp::Stat { path } => ("stat", serde_json::json!({"path": path})),
+            LiveOp::List { path } => ("list", serde_json::json!({"path": path})),
+            LiveOp::Read { path, off, len } =>
+                ("read", serde_json::json!({"path": path, "off": off, "len": len})),
+            LiveOp::Write { path, off, data } => ("write", serde_json::json!({
+                "path": path, "off": off, "dataB64": b64_encode(data)})),
+            LiveOp::Create { path } => ("create", serde_json::json!({"path": path})),
+            LiveOp::Mkdir { path } => ("mkdir", serde_json::json!({"path": path})),
+            LiveOp::Remove { path } => ("remove", serde_json::json!({"path": path})),
+            LiveOp::Rename { from, to } =>
+                ("rename", serde_json::json!({"path": from, "to": to})),
+            LiveOp::Truncate { path, size } =>
+                ("truncate", serde_json::json!({"path": path, "size": size})),
+        };
+        body["id"] = serde_json::json!(id);
+        body["op"] = serde_json::json!(name);
+        body["timeoutMs"] = serde_json::json!(timeout_ms);
+        let agent = ureq::AgentBuilder::new()
+            .timeout(std::time::Duration::from_millis(timeout_ms + 2_000))
+            .build();
+        let resp = agent.post(&self.base).send_json(body)
+            .map_err(|e| FsError::Io(format!("قناة الهاتف الحية: {e}")))?;
+        let v: serde_json::Value = resp.into_json()
+            .map_err(|e| FsError::Io(format!("رد ترحيل فاسد: {e}")))?;
+        if v.get("ok").and_then(|x| x.as_bool()) != Some(true) {
+            let code = v.get("error").and_then(|x| x.as_str()).unwrap_or("io");
+            return Ok(LiveReply::Error(code.to_string()));
+        }
+        let entry = |e: &serde_json::Value| Entry {
+            name: e.get("name").and_then(|x| x.as_str()).unwrap_or("").into(),
+            is_dir: e.get("isDir").and_then(|x| x.as_bool()).unwrap_or(false),
+            size: e.get("size").and_then(|x| x.as_u64()).unwrap_or(0),
+            mtime: e.get("mtime").and_then(|x| x.as_u64()).unwrap_or(0),
+        };
+        Ok(match name {
+            "stat" => LiveReply::Entry(entry(v.get("entry")
+                .ok_or_else(|| FsError::Io("رد stat بلا مدخل".into()))?)),
+            "list" => LiveReply::Entries(v.get("entries")
+                .and_then(|x| x.as_array())
+                .ok_or_else(|| FsError::Io("رد list بلا مداخل".into()))?
+                .iter().map(entry).collect()),
+            "read" => LiveReply::Data(b64_decode(
+                v.get("dataB64").and_then(|x| x.as_str()).unwrap_or(""))?),
+            "write" => LiveReply::Written(
+                v.get("written").and_then(|x| x.as_u64()).unwrap_or(0) as usize),
+            _ => LiveReply::Ok,
+        })
+    }
+}
+
 #[derive(Serialize, Clone)]
 pub struct VDriveState {
     pub mounted: bool,
@@ -150,10 +273,13 @@ pub struct VDriveState {
     pub requires: String,
     pub adapter_built: bool,
     pub dirty: usize,
+    pub live: bool,
 }
 
 struct Inner {
-    drive: Option<VDrive<LocalRootStore>>,
+    drive: Option<VDrive<Box<dyn Store + Send>>>,
+    live: bool,
+    live_read_only: bool,
     mounted: bool,
     #[cfg(all(feature = "vdrive-fuse", unix))]
     session: Option<fuser::BackgroundSession>,
@@ -189,16 +315,17 @@ fn device_root(device_id: &str) -> FsResult<PathBuf> {
 pub fn vdrive_state() -> VDriveState {
     let p = plan();
     let guard = STATE.lock().unwrap();
-    let (mounted, consent, dirty) = match guard.as_ref() {
+    let (mounted, consent, dirty, live) = match guard.as_ref() {
         Some(inner) => (
             inner.mounted,
             inner.drive.as_ref().map(|d| d.gate.active(now_secs())).unwrap_or(false),
             inner.drive.as_ref().map(|d| d.dirty_count()).unwrap_or(0),
+            inner.live,
         ),
-        None => (false, false, 0),
+        None => (false, false, 0, false),
     };
     VDriveState {
-        mounted, consent, dirty,
+        mounted, consent, dirty, live,
         target: p.target, driver: p.driver.to_string(),
         requires: p.requires.to_string(), adapter_built: adapter_built(),
     }
@@ -215,13 +342,40 @@ pub fn vdrive_consent(device_id: String, ttl_secs: u64, read_only: bool)
     std::env::set_var("NEXUS_VDRIVE_ROOT", &root);
     let mut guard = STATE.lock().unwrap();
     let inner = guard.get_or_insert_with(|| Inner {
-        drive: None, mounted: false,
+        drive: None, mounted: false, live: false, live_read_only: true,
         #[cfg(all(feature = "vdrive-fuse", unix))]
         session: None,
     });
     if inner.drive.is_none() {
-        inner.drive = Some(VDrive::new(LocalRootStore::new(root)));
+        inner.drive = Some(VDrive::new(Box::new(LocalRootStore::new(root))));
+        inner.live = false;
     }
+    inner.drive.as_mut().unwrap().gate.grant(now_secs(), ttl_secs, read_only);
+    drop(guard);
+    Ok(vdrive_state())
+}
+
+/// موافقة قرص حي: المخزن ذاكرة الهاتف نفسها عبر قناة Store الحية،
+/// لا جذر جهاز على سطح المكتب. الموافقة الفعلية على الهاتف (بطاقة
+/// إعداداته بمهلة وقراءة فقط اختيارية)؛ هنا تُفتح بوابة النواة فقط
+/// وكل عملية يرفضها الهاتف إن لم تكن موافقته سارية.
+#[tauri::command]
+pub fn vdrive_consent_live(ttl_secs: u64, read_only: bool)
+    -> Result<VDriveState, String>
+{
+    let mut guard = STATE.lock().unwrap();
+    let inner = guard.get_or_insert_with(|| Inner {
+        drive: None, mounted: false, live: false, live_read_only: true,
+        #[cfg(all(feature = "vdrive-fuse", unix))]
+        session: None,
+    });
+    if inner.mounted {
+        return Err("القرص مركّب — افصله قبل تبديل المخزن".into());
+    }
+    inner.drive = Some(VDrive::new(Box::new(
+        LiveStore::new(HttpLiveTransport::new(), read_only))));
+    inner.live = true;
+    inner.live_read_only = read_only;
     inner.drive.as_mut().unwrap().gate.grant(now_secs(), ttl_secs, read_only);
     drop(guard);
     Ok(vdrive_state())
@@ -303,15 +457,21 @@ fn mount_adapter() -> Result<(), String> {
     std::fs::create_dir_all(&p.target).map_err(|e| e.to_string())?;
     // المحول يملك نسخة نواة خاصة به فوق الجذر نفسه؛ بوابة موافقته تُمنح
     // بمهلة التركيب لأن vdrive_mount تحقق من موافقة الهاتف قبل النداء.
-    let root = {
+    let (live, live_ro) = {
         let guard = STATE.lock().unwrap();
         let inner = guard.as_ref().ok_or("لا حالة قرص")?;
-        let _ = inner;
-        // الجذر يُستنتج من آخر موافقة — يُحفظ في متغير بيئة داخلي عند المنح
-        std::env::var("NEXUS_VDRIVE_ROOT").map_err(|_| "جذر الجهاز غير معروف")?
+        (inner.live, inner.live_read_only)
     };
-    let mut drive = VDrive::new(LocalRootStore::new(PathBuf::from(root)));
-    drive.gate.grant(now_secs(), crate::vdrive_core::CONSENT_TTL_SECS, false);
+    // مخزن حي: ذاكرة الهاتف عبر القناة؛ محلي: جذر الجهاز كما كان
+    let store: Box<dyn Store + Send> = if live {
+        Box::new(LiveStore::new(HttpLiveTransport::new(), live_ro))
+    } else {
+        let root = std::env::var("NEXUS_VDRIVE_ROOT")
+            .map_err(|_| "جذر الجهاز غير معروف")?;
+        Box::new(LocalRootStore::new(PathBuf::from(root)))
+    };
+    let mut drive = VDrive::new(store);
+    drive.gate.grant(now_secs(), crate::vdrive_core::CONSENT_TTL_SECS, live_ro);
     let fs = FuseFs { drive: Arc::new(Mutex::new(drive)),
         inodes: Arc::new(Mutex::new(std::collections::HashMap::from([(1u64, String::new())]))),
         next: Arc::new(Mutex::new(2u64)) };
@@ -332,7 +492,7 @@ fn mount_adapter() -> Result<(), String> {
 
 #[cfg(all(feature = "vdrive-fuse", unix))]
 struct FuseFs {
-    drive: std::sync::Arc<Mutex<VDrive<LocalRootStore>>>,
+    drive: std::sync::Arc<Mutex<VDrive<Box<dyn Store + Send>>>>,
     inodes: std::sync::Arc<Mutex<std::collections::HashMap<u64, String>>>,
     next: std::sync::Arc<Mutex<u64>>,
 }

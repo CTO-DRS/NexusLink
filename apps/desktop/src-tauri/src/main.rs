@@ -53,6 +53,7 @@ mod vdisplay;
 mod vdisplay_core;
 mod vdrive;
 mod vdrive_core;
+mod vdrive_live_core;
 mod winproc;
 
 use tauri::{Manager, RunEvent, WindowEvent};
@@ -204,6 +205,7 @@ fn main() {
             gyro::gyro_config_set,
             vdrive::vdrive_state,
             vdrive::vdrive_consent,
+            vdrive::vdrive_consent_live,
             vdrive::vdrive_revoke,
             vdrive::vdrive_mount,
             vdrive::vdrive_unmount,

@@ -560,6 +560,14 @@ class MainActivity : FlutterFragmentActivity() {
                     BleBeacon.setEnabled(this, on)
                     result.success(BleBeacon.enabled(this))
                 }
+                "vdriveLiveConsent" -> result.success(VDriveLive.enabled(this))
+                "setVdriveLiveConsent" -> {
+                    VDriveLive.setConsent(this,
+                        call.argument<Boolean>("enabled") == true,
+                        call.argument<Boolean>("readOnly") != false,
+                        call.argument<Boolean>("fullStorage") == true)
+                    result.success(VDriveLive.enabled(this))
+                }
                 "p2pConsent" -> result.success(PhoneToPhone.enabled(this))
                 "setP2pConsent" -> {
                     val on = call.argument<Boolean>("enabled") == true

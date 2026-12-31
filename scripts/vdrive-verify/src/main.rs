@@ -9,6 +9,10 @@ mod core {
         "/../../apps/desktop/src-tauri/src/vdrive_core.rs"));
 }
 use core::*;
+mod vdrive_core { pub use super::core::*; }
+#[path = "../../../apps/desktop/src-tauri/src/vdrive_live_core.rs"]
+mod live;
+use live::*;
 
 static PASS: AtomicUsize = AtomicUsize::new(0);
 static FAIL: AtomicUsize = AtomicUsize::new(0);
@@ -173,6 +177,103 @@ fn main() {
     check("windows plan", mount_plan("windows", "C:/u").unwrap().target == "Z:");
     check("macos plan", mount_plan("macos", "/Users/u").unwrap().driver == "macfuse");
     check("unknown os refused", mount_plan("plan9", "/u").is_err());
+
+
+    // 7) مخزن حي: نقل وهمي بمهلة وانقطاع وردود فاسدة
+    struct FakeTransport {
+        mode: u8, // 0 ok, 1 timeout, 2 bad-entry, 3 oversize-data
+        calls: usize,
+        mem: HashMap<String, Vec<u8>>,
+    }
+    impl LiveTransport for FakeTransport {
+        fn call(&mut self, _id: u64, op: &LiveOp, timeout_ms: u64)
+            -> FsResult<LiveReply>
+        {
+            self.calls += 1;
+            assert!((MIN_TIMEOUT_MS..=MAX_TIMEOUT_MS).contains(&timeout_ms));
+            match self.mode {
+                1 => return Err(FsError::Io("agent-timeout".into())),
+                2 => return Ok(LiveReply::Entries(vec![Entry {
+                    name: "../evil".into(), is_dir: false, size: 0, mtime: 0 }])),
+                3 => return Ok(LiveReply::Data(vec![0u8; WIRE_CHUNK + 1])),
+                _ => {}
+            }
+            Ok(match op {
+                LiveOp::Stat { path } => match self.mem.get(path) {
+                    Some(d) => LiveReply::Entry(Entry {
+                        name: path.clone(), is_dir: false,
+                        size: d.len() as u64, mtime: 1 }),
+                    None => LiveReply::Error("not-found".into()),
+                },
+                LiveOp::List { .. } => LiveReply::Entries(vec![]),
+                LiveOp::Read { path, off, len } => {
+                    let d = self.mem.get(path).cloned().unwrap_or_default();
+                    let st = (*off as usize).min(d.len());
+                    LiveReply::Data(d[st..(st + len).min(d.len())].to_vec())
+                }
+                LiveOp::Write { path, off, data } => {
+                    let buf = self.mem.entry(path.clone()).or_default();
+                    let end = *off as usize + data.len();
+                    if buf.len() < end { buf.resize(end, 0); }
+                    buf[*off as usize..end].copy_from_slice(data);
+                    LiveReply::Written(data.len())
+                }
+                LiveOp::Create { path } => {
+                    self.mem.entry(path.clone()).or_default();
+                    LiveReply::Ok
+                }
+                LiveOp::Remove { path } => {
+                    self.mem.remove(path);
+                    LiveReply::Ok
+                }
+                LiveOp::Rename { from, to } => {
+                    if let Some(d) = self.mem.remove(from) {
+                        self.mem.insert(to.clone(), d);
+                    }
+                    LiveReply::Ok
+                }
+                LiveOp::Truncate { path, size } => {
+                    if let Some(d) = self.mem.get_mut(path) {
+                        d.resize(*size as usize, 0);
+                    }
+                    LiveReply::Ok
+                }
+                LiveOp::Mkdir { .. } => LiveReply::Ok,
+            })
+        }
+    }
+    let mut live_store = LiveStore::new(
+        FakeTransport { mode: 0, calls: 0, mem: HashMap::new() }, false);
+    live_store.create("a.bin").unwrap();
+    let big = vec![9u8; WIRE_CHUNK * 2 + 5];
+    check("live write chunked over wire",
+        live_store.write("a.bin", 0, &big).unwrap() == big.len());
+    check("live read chunked over wire",
+        live_store.read("a.bin", 0, big.len()).unwrap() == big);
+    check("live escape refused before wire",
+        live_store.stat("../etc").is_err());
+    check("live timeout clamped",
+        clamp_timeout(1) == MIN_TIMEOUT_MS
+            && clamp_timeout(999_999) == MAX_TIMEOUT_MS);
+    let mut ro_store = LiveStore::new(
+        FakeTransport { mode: 0, calls: 0, mem: HashMap::new() }, true);
+    check("live read-only write refused",
+        ro_store.write("a.bin", 0, b"x") == Err(FsError::ReadOnly));
+    let mut slow = LiveStore::new(
+        FakeTransport { mode: 1, calls: 0, mem: HashMap::new() }, false);
+    check("live timeout errors", slow.stat("a.bin").is_err());
+    check("live disconnect fails fast", !slow.connected()
+        && slow.stat("a.bin").is_err());
+    slow.reconnect();
+    check("live reconnect explicit", slow.connected());
+    slow.disconnect();
+    check("live close disconnects", !slow.connected());
+    let mut bad = LiveStore::new(
+        FakeTransport { mode: 2, calls: 0, mem: HashMap::new() }, false);
+    check("live bad entry name refused", bad.list("").is_err());
+    let mut over = LiveStore::new(
+        FakeTransport { mode: 3, calls: 0, mem: HashMap::new() }, false);
+    check("live oversize reply refused", over.read("a.bin", 0, 4).is_err());
 
     let (p, f) = (PASS.load(Ordering::SeqCst), FAIL.load(Ordering::SeqCst));
     println!("vdrive-verify: {p} passed, {f} failed");

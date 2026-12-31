@@ -235,6 +235,7 @@ class SettingsScreen extends ConsumerWidget {
           const _ClipBinaryCard(),
           const _BleBeaconCard(),
           const _PhoneToPhoneCard(),
+          const _VDriveLiveCard(),
           const SizedBox(height: 14),
 
           // ==== هوية الجهاز ====
@@ -491,6 +492,70 @@ class _PhoneToPhoneCardState extends ConsumerState<_PhoneToPhoneCard> {
                     builder: (_) => const PhoneToPhoneScreen()),
               ),
             ),
+        ],
+      ),
+    );
+  }
+}
+
+class _VDriveLiveCard extends ConsumerStatefulWidget {
+  const _VDriveLiveCard();
+  @override
+  ConsumerState<_VDriveLiveCard> createState() => _VDriveLiveCardState();
+}
+
+class _VDriveLiveCardState extends ConsumerState<_VDriveLiveCard> {
+  bool _on = false;
+  bool _readOnly = true;
+  bool _full = false;
+  @override
+  void initState() {
+    super.initState();
+    ref.read(nativeBridgeProvider).vdriveLiveConsent().then((v) {
+      if (mounted) setState(() => _on = v);
+    });
+  }
+  Future<void> _apply() async {
+    await ref.read(nativeBridgeProvider)
+        .setVdriveLiveConsent(_on, readOnly: _readOnly, fullStorage: _full);
+  }
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: Column(
+        children: [
+          SwitchListTile(
+            secondary: const Icon(Icons.folder_shared_rounded),
+            title: const Text('قرص افتراضي حي على الكمبيوتر'),
+            subtitle: const Text('مغلق افتراضياً وبمهلة 12 ساعة. يظهر مجلد NexusLinkDrive على هاتفك قرصاً على كمبيوترك المقترن، بلا سحابة.'),
+            value: _on,
+            onChanged: (v) async {
+              setState(() => _on = v);
+              await _apply();
+            },
+          ),
+          SwitchListTile(
+            title: const Text('قراءة فقط'),
+            subtitle: const Text('الكمبيوتر يتصفح ويفتح، ولا يكتب ولا يحذف.'),
+            value: _readOnly,
+            onChanged: _on
+                ? (v) async {
+                    setState(() => _readOnly = v);
+                    await _apply();
+                  }
+                : null,
+          ),
+          SwitchListTile(
+            title: const Text('التخزين الخارجي كله'),
+            subtitle: const Text('بدل مجلد NexusLinkDrive وحده. يعمل فقط إن منحت التطبيق صلاحية إدارة التخزين.'),
+            value: _full,
+            onChanged: _on
+                ? (v) async {
+                    setState(() => _full = v);
+                    await _apply();
+                  }
+                : null,
+          ),
         ],
       ),
     );
