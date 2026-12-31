@@ -1,6 +1,6 @@
 #!/usr/bin/env bun
 // §52 NexusWire — تحقق محلي: نواة نقية + خادم حقيقي + معالجات مباشرة وهمية
-// guard/automation/comms/prod مسجلة في سجل المعالجات فلا قفزة socket.io داخلية؛
+// guard/automation/comms/prod/media مسجلة في سجل المعالجات فلا قفزة socket.io داخلية؛
 // جسرا socket.io الوهميان يخدمان القناة الموحدة للمقارنة فقط.
 // مصافحة X25519 وتشفير وعبث وتكرار واستئناف وحدود، وقياس محلي
 // مقارنة بالقناة الموحدة socket.io (loopback، لا ادعاء جهاز).
@@ -18,13 +18,14 @@ import {
 import { CHANNELS } from "../src/lib/nexus/unified-channel-core.ts"
 import { BridgeHub, registerDirectHub } from "../src/lib/nexus/bridge-hub.ts"
 
-const NW_PORT = 31917, GUARD_PORT = 31906, AUTO_PORT = 31908, COMMS_PORT = 31903, PROD_PORT = 31907, UNIFIED_PORT = 31912
+const NW_PORT = 31917, GUARD_PORT = 31906, AUTO_PORT = 31908, COMMS_PORT = 31903, PROD_PORT = 31907, MEDIA_PORT = 31905, UNIFIED_PORT = 31912
 process.env.NEXUS_NEXUSWIRE = "1"
 process.env.NEXUS_NEXUSWIRE_PORT = String(NW_PORT)
 process.env.NEXUS_CHAN_PORT_GUARD = String(GUARD_PORT)
 process.env.NEXUS_CHAN_PORT_AUTOMATION = String(AUTO_PORT)
 process.env.NEXUS_CHAN_PORT_COMMS = String(COMMS_PORT)
 process.env.NEXUS_CHAN_PORT_PROD = String(PROD_PORT)
+process.env.NEXUS_CHAN_PORT_MEDIA = String(MEDIA_PORT)
 process.env.NEXUS_UNIFIED_PORT = String(UNIFIED_PORT)
 
 let pass = 0, fail = 0
@@ -161,6 +162,21 @@ prodHub.onConnection((peer) => {
   })
 })
 registerDirectHub("prod", prodHub)
+
+// ── جسر media وهمي للقناة الموحدة + معالجات media الحقيقية مباشرة ──
+// ensureMediaBridge يسجل مركزه في BridgeHub؛ منفذه socket.io ‏3005
+// يبقى عاملًا، وNexusWire يصل المعالجات بلا قفزة داخلية.
+let mediaSocketIoConns = 0
+const mediaHttp = createServer()
+const mediaBridge = new Server(mediaHttp, { path: "/" })
+mediaBridge.on("connection", (s) => {
+  mediaSocketIoConns++
+  s.emit("media:hello", { at: Date.now() })
+  s.on("media:ping", (d) => s.emit("media:pong", { t: d?.t ?? Date.now() }))
+})
+await new Promise((r) => mediaHttp.listen(MEDIA_PORT, "127.0.0.1", r))
+const { ensureMediaBridge } = await import("../src/lib/nexus/media-bridge.ts")
+ensureMediaBridge()
 
 const { ensureNexusWire } = await import("../src/lib/nexus/nexuswire-server.ts")
 const { ensureUnifiedChannel } = await import("../src/lib/nexus/unified-channel.ts")
@@ -546,6 +562,69 @@ console.log(`قياس prod محلي loopback ${N} ack متسلسلة: NexusWire 
   `(${(prodUniMs / N).toFixed(3)}ms/رسالة) — محلي فقط، لا ادعاء جهاز أو شبكة`)
 check("قياس مقارنة prod اكتمل بالمسارين", prodNwMs > 0 && prodUniMs > 0)
 
+// ── media عبر NexusWire: معالجات حقيقية، دور، أمر محلي، عبث ──
+const MEDIA_ID = nwChannelByName("media").id
+const md = new Client()
+await md.connect()
+await md.join("media")
+check("انضمام media عبر NexusWire وmedia:hello من المركز المباشر",
+  md.joined === true && md.msgs.some((m) => m.event === "media:hello"))
+md.emit("media:role", [{ role: "pc" }], undefined, MEDIA_ID)
+await md.until(() => md.msgs.some((m) => m.event === "media:role-ack" && m.args[0]?.role === "pc"))
+check("media:role عبر المباشر يثبت الدور في peer.data ويؤكد", true)
+md.emit("media:ping", [{ t: 42 }], undefined, MEDIA_ID)
+await md.until(() => md.msgs.some((m) => m.event === "media:pong" && m.args[0]?.t === 42))
+check("media:ping عبر المباشر يرد media:pong", true)
+const camBefore = md.msgs.filter((m) => m.event === "cam:cmd").length
+md.emit("cam:cmd", [{ action: "torch", on: true }], undefined, MEDIA_ID)
+await md.until(() => md.msgs.some((m) => m.event === "cam:cmd" && m.args[0]?.action === "torch"))
+check("cam:cmd المحلي عبر المباشر ينفذ ويبث (handshake بعنوان العميل الحقيقي)",
+  md.msgs.filter((m) => m.event === "cam:cmd").length === camBefore + 1)
+const mdTampered = Buffer.from(md.seal(NW_TYPE.msg, MEDIA_ID, 0, 999, 0,
+  nwEncodeMsg("cam:cmd", [{ action: "cam-start" }])))
+mdTampered[mdTampered.length - 1] ^= 0xff
+md.ws.send(mdTampered)
+await wait(250)
+check("حمولة media معبث بها لا تصل المعالجات",
+  md.msgs.filter((m) => m.event === "cam:cmd").length === camBefore + 1)
+check("media مباشر: لا اتصال socket.io داخلي قبل قياس القناة الموحدة",
+  mediaSocketIoConns === 0)
+
+// قياس media: 200 media:ping متسلسلة بانتظار pong، NexusWire مقابل الموحدة
+async function benchMediaNexusWire(n) {
+  let seen = md.msgs.filter((m) => m.event === "media:pong").length
+  const t0 = performance.now()
+  for (let i = 0; i < n; i++) {
+    md.emit("media:ping", [{ t: i }], undefined, MEDIA_ID)
+    await md.until(() => md.msgs.filter((m) => m.event === "media:pong").length > seen)
+    seen++
+  }
+  return performance.now() - t0
+}
+async function benchMediaUnified(n) {
+  const s = io(`http://127.0.0.1:${UNIFIED_PORT}`, { path: "/", transports: ["websocket"] })
+  await new Promise((res) => s.on("connect", res))
+  await new Promise((res) => s.emit("chan:join", { channel: "media" }, res))
+  let seen = 0, wake = null
+  s.on("chan:msg", (m) => { if (m.event === "media:pong") { seen++; wake?.() } })
+  const t0 = performance.now()
+  for (let i = 0; i < n; i++) {
+    const before = seen
+    s.emit("chan:msg", { channel: "media", event: "media:ping", args: [{ t: i }] })
+    while (seen <= before) await new Promise((res) => { wake = res })
+  }
+  const ms = performance.now() - t0
+  s.disconnect()
+  return ms
+}
+const mediaNwMs = await benchMediaNexusWire(N)
+const mediaUniMs = await benchMediaUnified(N)
+console.log(`قياس media محلي loopback ${N} ping متسلسلة: NexusWire ‏${mediaNwMs.toFixed(1)}ms ` +
+  `(${(mediaNwMs / N).toFixed(3)}ms/رسالة) مقابل قناة موحدة socket.io ‏${mediaUniMs.toFixed(1)}ms ` +
+  `(${(mediaUniMs / N).toFixed(3)}ms/رسالة) — محلي فقط، لا ادعاء جهاز أو شبكة`)
+check("قياس مقارنة media اكتمل بالمسارين", mediaNwMs > 0 && mediaUniMs > 0)
+
+md.ws.close(); mediaBridge.close(); mediaHttp.close()
 pd.ws.close(); prodBridge.close(); prodHttp.close()
 cm.ws.close(); commsBridge.close(); commsHttp.close(); c.ws.close(); a.ws.close(); bridge.close(); bridgeHttp.close(); autoBridge.close(); autoHttp.close()
 console.log(`\nnexuswire-verify: ${pass} ناجح، ${fail} فاشل`)

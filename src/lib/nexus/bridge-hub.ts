@@ -20,6 +20,8 @@ export type BridgeHandler = (...args: never[]) => void
 export interface BridgePeer {
   readonly id: string
   readonly handshake: BridgeHandshake
+  /** حالة لكل peer (دور media مثلًا) — socket.io يشارك socket.data نفسه */
+  data: Record<string, unknown>
   emit(event: string, ...args: unknown[]): void
   readonly broadcast: { emit(event: string, ...args: unknown[]): void }
   on(event: string, handler: BridgeHandler): void
@@ -104,6 +106,7 @@ export class BridgeHub {
     const peer: BridgePeer = {
       id: opts.id,
       handshake: opts.handshake,
+      data: {},
       emit: (event, ...args) => { if (!gone) opts.onOutbound(event, args) },
       broadcast: {
         emit: (event, ...args) => this.emitExcept(opts.id, event, ...args),
@@ -145,6 +148,7 @@ export class BridgeHub {
 export function socketIoPeer(socket: {
   id: string
   handshake: BridgeHandshake
+  data?: Record<string, unknown>
   emit(event: string, ...args: unknown[]): unknown
   broadcast: { emit(event: string, ...args: unknown[]): unknown }
   on(event: string, handler: BridgeHandler): unknown
@@ -155,6 +159,7 @@ export function socketIoPeer(socket: {
   return {
     id: socket.id,
     handshake: socket.handshake,
+    data: socket.data ?? {},
     emit: (event, ...args) => { socket.emit(event, ...args) },
     broadcast: { emit: (event, ...args) => { socket.broadcast.emit(event, ...args) } },
     on: (event, handler) => { socket.on(event, handler) },
