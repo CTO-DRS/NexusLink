@@ -340,3 +340,126 @@ export function dialogInitialFocusIndex(
   if (alert && cancelIndex >= 0 && cancelIndex < count) return cancelIndex;
   return 0;
 }
+
+// --- Menu / listbox keyboard model (WAI-ARIA menu + select) ---
+
+/**
+ * Index an arrow/Home/End/Page key moves focus to in a menu or
+ * listbox, wrapping and skipping disabled entries. Page keys jump
+ * ten entries. Null when the key is not a navigation key or every
+ * entry is disabled.
+ */
+export function menuNextIndex(
+  current: number,
+  disabled: boolean[],
+  key: string,
+): number | null {
+  const count = disabled.length;
+  if (count === 0 || disabled.every(Boolean)) return null;
+  const enabled = (i: number) => !disabled[((i % count) + count) % count];
+  const scan = (from: number, step: number): number => {
+    let i = from;
+    for (let n = 0; n < count; n++) {
+      i += step;
+      const wrapped = ((i % count) + count) % count;
+      if (enabled(wrapped)) return wrapped;
+    }
+    return current;
+  };
+  if (key === "Home") return scan(-1, 1);
+  if (key === "End") return scan(count, -1);
+  if (key === "ArrowDown") return scan(current, 1);
+  if (key === "ArrowUp") return scan(current, -1);
+  if (key === "PageDown" || key === "PageUp") {
+    const step = key === "PageDown" ? 1 : -1;
+    let i = current;
+    for (let n = 0; n < 10; n++) i = scan(i, step);
+    return i;
+  }
+  return null;
+}
+
+/**
+ * Typeahead: index of the next enabled entry whose label starts
+ * with the buffer (case-insensitive), searching after `current`
+ * and wrapping. A buffer of one repeated character cycles through
+ * entries starting with that character. -1 when nothing matches.
+ */
+export function menuTypeaheadIndex(
+  labels: string[],
+  disabled: boolean[],
+  buffer: string,
+  current: number,
+): number {
+  const count = labels.length;
+  if (count === 0 || buffer.length === 0) return -1;
+  const needle = buffer.toLocaleLowerCase();
+  const repeated =
+    needle.length > 1 && [...needle].every((c) => c === needle[0]);
+  const search = repeated ? needle[0] : needle;
+  const start = repeated || needle.length === 1 ? current + 1 : current;
+  for (let n = 0; n < count; n++) {
+    const i = (((start + n) % count) + count) % count;
+    if (disabled[i]) continue;
+    if (labels[i].trim().toLocaleLowerCase().startsWith(search)) return i;
+  }
+  return -1;
+}
+
+/** Physical side a submenu opens on: inline-end of its trigger. */
+export function submenuSide(dir: "ltr" | "rtl"): "left" | "right" {
+  return dir === "rtl" ? "left" : "right";
+}
+
+/**
+ * Anchored overlay placement (popover, menu, select): same
+ * flip-and-clamp model as the tooltip, with logical align in RTL.
+ * `avoidCollisions=false` keeps the preferred side, still clamped.
+ */
+export function overlayPlacement(
+  trigger: TooltipRect,
+  content: { width: number; height: number },
+  side: TooltipSide = "bottom",
+  sideOffset = 0,
+  align: "start" | "center" | "end" = "center",
+  viewport: { width: number; height: number },
+  collisionPadding = 8,
+  dir: "ltr" | "rtl" = "ltr",
+  avoidCollisions = true,
+): TooltipPlacement {
+  if (avoidCollisions) {
+    return tooltipPlacement(
+      trigger,
+      content,
+      side,
+      sideOffset,
+      align,
+      viewport,
+      collisionPadding,
+      dir,
+    );
+  }
+  // Force the preferred side by giving the flip test a viewport
+  // large enough that the preferred side always fits, then clamp
+  // against the real viewport.
+  const placed = tooltipPlacement(
+    trigger,
+    content,
+    side,
+    sideOffset,
+    align,
+    { width: Number.MAX_SAFE_INTEGER, height: Number.MAX_SAFE_INTEGER },
+    collisionPadding,
+    dir,
+  );
+  const clamp = (v: number, size: number, limit: number) =>
+    Math.min(
+      Math.max(v, collisionPadding),
+      Math.max(collisionPadding, limit - size - collisionPadding),
+    );
+  return {
+    x: clamp(placed.x, content.width, viewport.width),
+    y: clamp(placed.y, content.height, viewport.height),
+    side,
+  };
+}
