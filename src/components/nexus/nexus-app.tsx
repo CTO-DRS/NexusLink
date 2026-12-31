@@ -12,6 +12,7 @@ import { DesktopBridge } from "@/components/nexus/desktop-bridge"
 import { useCommsBridge, syncDnd } from "@/hooks/use-comms"
 import { useComms } from "@/lib/comms-store"
 import { useGuard } from "@/lib/guard-store"
+import { ctlStart } from "@/lib/guard-socket"
 import { useRemoteBridge } from "@/hooks/use-remote-bridge"
 import { useMediaBridge } from "@/hooks/use-media-bridge"
 import { useGuardBridge } from "@/hooks/use-guard-bridge"
@@ -130,6 +131,20 @@ export function NexusApp() {
       return () => clearTimeout(tm)
     }
   }, [])
+
+  // بلاغ المالك 2026-12-31: «بمجرد الربط يبدأ كل شي» — أول ما يتصل وكيل الهاتف
+  // (guard:phone-online) تنفتح شاشة الهاتف بالتحكم الكامل تلقائيًا مرة لكل جلسة.
+  const phoneOnline = useGuard((s) => s.phoneOnline)
+  const autoOpenedRef = useRef(false)
+  useEffect(() => {
+    if (!phoneOnline || autoOpenedRef.current) return
+    if (useGuard.getState().simMode) return // المحاكاة/العرض لا تخطف الواجهة
+    autoOpenedRef.current = true
+    useNexus.getState().setView("guard")
+    useGuard.getState().setTab("touch")
+    const tm = setTimeout(() => ctlStart("pc-office", "PC-OFFICE"), 800)
+    return () => clearTimeout(tm)
+  }, [phoneOnline])
 
   // sync sr attribute for focus CSS
   useEffect(() => {
