@@ -1,6 +1,7 @@
 "use client"
-// NexusLink — عميل القناة الموحدة لجسر التحكم عن بُعد (قناة remote الموحدة)
+// NexusLink — عميل جسر التحكم عن بُعد: NexusWire §52 بمفتاح محلي مستقل مغلق افتراضيًا، وإلا القناة الموحدة
 import { channelSocket, type ChannelSocket } from "./unified-socket"
+import { nexusWireChannelSocket, nexusWireEnabled } from "./nexuswire-socket"
 import type {
   RcClickPayload, RcClipboardPayload, RcGamepadPayload, RcKeyPayload,
   RcMediaPayload, RcPowerPayload, RcPresenterPayload, RcSource, DesktopStateReport,
@@ -55,7 +56,7 @@ export const MEASURED_EVENTS = new Set([
 
 export function getRemoteSocket(): ChannelSocket {
   if (!socket) {
-    socket = channelSocket("remote")
+    socket = nexusWireEnabled("remote") ? nexusWireChannelSocket("remote") : channelSocket("remote")
     // تسهيل التشخيص في وحدة التحكم
     ;(window as unknown as { __nexusRemoteSocket?: ChannelSocket }).__nexusRemoteSocket = socket
     // FA-input (عقد §13) — في وضع سطح المكتب، وحدة التحكم الويبية هي واجهة

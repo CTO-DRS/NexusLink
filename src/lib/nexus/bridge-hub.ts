@@ -155,13 +155,17 @@ export function socketIoPeer(socket: {
   timeout(ms: number): {
     emit(event: string, data: unknown, cb: (err: Error | null, res: unknown) => void): unknown
   }
-}): BridgePeer {
+}, hub?: BridgeHub): BridgePeer {
   return {
     id: socket.id,
     handshake: socket.handshake,
     data: socket.data ?? {},
     emit: (event, ...args) => { socket.emit(event, ...args) },
-    broadcast: { emit: (event, ...args) => { socket.broadcast.emit(event, ...args) } },
+    // بمركز: البث يصل peers النقلين؛ بلا مركز: socket.io وحده كما كان
+    broadcast: { emit: (event, ...args) => {
+      if (hub) hub.emitExcept(socket.id, event, ...args)
+      else socket.broadcast.emit(event, ...args)
+    } },
     on: (event, handler) => { socket.on(event, handler) },
     request: (event, data, timeoutMs) =>
       new Promise((resolve, reject) => {

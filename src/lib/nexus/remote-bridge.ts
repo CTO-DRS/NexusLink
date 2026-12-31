@@ -13,15 +13,17 @@ import { createSocket, Socket as UdpSocket, RemoteInfo } from "dgram"
 import { randomBytes } from "crypto"
 import { Server as SocketServer } from "socket.io"
 import { store as deviceStore } from "./devices"
-import { markFirstValue } from "./pair-metrics" // M1.1 §30: أول جلسة تحكم مقبولة تُكمل التسييل
 import { socketCors, realClientIp, isLocalSocket } from "./socket-security"
+import { BridgeHub, registerDirectHub, socketIoPeer } from "./bridge-hub" // §52 ترحيل مباشر
 
 const PORT = 3004
 
 // SEC (M1 F9): غرفة جمهور الحافظة الموجّه — ينضم إليها العملاء المحليون
 // (حد §13 الصادق: الجهاز نفسه) والهواتف الموثوقة بهوية مقترنة حصرًا؛
 // سوكِت استطلاع شبكي بلا هوية لا ينضم أبدًا فلا يسمع نص الحافظة.
-const CLIP_AUD = "rc:clip-aud"
+// جمهور الحافظة الموجّه: مجموعة peer ids في المركز بدل غرفة socket.io
+// حتى يصل التوجيه peers النقلين (socket.io وNexusWire المباشر) بدلالة واحدة.
+const clipAud = new Set<string>()
 
 // ---------------------------------------------------------------------------
 // الجولة 4 (عقد §18) — NexusLive: قناة UDP عالية التردد للإدخال الحي
@@ -86,7 +88,7 @@ function dropLiveFlows(socketId: string, reason: string) {
   for (const [k, f] of liveFlows) {
     if (f.socketId === socketId) {
       liveFlows.delete(k)
-      io2Safe?.emit("rc:log", { id: uid(), text: `انتهى التدفق الحي (NexusLive) لـ ${f.name} — ${reason}`, kind: "info", at: Date.now() })
+      hubSafe?.emit("rc:log", { id: uid(), text: `انتهى التدفق الحي (NexusLive) لـ ${f.name} — ${reason}`, kind: "info", at: Date.now() })
     }
   }
 }
@@ -153,7 +155,7 @@ function ensureLiveUdp() {
     }
     if (!flow.bound) {
       flow.bound = addr
-      io2Safe?.emit("rc:log", { id: uid(), text: `التدفق الحي (NexusLive) ارتبط بعنوان ${addr} — ${flow.name}`, kind: "ok", at: Date.now() })
+      hubSafe?.emit("rc:log", { id: uid(), text: `التدفق الحي (NexusLive) ارتبط بعنوان ${addr} — ${flow.name}`, kind: "ok", at: Date.now() })
     }
     if (ptype === LIVE_PING) {
       // pong: نفس seq + ts=زمن الجسر (مزامنة إزاحة NTP-نمط عند الهاتف) + نفس المفتاح
@@ -185,11 +187,11 @@ function ensureLiveUdp() {
   liveUdp = sock
   // بث إحصاء القناة كل 5ث أثناء نشاطها (unref — لا يحجب الخروج)
   setInterval(() => {
-    if (liveFlows.size) io2Safe?.emit("rc:live-stats", liveStatsSnapshot())
+    if (liveFlows.size) hubSafe?.emit("rc:live-stats", liveStatsSnapshot())
   }, 5000).unref?.()
 }
 // مرجع io الحالي للسوكِتات المساعدة (يضبط عند الإقلاع)
-let io2Safe: SocketServer | null = null
+let hubSafe: BridgeHub | null = null
 
 const desktop = {
   name: "NEXUS-PC",
@@ -230,7 +232,7 @@ function sessionInfo() {
   }
 }
 
-function endSession(io2: SocketServer | null, reason: string) {
+function endSession(hub: BridgeHub | null, reason: string) {
   if (!session.active) return
   const name = session.name
   // الجولة 4 (عقد §18) — القناة الحية ترث عمر الجلسة: حذف تدفقات صاحبها
@@ -240,8 +242,8 @@ function endSession(io2: SocketServer | null, reason: string) {
   session.name = null
   session.socketId = null
   session.lastHb = 0
-  io2?.emit("rc:session", { active: false, reason, at: Date.now() })
-  io2?.emit("rc:log", { id: uid(), text: `انتهت جلسة التحكم (${name ?? "مجهول"}) — السبب: ${reason}`, kind: "info", at: Date.now() })
+  hub?.emit("rc:session", { active: false, reason, at: Date.now() })
+  hub?.emit("rc:log", { id: uid(), text: `انتهت جلسة التحكم (${name ?? "مجهول"}) — السبب: ${reason}`, kind: "info", at: Date.now() })
 }
 
 /** بحث جهاز موثوق في السجل — حاجز الثقة (نفس منطق dev:ctl-start في §4.8) */
@@ -335,7 +337,7 @@ const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(
 // watchdog جلسة التحكم — نبض مفقود 6ث → إنهاء تلقائي (حارس السلامة)
 setInterval(() => {
   if (session.active && Date.now() - session.lastHb > HB_TIMEOUT_MS) {
-    endSession(io, "timeout")
+    endSession(hubSafe, "timeout")
   }
 }, 2000).unref?.()
 
@@ -348,8 +350,8 @@ function gateInput(socket: MinimalSock, ev: string): boolean {
   }
   if (desktop.power === "sleeping") {
     desktop.power = "on"
-    io?.emit("desktop:wake", { source: "input", ev })
-    io?.emit("rc:log", { id: uid(), text: "استيقظ الكمبيوتر من السكون بسبب إدخال من الهاتف", kind: "ok", at: Date.now() })
+    hubSafe?.emit("desktop:wake", { source: "input", ev })
+    hubSafe?.emit("rc:log", { id: uid(), text: "استيقظ الكمبيوتر من السكون بسبب إدخال من الهاتف", kind: "ok", at: Date.now() })
   }
   return true
 }
@@ -382,20 +384,21 @@ export function ensureRemoteBridge() {
       pingTimeout: 60000,
       pingInterval: 25000,
     })
-    io = io2
-    io2Safe = io2
+    const H = new BridgeHub()
+    hubSafe = H
+    registerDirectHub("remote", H) // NexusWire §52 مباشر بلا قفزة socket.io داخلية
     // الجولة 4 (عقد §18) — سوكِت UDP للقناة الحية بجانب WebSocket (dgram نفسه
     // المستورد للـ WoL) — يُقلاع مرة واحدة مع الجسر
     ensureLiveUdp()
 
-    io2.on("connection", (socket) => {
+    H.onConnection((socket) => {
       socket.emit("rc:hello", {
         desktop: { name: desktop.name, mac: desktop.mac, power: desktop.power },
         at: Date.now(),
       })
       // SEC (M1 F9): المحليون في جمهور الحافظة الموجّه — الانضمام بمحلية
       // الجهاز أو هوية موثوقة فقط (عقد §13.ج أدناه للموثوق بهويته).
-      if (isLocalSocket(socket.handshake)) socket.join(CLIP_AUD)
+      if (isLocalSocket(socket.handshake)) clipAud.add(socket.id)
 
       socket.on("rc:hello-controller", (data: { name?: string; deviceId?: string }) => {
         const name = data?.name || "هاتف التحكم"
@@ -404,10 +407,10 @@ export function ensureRemoteBridge() {
         const deviceId = String(data?.deviceId ?? "").trim()
         if (deviceId && isTrustedDevice(deviceId)) {
           controllerTrust.set(socket.id, { deviceId, name })
-          socket.join(CLIP_AUD) // SEC (M1 F9): هوية مقترنة → جمهور الحافظة الموجّه
-          io2.emit("rc:log", { id: uid(), text: `هاتف تحكم موثوق متصل: ${name} — مسموح له بجلسة التحكم`, kind: "ok", at: Date.now() })
+          clipAud.add(socket.id) // SEC (M1 F9): هوية مقترنة → جمهور الحافظة الموجّه
+          H.emit("rc:log", { id: uid(), text: `هاتف تحكم موثوق متصل: ${name} — مسموح له بجلسة التحكم`, kind: "ok", at: Date.now() })
         } else {
-          io2.emit("rc:log", { id: uid(), text: `هاتف تحكم متصل: ${name}${deviceId ? " — الهوية غير موثوقة (لا جلسة تحكم)" : ""}`, kind: deviceId ? "err" : "ok", at: Date.now() })
+          H.emit("rc:log", { id: uid(), text: `هاتف تحكم متصل: ${name}${deviceId ? " — الهوية غير موثوقة (لا جلسة تحكم)" : ""}`, kind: deviceId ? "err" : "ok", at: Date.now() })
         }
         socket.broadcast.emit("rc:controller-online", { name, at: Date.now() })
       })
@@ -418,7 +421,7 @@ export function ensureRemoteBridge() {
         // البوابة المحلية أو مباشر). سوكِت شبكة ينتحل الدور → رفض مسجّل.
         if (!isLocalSocket(socket.handshake)) {
           socket.emit("rc:rejected", { reason: "local-only", ev: "desktop:register" })
-          io2.emit("rc:log", { id: uid(), text: `رفض تسجيل دور الكمبيوتر: العميل من ${realClientIp(socket.handshake)} وليس من الجهاز نفسه`, kind: "err", at: Date.now() })
+          H.emit("rc:log", { id: uid(), text: `رفض تسجيل دور الكمبيوتر: العميل من ${realClientIp(socket.handshake)} وليس من الجهاز نفسه`, kind: "err", at: Date.now() })
           return
         }
         if (data?.name) desktop.name = data.name
@@ -439,7 +442,7 @@ export function ensureRemoteBridge() {
             (sockDev && (!deviceId || sockDev.deviceId === deviceId)) || isTrustedDevice(deviceId)
           if (!trusted) {
             socket.emit("rc:rejected", { reason: "untrusted", ev: "rc:session" })
-            io2.emit("rc:log", { id: uid(), text: `رفض بدء جلسة تحكم: الجهاز غير موثوق (${deviceId || "بلا هوية"})`, kind: "err", at: Date.now() })
+            H.emit("rc:log", { id: uid(), text: `رفض بدء جلسة تحكم: الجهاز غير موثوق (${deviceId || "بلا هوية"})`, kind: "err", at: Date.now() })
             return
           }
           if (session.active && session.deviceId !== deviceId) {
@@ -453,14 +456,17 @@ export function ensureRemoteBridge() {
           session.socketId = socket.id
           session.at = Date.now()
           session.lastHb = Date.now()
-          if (session.deviceId) void markFirstValue(session.deviceId, "control") // M1.1 §30: أول قيمة تحكم تُكمل التسييل
-          io2.emit("rc:session", { active: true, controller: { deviceId: session.deviceId, name: session.name }, at: session.at })
-          io2.emit("rc:log", { id: uid(), text: `بدأت جلسة تحكم بالكمبيوتر من: ${session.name} — إشعار دائم في الشريط والقطع فوري من الطرفين`, kind: "ok", at: Date.now() })
+          // M1.1 §30: أول قيمة تحكم تُكمل التسييل — استيراد كسول حتى لا يجلب
+          // إقلاع الجسر قاعدة البيانات (Prisma) إلى مسار التحكم نفسه
+          if (session.deviceId) void import("./pair-metrics")
+            .then((m) => m.markFirstValue(session.deviceId!, "control")).catch(() => null)
+          H.emit("rc:session", { active: true, controller: { deviceId: session.deviceId, name: session.name }, at: session.at })
+          H.emit("rc:log", { id: uid(), text: `بدأت جلسة تحكم بالكمبيوتر من: ${session.name} — إشعار دائم في الشريط والقطع فوري من الطرفين`, kind: "ok", at: Date.now() })
         } else if (action === "hb") {
           if (session.active && session.socketId === socket.id) session.lastHb = Date.now()
         } else if (action === "stop") {
           if (session.active && (session.socketId === socket.id || isDesktop)) {
-            endSession(io2, isDesktop && session.socketId !== socket.id ? "desktop-stop" : "phone-stop")
+            endSession(H, isDesktop && session.socketId !== socket.id ? "desktop-stop" : "phone-stop")
           }
         }
       })
@@ -481,11 +487,11 @@ export function ensureRemoteBridge() {
         // نشطة يصل لوحدة التحكم المقترنة حصرًا (زوج §13)، وإلا لجمهور
         // المحليين/الموثوقين فقط — سوكِت شبكي بلا هوية لا يسمعه إطلاقًا.
         if (session.active && session.socketId) {
-          io2.to(session.socketId).emit("desktop:clipboard", data)
+          H.get(session.socketId)?.emit("desktop:clipboard", data)
         } else {
-          io2.to(CLIP_AUD).emit("desktop:clipboard", data)
+          for (const id of clipAud) H.get(id)?.emit("desktop:clipboard", data)
         }
-        io2.emit("rc:log", { id: uid(), text: "تم دفع الحافظة من الكمبيوتر إلى الهاتف", kind: "ok", at: Date.now() })
+        H.emit("rc:log", { id: uid(), text: "تم دفع الحافظة من الكمبيوتر إلى الهاتف", kind: "ok", at: Date.now() })
       })
 
       socket.on("rc:ping", (data: { t: number }) => {
@@ -505,7 +511,7 @@ export function ensureRemoteBridge() {
         if (!mid) return
         const ev = String(data?.ev ?? "").slice(0, 32)
         const mt = Number(data?.mt) || 0
-        io2?.emit("rc:ack", { mid, mt, ev, at: Date.now() })
+        hub?.emit("rc:ack", { mid, mt, ev, at: Date.now() })
       })
 
       // -----------------------------------------------------------------
@@ -517,7 +523,7 @@ export function ensureRemoteBridge() {
         const trust = controllerTrust.get(socket.id)
         if (!trust || !session.active || session.socketId !== socket.id) {
           socket.emit("rc:rejected", { reason: "untrusted", ev: "rc:live-hello" })
-          io2.emit("rc:log", { id: uid(), text: "رفض فتح القناة الحية (NexusLive): يتطلب جلسة تحكم نشطة من هاتف موثوق", kind: "err", at: Date.now() })
+          H.emit("rc:log", { id: uid(), text: "رفض فتح القناة الحية (NexusLive): يتطلب جلسة تحكم نشطة من هاتف موثوق", kind: "err", at: Date.now() })
           return
         }
         // إعادة hello من نفس السوكِت = استبدال تدفقه القديم (إعادة اتصال)
@@ -540,7 +546,7 @@ export function ensureRemoteBridge() {
           proto: LIVE_VERSION,
           at: Date.now(),
         })
-        io2.emit("rc:log", { id: uid(), text: `فتح التدفق الحي (NexusLive) لـ ${trust.name} — UDP :${LIVE_UDP_PORT} مفتاح 16-hex`, kind: "ok", at: Date.now() })
+        H.emit("rc:log", { id: uid(), text: `فتح التدفق الحي (NexusLive) لـ ${trust.name} — UDP :${LIVE_UDP_PORT} مفتاح 16-hex`, kind: "ok", at: Date.now() })
       })
 
       // حالة القناة الحية عند الطلب (استهلاك الواجهات — بلا انتظار البث الدوري)
@@ -586,13 +592,13 @@ export function ensureRemoteBridge() {
           if (modifier !== undefined && !["none", "ctrl", "alt", "shift"].includes(String(modifier))) return
           if (modifier !== undefined) payload.modifier = modifier
         }
-        io2.emit("rc:tablet:cmd", { ...payload, __src: "controller" })
+        H.emit("rc:tablet:cmd", { ...payload, __src: "controller" })
       })
 
       socket.on("rc:tablet:state", (data: Record<string, unknown>) => {
         // من دور الكمبيوتر حصرًا — الهاتف لا يصدر حالة (نمط secondscreen:state §19)
         if (!desktopSocks.has(socket.id)) return
-        io2.emit("rc:tablet:state", data)
+        H.emit("rc:tablet:state", data)
       })
 
       // -----------------------------------------------------------------
@@ -643,13 +649,13 @@ export function ensureRemoteBridge() {
             payload[k] = s
           }
         }
-        io2.emit("rc:gyro:cmd", { ...payload, __src: "controller" })
+        H.emit("rc:gyro:cmd", { ...payload, __src: "controller" })
       })
 
       socket.on("rc:gyro:state", (data: Record<string, unknown>) => {
         // من دور الكمبيوتر حصرًا — الهاتف لا يصدر حالة (نمط tablet:state §20)
         if (!desktopSocks.has(socket.id)) return
-        io2.emit("rc:gyro:state", data)
+        H.emit("rc:gyro:state", data)
       })
 
       for (const ev of RC_INPUT) {
@@ -673,9 +679,9 @@ export function ensureRemoteBridge() {
           const payload = { ...(data ?? {}), __src: src }
           if (ev === "rc:click") {
             const b = data?.button === "right" ? "أيمن" : "أيسر"
-            io2.emit("rc:log", { id: uid(), text: `نقرة ${b} من لوحة لمس الهاتف`, kind: "in", at: Date.now() })
+            H.emit("rc:log", { id: uid(), text: `نقرة ${b} من لوحة لمس الهاتف`, kind: "in", at: Date.now() })
           } else if (ev === "rc:key" && data?.special) {
-            io2.emit("rc:log", { id: uid(), text: `مفتاح خاص من الهاتف: ${String(data.special)}`, kind: "in", at: Date.now() })
+            H.emit("rc:log", { id: uid(), text: `مفتاح خاص من الهاتف: ${String(data.special)}`, kind: "in", at: Date.now() })
           } else if (ev === "rc:presenter") {
             const a = data?.action as string
             const text = a === "next" ? "عرض تقديمي: الشريحة التالية ←"
@@ -685,7 +691,7 @@ export function ensureRemoteBridge() {
               : a === "black" ? (data?.value ? "عرض تقديمي: شاشة سوداء" : "عرض تقديمي: إلغاء الشاشة السوداء")
               : a === "laser-on" ? "تفعيل المؤشر الليزري"
               : a === "laser-off" ? "إيقاف المؤشر الليزري" : null
-            if (text) io2.emit("rc:log", { id: uid(), text, kind: "in", at: Date.now() })
+            if (text) H.emit("rc:log", { id: uid(), text, kind: "in", at: Date.now() })
           } else if (ev === "rc:media") {
             const a = data?.action as string
             const label: Record<string, string> = {
@@ -693,27 +699,28 @@ export function ensureRemoteBridge() {
               next: "المقطع التالي", prev: "المقطع السابق", mute: "كتم الصوت", unmute: "إلغاء الكتم",
             }
             const text = a === "volume" ? `مستوى الصوت: ${Math.round(Number(data?.value ?? 0))}%` : label[a] ? `وسائط: ${label[a]}` : null
-            if (text) io2.emit("rc:log", { id: uid(), text, kind: "in", at: Date.now() })
+            if (text) H.emit("rc:log", { id: uid(), text, kind: "in", at: Date.now() })
           } else if (ev === "rc:gamepad" && data?.kind === "button") {
-            io2.emit("rc:log", { id: uid(), text: `يد الألعاب: زر ${String(data?.button ?? "")} → ${String(data?.action ?? "")}`, kind: "in", at: Date.now() })
+            H.emit("rc:log", { id: uid(), text: `يد الألعاب: زر ${String(data?.button ?? "")} → ${String(data?.action ?? "")}`, kind: "in", at: Date.now() })
           } else if (ev === "rc:clipboard" && data?.direction === "toPc") {
-            io2.emit("rc:log", { id: uid(), text: `حافظة: نص وارد من الهاتف (${String(data?.text ?? "").length} حرف)`, kind: "in", at: Date.now() })
+            H.emit("rc:log", { id: uid(), text: `حافظة: نص وارد من الهاتف (${String(data?.text ?? "").length} حرف)`, kind: "in", at: Date.now() })
           } else if (ev === "rc:clipboard" && data?.direction === "pull") {
-            io2.emit("rc:log", { id: uid(), text: "حافظة: الهاتف طلب نسخ حافظة الكمبيوتر", kind: "info", at: Date.now() })
+            H.emit("rc:log", { id: uid(), text: "حافظة: الهاتف طلب نسخ حافظة الكمبيوتر", kind: "info", at: Date.now() })
           }
           // بث للجميع بما فيهم المرسل: في وحدة التحكم داخل التطبيق
           // يتشارك الكمبيوتر والهاتف نفس socket — يجب أن يسمع الطرفان
-          io2.emit(ev, payload)
+          H.emit(ev, payload)
         })
       }
 
       socket.on("disconnect", () => {
         // FA-input — انقطاع سوكِت صاحب الجلسة ينهيها دائمًا (قاعدة §4.8)
-        if (session.active && session.socketId === socket.id) endSession(io2, "disconnected")
+        if (session.active && session.socketId === socket.id) endSession(H, "disconnected")
         // الجولة 4 (عقد §18) — تدفقات القناة الحية تموت مع سوكِتها
         dropLiveFlows(socket.id, "انقطاع السوكِت")
         controllerTrust.delete(socket.id)
         desktopSocks.delete(socket.id)
+        clipAud.delete(socket.id)
       })
 
       socket.on("rc:power", (data: { action: string }) => {
@@ -728,7 +735,7 @@ export function ensureRemoteBridge() {
             : "unknown"
         if (src === "unknown") {
           socket.emit("rc:rejected", { reason: "untrusted", ev: "rc:power" })
-          io2.emit("rc:log", { id: uid(), text: "رفض أمر نظام: المصدر غير موثوق (يتطلب هاتف مقترن أو واجهة الكمبيوتر)", kind: "err", at: Date.now() })
+          H.emit("rc:log", { id: uid(), text: "رفض أمر نظام: المصدر غير موثوق (يتطلب هاتف مقترن أو واجهة الكمبيوتر)", kind: "err", at: Date.now() })
           return
         }
         const action = data?.action
@@ -737,8 +744,8 @@ export function ensureRemoteBridge() {
           socket.emit("rc:rejected", { reason: "off", ev: "rc:power" })
           return
         }
-        io2.emit("rc:log", { id: uid(), text: `أمر نظام من الهاتف: ${label}`, kind: "in", at: Date.now() })
-        io2.emit("rc:power", { ...(data ?? {}), __src: src })
+        H.emit("rc:log", { id: uid(), text: `أمر نظام من الهاتف: ${label}`, kind: "in", at: Date.now() })
+        H.emit("rc:power", { ...(data ?? {}), __src: src })
         if (action === "shutdown" || action === "restart") desktop.power = "shutting-down"
         else if (action === "sleep") desktop.power = "sleeping"
         else if (action === "hibernate") desktop.power = "shutting-down"
@@ -757,7 +764,7 @@ export function ensureRemoteBridge() {
             : "unknown"
         if (src === "unknown") {
           socket.emit("rc:rejected", { reason: "untrusted", ev: "rc:wol" })
-          io2.emit("rc:log", { id: uid(), text: "رفض Wake-on-LAN: المصدر غير موثوق (يتطلب هاتف مقترن أو واجهة الكمبيوتر)", kind: "err", at: Date.now() })
+          H.emit("rc:log", { id: uid(), text: "رفض Wake-on-LAN: المصدر غير موثوق (يتطلب هاتف مقترن أو واجهة الكمبيوتر)", kind: "err", at: Date.now() })
           return
         }
         const raw = String(data?.mac ?? "").trim()
@@ -765,24 +772,24 @@ export function ensureRemoteBridge() {
         const valid = /^([0-9A-F]{2}:){5}[0-9A-F]{2}$/.test(norm)
         if (!valid) {
           socket.emit("rc:rejected", { reason: "mac", ev: "rc:wol" })
-          io2.emit("rc:log", { id: uid(), text: `Wake-on-LAN: عنوان MAC غير صالح (${raw})`, kind: "info", at: Date.now() })
+          H.emit("rc:log", { id: uid(), text: `Wake-on-LAN: عنوان MAC غير صالح (${raw})`, kind: "info", at: Date.now() })
           return
         }
         if (norm !== desktop.mac.toUpperCase()) {
           socket.emit("rc:rejected", { reason: "mac", ev: "rc:wol" })
-          io2.emit("rc:log", { id: uid(), text: `Wake-on-LAN: MAC لا يطابق الكمبيوتر المسجل (${norm} ≠ ${desktop.mac})`, kind: "info", at: Date.now() })
+          H.emit("rc:log", { id: uid(), text: `Wake-on-LAN: MAC لا يطابق الكمبيوتر المسجل (${norm} ≠ ${desktop.mac})`, kind: "info", at: Date.now() })
           return
         }
         if (desktop.power === "on" || desktop.power === "locked") {
           socket.emit("rc:rejected", { reason: "already-on", ev: "rc:wol" })
-          io2.emit("rc:log", { id: uid(), text: "Wake-on-LAN: تم تجاهل الحزمة — الكمبيوتر يعمل بالفعل", kind: "info", at: Date.now() })
+          H.emit("rc:log", { id: uid(), text: "Wake-on-LAN: تم تجاهل الحزمة — الكمبيوتر يعمل بالفعل", kind: "info", at: Date.now() })
           return
         }
         const hex = "FFFFFFFFFFFF" + norm.replace(/:/g, "").repeat(16)
-        io2.emit("rc:log", { id: uid(), text: `Wake-on-LAN: صياغة الحزمة السحرية إلى ${norm} — 6×FF + MAC×16 = ${hex.length / 2} بايت — جارٍ الإرسال الفعلي…`, kind: "in", at: Date.now() })
+        H.emit("rc:log", { id: uid(), text: `Wake-on-LAN: صياغة الحزمة السحرية إلى ${norm} — 6×FF + MAC×16 = ${hex.length / 2} بايت — جارٍ الإرسال الفعلي…`, kind: "in", at: Date.now() })
         // FA-power: الإرسال الفعلي عبر UDP broadcast (لا مجرد صياغة)
         sendWolPacket(norm, (ok, detail) => {
-          io2.emit("rc:log", {
+          H.emit("rc:log", {
             id: uid(),
             text: ok
               ? `حزمة Wake-on-LAN السحرية أُرسلت فعليًا إلى ${norm} — ${detail}`
@@ -791,7 +798,7 @@ export function ensureRemoteBridge() {
             at: Date.now(),
           })
         })
-        io2.emit("desktop:wake", { source: "wol", mac: norm, packet: hex, __src: src })
+        H.emit("desktop:wake", { source: "wol", mac: norm, packet: hex, __src: src })
       })
 
       // ==== FA-9: "أكمل من حيث توقفت" — رابط من الهاتف يُفتح على الكمبيوتر ====
@@ -801,7 +808,7 @@ export function ensureRemoteBridge() {
         const trusted = desktopSocks.has(socket.id) || controllerTrust.has(socket.id)
         if (!trusted) {
           socket.emit("rc:rejected", { reason: "untrusted", ev: "rc:handoff" })
-          io2.emit("rc:log", { id: uid(), text: "رفض تسليم رابط: المصدر غير موثوق (يتطلب هاتف مقترن أو واجهة الكمبيوتر)", kind: "err", at: Date.now() })
+          H.emit("rc:log", { id: uid(), text: "رفض تسليم رابط: المصدر غير موثوق (يتطلب هاتف مقترن أو واجهة الكمبيوتر)", kind: "err", at: Date.now() })
           return
         }
         const raw = String(data?.url ?? "").trim()
@@ -814,7 +821,7 @@ export function ensureRemoteBridge() {
         }
         if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
           socket.emit("rc:rejected", { reason: "scheme", ev: "rc:handoff" })
-          io2.emit("rc:log", { id: uid(), text: `تسليم رابط مرفوض: البروتوكول ${parsed.protocol} غير مسموح (http/https فقط)`, kind: "info", at: Date.now() })
+          H.emit("rc:log", { id: uid(), text: `تسليم رابط مرفوض: البروتوكول ${parsed.protocol} غير مسموح (http/https فقط)`, kind: "info", at: Date.now() })
           return
         }
         if (raw.length > 2048) {
@@ -822,9 +829,15 @@ export function ensureRemoteBridge() {
           return
         }
         const out = { url: raw, title: String(data?.title ?? "").slice(0, 120) || undefined, at: Date.now() }
-        io2.emit("rc:handoff", out)
-        io2.emit("rc:log", { id: uid(), text: `تسليم من الهاتف: «${out.title ?? raw.slice(0, 60)}» بانتظار الفتح على الكمبيوتر`, kind: "in", at: Date.now() })
+        H.emit("rc:handoff", out)
+        H.emit("rc:log", { id: uid(), text: `تسليم من الهاتف: «${out.title ?? raw.slice(0, 60)}» بانتظار الفتح على الكمبيوتر`, kind: "in", at: Date.now() })
       })
+    })
+
+    io2.on("connection", (socket) => {
+      const peer = socketIoPeer(socket, H) // بث socket.io يصل المباشرين أيضًا
+      socket.on("disconnect", () => H.remove(peer.id))
+      H.add(peer)
     })
 
     // FA-9 إصلاح انحدار: المنفذ مشغول بخدمة قديمة (mini-service ببروتوكول ميت) لا يعني الاستسلام —
@@ -840,7 +853,7 @@ export function ensureRemoteBridge() {
         }, 1000)
         return
       }
-      io2.emit("rc:log", {
+      H.emit("rc:log", {
         id: uid(),
         text: `تعذّر ربط جسر التحكم بالمنفذ ${PORT} (${err?.code ?? "خطأ"}) — قد تكون خدمة قديمة تحتكره ببروتوكول ناقص`,
         kind: "err",
@@ -850,7 +863,7 @@ export function ensureRemoteBridge() {
     })
 
     httpServer.listen(PORT, process.env.BRIDGE_HOST || "127.0.0.1", () => {
-      io2.emit("rc:log", { id: uid(), text: `جسر التحكم عن بُعد يعمل — الكمبيوتر ${desktop.name}`, kind: "ok", at: Date.now() })
+      H.emit("rc:log", { id: uid(), text: `جسر التحكم عن بُعد يعمل — الكمبيوتر ${desktop.name}`, kind: "ok", at: Date.now() })
       console.log(`[nexus] Remote Control Bridge on port ${PORT}`)
     })
   } catch {
@@ -859,4 +872,3 @@ export function ensureRemoteBridge() {
   return remoteBridgeStatus()
 }
 
-let io: SocketServer | null = null
