@@ -1,12 +1,13 @@
 "use client"
-// NexusLink — عميل القناة الموحدة لجسر الوسائط والكاميرا (قناة media الموحدة)
+// NexusLink — عميل جسر الوسائط والكاميرا: NexusWire §52 بمفتاح محلي مستقل مغلق افتراضيًا، وإلا القناة الموحدة
 import { channelSocket, type ChannelSocket } from "./unified-socket"
+import { nexusWireChannelSocket, nexusWireEnabled } from "./nexuswire-socket"
 
 let socket: ChannelSocket | null = null
 
 export function getMediaSocket(): ChannelSocket {
   if (!socket) {
-    socket = channelSocket("media")
+    socket = nexusWireEnabled("media") ? nexusWireChannelSocket("media") : channelSocket("media")
     ;(window as unknown as { __nexusMediaSocket?: ChannelSocket }).__nexusMediaSocket = socket
   }
   return socket

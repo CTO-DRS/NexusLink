@@ -7,6 +7,7 @@
 import { createServer } from "http"
 import { Server as SocketServer } from "socket.io"
 import { socketCors, isLocalSocket } from "./socket-security" // SEC (M0.3 F4) + FA-13
+import { BridgeHub, registerDirectHub, socketIoPeer } from "./bridge-hub" // §52 ترحيل مباشر
 
 const PORT = 3005
 
@@ -161,7 +162,7 @@ function sensorVec(v: unknown): number[] | null {
 const g = globalThis as unknown as { __nexusMediaBooted?: boolean }
 const BOOT_KEY = "__nexusMediaBooted"
 
-let io: SocketServer | null = null
+let hub: BridgeHub | null = null
 
 export function mediaBridgeStatus() {
   return { booted: !!g[BOOT_KEY], port: PORT }
@@ -170,7 +171,7 @@ export function mediaBridgeStatus() {
 /** إشعار مركزي يُبث لكل العملاء (تُستخدم من مسارات REST مثل حفظ اللقطات) */
 export function mediaBroadcast(event: string, data: unknown) {
   try {
-    io?.emit(event, data)
+    hub?.emit(event, data)
   } catch { /* ignore */ }
 }
 
@@ -186,9 +187,11 @@ export function ensureMediaBridge() {
       pingTimeout: 60000,
       pingInterval: 25000,
     })
-    io = io2
+    const H = new BridgeHub()
+    hub = H
+    registerDirectHub("media", H) // NexusWire §52 مباشر بلا قفزة socket.io داخلية
 
-    io2.on("connection", (socket) => {
+    H.onConnection((socket) => {
       socket.emit("media:hello", { at: Date.now(), port: PORT })
 
       // تسجيل الدور: pc | phone | tv
@@ -197,13 +200,13 @@ export function ensureMediaBridge() {
         socket.data.role = role
         if (role === "phone") {
           socket.data.name = String(data?.name ?? "هاتف")
-          io2.emit("media:log", {
+          H.emit("media:log", {
             id: uid(),
             text: `هاتف وسائط متصل: ${data?.name || "هاتف"} — الكاميرا والميكروفون جاهزان للبث`,
             kind: "ok",
             at: Date.now(),
           })
-          io2.emit("media:phone-online", { name: data?.name || "هاتف", at: Date.now() })
+          H.emit("media:phone-online", { name: data?.name || "هاتف", at: Date.now() })
         }
         socket.emit("media:role-ack", { role, at: Date.now() })
       })
@@ -219,7 +222,7 @@ export function ensureMediaBridge() {
 
       // ==== حالة الكاميرا (المصدر يعلن عن تشغيل/تبديل) ====
       socket.on("cam:state", (data: Record<string, unknown>) => {
-        io2.emit("cam:state", { ...data, at: Date.now() })
+        H.emit("cam:state", { ...data, at: Date.now() })
       })
 
       // ==== مصراع عن بُعد: الكمبيوتر يطلب التقاط صورة ====
@@ -234,8 +237,8 @@ export function ensureMediaBridge() {
         const t = Math.max(0, Math.min(30, Number(data?.timer ?? 0)))
         const flash = data?.flash === true
         const camera = data?.camera === "front" ? "front" : "back"
-        io2.emit("cam:shutter", { timer: t, flash, camera, at: Date.now() })
-        io2.emit("media:log", {
+        H.emit("cam:shutter", { timer: t, flash, camera, at: Date.now() })
+        H.emit("media:log", {
           id: uid(),
           text: t > 0
             ? `مصراع عن بُعد: التقط بعد ${t} ثانية${flash ? " (بفلاش)" : ""} — كاميرا ${camera === "front" ? "أمامية" : "خلفية"}`
@@ -255,8 +258,8 @@ export function ensureMediaBridge() {
         if (typeof data?.camera === "string" && ["front", "back"].includes(data.camera)) out.camera = data.camera
         if (typeof data?.on === "boolean") out.on = data.on
         if (typeof data?.sensitivity === "number") out.sensitivity = Math.min(1, Math.max(0.01, data.sensitivity))
-        io2.emit("cam:cmd", out)
-        io2.emit("media:log", {
+        H.emit("cam:cmd", out)
+        H.emit("media:log", {
           id: uid(),
           text: `أمر وسائط للهاتف: ${action}${out.camera ? ` (${out.camera})` : ""}${out.on === false ? " — إيقاف" : ""}`,
           kind: "in",
@@ -278,8 +281,8 @@ export function ensureMediaBridge() {
       })
 
       socket.on("cam:captured", (data: { name?: string; device?: string }) => {
-        io2.emit("cam:captured", { ...data, at: Date.now() })
-        io2.emit("media:log", {
+        H.emit("cam:captured", { ...data, at: Date.now() })
+        H.emit("media:log", {
           id: uid(),
           text: `التُقطت صورة على ${data?.device ?? "الهاتف"}: ${data?.name ?? "IMG"}`,
           kind: "ok",
@@ -289,12 +292,12 @@ export function ensureMediaBridge() {
 
       // ==== تنبيهات المراقبة ====
       socket.on("sec:motion", (data: { source?: string; level?: number }) => {
-        io2.emit("sec:motion", { ...data, at: Date.now() })
+        H.emit("sec:motion", { ...data, at: Date.now() })
       })
 
       socket.on("baby:alert", (data: { from?: string; level?: number }) => {
-        io2.emit("baby:alert", { ...data, at: Date.now() })
-        io2.emit("media:log", {
+        H.emit("baby:alert", { ...data, at: Date.now() })
+        H.emit("media:log", {
           id: uid(),
           text: `تنبيه مراقبة الأطفال: صوت مرتفع (${Math.round(Number(data?.level ?? 0))}%) من ${data?.from ?? "غرفة الطفل"}`,
           kind: "warn",
@@ -309,7 +312,7 @@ export function ensureMediaBridge() {
         socket.on(ev, (data: Record<string, unknown>) => {
           const out = sanitizeScreenEvent(data)
           if (!out) return
-          io2.emit(ev, { ...out, from: socket.data.role ?? "unknown" })
+          H.emit(ev, { ...out, from: socket.data.role ?? "unknown" })
         })
       }
 
@@ -317,25 +320,25 @@ export function ensureMediaBridge() {
       socket.on("secondscreen:cmd", (data: Record<string, unknown>) => {
         const out = sanitizeSecondScreenCmd(data)
         if (!out) return
-        io2.emit("secondscreen:cmd", { ...out, from: socket.data.role ?? "unknown" })
+        H.emit("secondscreen:cmd", { ...out, from: socket.data.role ?? "unknown" })
       })
       socket.on("secondscreen:state", (data: Record<string, unknown>) => {
         // الحالة من الكمبيوتر (دور pc) حصرًا — الهاتف لا يصدر حالة
         if (socket.data.role !== "pc") return
         const out = sanitizeSecondScreenState(data)
         if (!out) return
-        io2.emit("secondscreen:state", out)
+        H.emit("secondscreen:state", out)
       })
 
       // ==== R4 ① (البند 8): انقطاع الهاتف — الكمبيوتر يطفئ الشاشة الافتراضية ====
       socket.on("disconnect", () => {
         if (socket.data.role !== "phone") return
-        io2.emit("media:phone-offline", { at: Date.now() })
+        H.emit("media:phone-offline", { at: Date.now() })
       })
 
       // ==== بث الوسائط: أوامر من مرسل (هاتف) إلى مستقبل (TV/كمبيوتر) ====
       socket.on("cast:cmd", (data: Record<string, unknown>) => {
-        io2.emit("cast:cmd", { ...data, at: Date.now() })
+        H.emit("cast:cmd", { ...data, at: Date.now() })
       })
       socket.on("cast:state", (data: Record<string, unknown>) => {
         socket.broadcast.emit("cast:state", { ...data, at: Date.now() })
@@ -343,13 +346,19 @@ export function ensureMediaBridge() {
 
       // ==== عرض الشرائح ====
       socket.on("slideshow:cmd", (data: Record<string, unknown>) => {
-        io2.emit("slideshow:cmd", { ...data, at: Date.now() })
+        H.emit("slideshow:cmd", { ...data, at: Date.now() })
       })
 
       // ==== زمن الاستجابة ====
       socket.on("media:ping", (data: { t: number }) => {
         socket.emit("media:pong", { t: data?.t ?? Date.now() })
       })
+    })
+
+    io2.on("connection", (socket) => {
+      const peer = socketIoPeer(socket)
+      socket.on("disconnect", () => H.remove(peer.id))
+      H.add(peer)
     })
 
     httpServer.on("error", () => {
