@@ -4060,5 +4060,8 @@
   "أفلت الملفات لإرسالها إلى هذا المجلد في الهاتف": "Drop files to send them to this phone folder",
   "نقل إلى الكمبيوتر": "Move to PC",
   "الوضع المبسط": "Simple mode",
-  "يُظهر الشاشات اليومية فقط ويخفي المتقدمة (الذكاء، الأدوات، الهاتف الافتراضي، التخزين) — لا يحذف أي ميزة": "Shows everyday screens only and hides advanced ones (Intelligence, Tools, Virtual phone, Storage) — no feature is removed"
+  "يُظهر الشاشات اليومية فقط ويخفي المتقدمة (الذكاء، الأدوات، الهاتف الافتراضي، التخزين) — لا يحذف أي ميزة": "Shows everyday screens only and hides advanced ones (Intelligence, Tools, Virtual phone, Storage) — no feature is removed",
+  "لا توجد عمليات نقل بعد": "No transfers yet",
+  "افتح «الملفات» وأرسل ملفًا إلى الهاتف، أو انقل ملفًا من الهاتف إلى الكمبيوتر": "Open Files and send a file to the phone, or move one from the phone to the PC",
+  "فتح الملفات": "Open Files"
 }

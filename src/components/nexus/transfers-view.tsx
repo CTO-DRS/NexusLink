@@ -12,7 +12,7 @@ import {
 } from "lucide-react"
 import { toast } from "sonner"
 import { revealEntry } from "@/lib/desktop-files"
-import { PageHeader } from "@/components/nexus/kit"
+import { PageHeader, StateView } from "@/components/nexus/kit"
 
 export function TransfersView() {
   const { transfers } = useNexus()
@@ -36,10 +36,13 @@ export function TransfersView() {
 
       {transfers.length === 0 && (
         <Card>
-          <CardContent className="py-16 text-center text-muted-foreground">
-            <Zap className="w-10 h-10 mx-auto mb-3 opacity-40" />
-            لا توجد عمليات نقل بعد — افتح الملفات وأرسل ملفاً إلى الكمبيوتر أو الهاتف.
-          </CardContent>
+          <StateView
+            kind="empty"
+            icon={Zap}
+            title="لا توجد عمليات نقل بعد"
+            hint="افتح «الملفات» وأرسل ملفًا إلى الهاتف، أو انقل ملفًا من الهاتف إلى الكمبيوتر"
+            action={<Button size="sm" onClick={() => useNexus.getState().setView("files")}>فتح الملفات</Button>}
+          />
         </Card>
       )}
 

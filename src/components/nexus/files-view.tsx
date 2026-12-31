@@ -615,7 +615,7 @@ function Grid({ items, deviceId, selection, onOpen, onToggle, actions, realPaths
                   tabIndex={0}
                   onClick={(ev) => { ev.stopPropagation(); onToggle(e) }}
                   onKeyDown={(ev) => ev.key === "Enter" && onToggle(e)}
-                  className="absolute top-2 end-2 z-10 opacity-0 group-hover:opacity-100 data-[on=true]:opacity-100 transition-opacity cursor-pointer"
+                  className="absolute top-2 end-2 z-10 sm:opacity-0 sm:group-hover:opacity-100 focus-visible:opacity-100 data-[on=true]:opacity-100 transition-opacity cursor-pointer"
                   data-on={sel}
                   aria-label="تحديد"
                 >

@@ -4060,5 +4060,8 @@
   "أفلت الملفات لإرسالها إلى هذا المجلد في الهاتف": "Suelta archivos para enviarlos a esta carpeta del teléfono",
   "نقل إلى الكمبيوتر": "Mover al PC",
   "الوضع المبسط": "Modo simple",
-  "يُظهر الشاشات اليومية فقط ويخفي المتقدمة (الذكاء، الأدوات، الهاتف الافتراضي، التخزين) — لا يحذف أي ميزة": "Muestra solo pantallas diarias y oculta las avanzadas (Inteligencia, Herramientas, Teléfono virtual, Almacenamiento) — no se elimina nada"
+  "يُظهر الشاشات اليومية فقط ويخفي المتقدمة (الذكاء، الأدوات، الهاتف الافتراضي، التخزين) — لا يحذف أي ميزة": "Muestra solo pantallas diarias y oculta las avanzadas (Inteligencia, Herramientas, Teléfono virtual, Almacenamiento) — no se elimina nada",
+  "لا توجد عمليات نقل بعد": "Aún no hay transferencias",
+  "افتح «الملفات» وأرسل ملفًا إلى الهاتف، أو انقل ملفًا من الهاتف إلى الكمبيوتر": "Abre Archivos y envía uno al teléfono, o trae uno del teléfono al PC",
+  "فتح الملفات": "Abrir Archivos"
 }
