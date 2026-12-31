@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../state/transfer_providers.dart' show nativeBridgeProvider;
 import 'unblock_center_screen.dart';
+import '../core/theme.dart' show NexusColors;
 
 /// إعداد ما بعد الاقتران — كل ما يحتاجه «الهاتف داخل الكمبيوتر» في شاشة واحدة:
 /// كل إذن بحالته الحية وزر يفتح صفحته، و«منح الكل» يمر عليها بالترتيب.
@@ -145,7 +146,10 @@ class _SetupAfterPairScreenState extends ConsumerState<SetupAfterPairScreen> wit
                 title: Text('setup.${s.key}.t'.tr()),
                 subtitle: Text('setup.${s.key}.d'.tr()),
                 trailing: _st[s.key] == true
-                    ? const Icon(Icons.check_circle, color: Colors.teal)
+                    ? Icon(Icons.check_circle,
+                        color: Theme.of(context).brightness == Brightness.dark
+                            ? NexusColors.darkSuccess
+                            : NexusColors.lightSuccess)
                     : TextButton(onPressed: () => _grant(s), child: Text('setup.grant'.tr())),
               ),
             ),
