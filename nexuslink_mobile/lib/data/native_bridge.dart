@@ -199,6 +199,41 @@ class NativeBridge {
     await _guard<dynamic>(() => _ch.invokeMethod('setBleBeaconConsent', {'enabled': on}), null);
   }
 
+  /// §51 — هاتف-لهاتف Wi-Fi Direct (إيقاف افتراضي).
+  Future<bool> p2pConsent() async {
+    return _guard<bool>(
+        () async => (await _ch.invokeMethod<dynamic>('p2pConsent')) == true,
+        false);
+  }
+
+  Future<void> setP2pConsent(bool on) async {
+    await _guard<dynamic>(
+        () => _ch.invokeMethod('setP2pConsent', {'enabled': on}), null);
+  }
+
+  Future<Map<String, dynamic>> _p2p(String method,
+      [Map<String, dynamic>? args]) async {
+    final raw = await _guard<dynamic>(() => _ch.invokeMethod(method, args), null);
+    if (raw is Map) {
+      return raw.map((k, v) => MapEntry('$k', v));
+    }
+    return {'ok': false, 'error': 'no-response'};
+  }
+
+  Future<Map<String, dynamic>> p2pStartHost() => _p2p('p2pStartHost');
+  Future<Map<String, dynamic>> p2pDiscover() => _p2p('p2pDiscover');
+  Future<Map<String, dynamic>> p2pJoin(String address, String code) =>
+      _p2p('p2pJoin', {'address': address, 'code': code});
+  Future<Map<String, dynamic>> p2pApprove() => _p2p('p2pApprove');
+  Future<Map<String, dynamic>> p2pReject() => _p2p('p2pReject');
+  Future<Map<String, dynamic>> p2pStop() => _p2p('p2pStop');
+  Future<Map<String, dynamic>> p2pStatus() => _p2p('p2pStatus');
+  Future<Map<String, dynamic>> p2pSendClipboard() => _p2p('p2pSendClipboard');
+  Future<Map<String, dynamic>> p2pSendFile(String path) =>
+      _p2p('p2pSendFile', {'path': path});
+  Future<Map<String, dynamic>> p2pControl(String action) =>
+      _p2p('p2pControl', {'action': action});
+
   Future<void> setNotifReplyConsent(bool on) async {
     await _guard<dynamic>(() => _ch.invokeMethod('setNotifReplyConsent', {'enabled': on}), null);
   }

@@ -560,6 +560,31 @@ class MainActivity : FlutterFragmentActivity() {
                     BleBeacon.setEnabled(this, on)
                     result.success(BleBeacon.enabled(this))
                 }
+                "p2pConsent" -> result.success(PhoneToPhone.enabled(this))
+                "setP2pConsent" -> {
+                    val on = call.argument<Boolean>("enabled") == true
+                    if (on && !PhoneToPhone.hasPermission(this)) {
+                        requestPermissions(arrayOf(PhoneToPhone.permissionName()), 5012)
+                    }
+                    PhoneToPhone.setEnabled(this, on)
+                    result.success(PhoneToPhone.enabled(this))
+                }
+                "p2pStartHost" -> result.success(PhoneToPhone.startHost(this))
+                "p2pDiscover" -> result.success(PhoneToPhone.discover(this))
+                "p2pJoin" -> result.success(PhoneToPhone.join(
+                    this,
+                    call.argument<String>("address") ?: "",
+                    call.argument<String>("code") ?: "",
+                ))
+                "p2pApprove" -> result.success(PhoneToPhone.approve(this))
+                "p2pReject" -> result.success(PhoneToPhone.reject(this))
+                "p2pStop" -> { PhoneToPhone.stop(this); result.success(PhoneToPhone.status()) }
+                "p2pStatus" -> result.success(PhoneToPhone.status())
+                "p2pSendClipboard" -> result.success(PhoneToPhone.sendClipboard(this))
+                "p2pSendFile" -> result.success(
+                    PhoneToPhone.sendFile(call.argument<String>("path") ?: ""))
+                "p2pControl" -> result.success(
+                    PhoneToPhone.sendControl(call.argument<String>("action") ?: ""))
                 "notifReplyConsent" -> result.success(NotifReplyRegistry.enabled(this))
                 "setNotifReplyConsent" -> {
                     NotifReplyRegistry.setEnabled(this, call.argument<Boolean>("enabled") == true)
