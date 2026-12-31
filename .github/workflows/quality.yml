@@ -98,6 +98,9 @@ jobs:
       - name: NexusWire verify (§52 protocol, tamper/replay/resume, local benchmark)
         run: bun scripts/nexuswire-verify.mjs
 
+      - name: Core boots without Next (§53)
+        run: bun scripts/core-decouple-verify.mjs
+
       - name: Virtual drive core verify (path escape, consent, cache cap)
         run: cargo run --quiet --manifest-path scripts/vdrive-verify/Cargo.toml
 

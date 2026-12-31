@@ -26,7 +26,7 @@ const PORT = Number(process.env.NEXUS_PROD_PORT) || 3007
 const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36)
 
 function log(io2: BridgeHub, text: string, kind: "in" | "ok" | "info" | "warn" = "info") {
-  H.emit("prod:log", { id: uid(), text, kind, at: Date.now() })
+  io2.emit("prod:log", { id: uid(), text, kind, at: Date.now() })
 }
 
 const g = globalThis as unknown as { __nexusProdBooted?: boolean }

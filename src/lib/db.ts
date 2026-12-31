@@ -1,14 +1,29 @@
-import { PrismaClient } from '@prisma/client'
+import type { PrismaClient } from '@prisma/client'
 
 const globalForPrisma = globalThis as unknown as {
   prisma: PrismaClient | undefined
 }
 
-export const db =
-  globalForPrisma.prisma ??
-  new PrismaClient({
-    log: ['query'],
-  })
+// §53 قاعدة كسولة: استيراد الوحدة لا يجلب عميل Prisma المولّد،
+// فقلب الخادم يقلع بلا Next وبلا عميل مولّد؛ أول استعمال فعلي
+// يبنيه كما كان حرفيًا (log query، نسخة عالمية واحدة).
+function realDb(): PrismaClient {
+  if (!globalForPrisma.prisma) {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const { PrismaClient: PC } = require('@prisma/client') as typeof import('@prisma/client')
+    globalForPrisma.prisma = new PC({ log: ['query'] })
+  }
+  return globalForPrisma.prisma
+}
+
+export const db: PrismaClient = new Proxy({} as PrismaClient, {
+  get(_t, prop) {
+    if (prop === 'then') return undefined
+    const real = realDb() as unknown as Record<string | symbol, unknown>
+    const v = real[prop]
+    return typeof v === 'function' ? (v as (...a: unknown[]) => unknown).bind(real) : v
+  },
+})
 
 // ---------------------------------------------------------------------------
 // عقد §23 — سلامة الترقية 1.0.0 → 1.1.0 (بلا تلف أي إعداد)
