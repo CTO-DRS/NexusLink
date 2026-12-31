@@ -11,10 +11,11 @@ import {
 } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
-import { Smartphone, Film, Play, Loader2, FolderOpen, ChevronLeft, WifiOff, FileText, Download, Upload, Eye, Image as ImageIcon, Music } from "lucide-react"
+import { Smartphone, Film, Play, Loader2, FolderOpen, ChevronLeft, WifiOff, FileText, Download, Upload, Eye, RefreshCw, Image as ImageIcon, Music } from "lucide-react"
 import { toast } from "sonner"
 import { fmtSize } from "@/lib/store"
 import { fetchAgentMedia, streamPhoneVideo, type AgentMedia } from "@/lib/desktop-files"
+import { syncFolder, describeSync, useAutoSyncDir, setAutoSyncDir } from "@/components/nexus/folder-sync"
 
 interface PhoneEntry {
   name: string
@@ -186,6 +187,19 @@ export function PhoneStorageBrowser({ open }: { open: boolean }) {
   }
   const previewSrc = (e: PhoneEntry) => `/api/phone-media/preview?path=${encodeURIComponent(e.path)}`
 
+  // مزامنة هذا المجلد مع ~/Downloads/NexusLink/Sync/<اسمه> بالاتجاهين (بلا حذف)
+  const [syncing, setSyncing] = useState(false)
+  const autoDir = useAutoSyncDir()
+  const runSync = async () => {
+    setSyncing(true)
+    const tid = toast.loading("مزامنة المجلد…")
+    const r = await syncFolder(dir)
+    setSyncing(false)
+    if (r.ok) toast.success("اكتملت المزامنة", { id: tid, description: `${describeSync(r)} — ${r.localDir ?? ""}` })
+    else toast.error("تعذرت المزامنة", { id: tid, description: r.error })
+    void load()
+  }
+
   const crumbs = dir.split("/").filter(Boolean)
 
   return (
@@ -246,6 +260,18 @@ export function PhoneStorageBrowser({ open }: { open: boolean }) {
                 {uploading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Upload className="w-3.5 h-3.5" />}
                 {uploading ? `إرسال ${uploading.done + 1}/${uploading.total}` : "إرسال ملفات إلى هذا المجلد"}
               </Button>
+              <Button size="sm" variant="outline" className="h-8 gap-1.5" disabled={syncing} onClick={() => void runSync()}>
+                <RefreshCw className={`w-3.5 h-3.5 ${syncing ? "animate-spin" : ""}`} /> مزامنة المجلد
+              </Button>
+              <label className="flex items-center gap-1.5 me-2 cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  className="accent-primary"
+                  checked={autoDir === dir}
+                  onChange={(ev) => setAutoSyncDir(ev.target.checked ? dir : null)}
+                />
+                تلقائي كل 5 دقائق
+              </label>
               <button onClick={() => setDir(ROOTS[0].path)} className="hover:text-foreground">الجذر</button>
               {crumbs.map((c, i) => (
                 <span key={i} className="flex items-center gap-1">

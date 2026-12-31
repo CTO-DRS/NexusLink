@@ -1,5 +1,6 @@
 "use client"
 
+import { FolderSyncDaemon } from "@/components/nexus/folder-sync"
 import { useEffect, useRef } from "react"
 import dynamic from "next/dynamic"
 import { useNexus, initPolishPrefs, type ShortcutAction } from "@/lib/store"
@@ -271,6 +272,7 @@ export function NexusApp() {
           </div>
         </main>
         <Dock />
+        <FolderSyncDaemon />
       </div>
       {previewEntry && <PreviewModal />}
       {liveCall && <CallOverlay />}
