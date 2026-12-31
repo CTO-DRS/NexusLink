@@ -4042,5 +4042,11 @@
   "إشعارات هاتفك ورسائله ومكالماته على الكمبيوتر — ورد مباشر منه": "Your phone's notifications, messages and calls on the PC — reply right from it",
   "المساحة والملفات المكررة والضخمة": "Space, duplicate and large files",
   "تخزين الكمبيوتر": "PC storage",
-  "مصدر الملفات": "File source"
+  "مصدر الملفات": "File source",
+  "التحكم بالكمبيوتر من الهاتف": "Control the PC from your phone",
+  "يعمل دائمًا": "Always on",
+  "استعادة الإعدادات الافتراضية": "Restore default settings",
+  "استعادة الإعدادات الافتراضية؟": "Restore default settings?",
+  "يعيد حجم الخط والتباين والحركة وقارئ الشاشة والاختصارات لقيمها الأصلية. الأجهزة المقترنة والملفات لا تتأثر.": "Resets font size, contrast, motion, screen reader and shortcuts. Paired devices and files are not affected.",
+  "أُعيدت الإعدادات الافتراضية": "Default settings restored"
 }

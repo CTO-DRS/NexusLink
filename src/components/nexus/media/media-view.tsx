@@ -75,11 +75,11 @@ export function MediaView() {
       {/* الترويسة */}
       <div className="flex flex-wrap items-center gap-2">
         <div className="me-auto">
-          <h2 className="text-lg font-extrabold tracking-tight flex items-center gap-2">
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight flex items-center gap-2">
             <Video className="w-5 h-5 text-primary" />
-            الوسائط والكاميرا — الهاتف عين وأذن الشبكة
-          </h2>
-          <p className="text-[12px] text-muted-foreground mt-0.5">
+            الكاميرا والوسائط
+          </h1>
+          <p className="text-sm text-muted-foreground mt-1">
             ويب كام · مراقبة بالحركة · مراقبة الأطفال · ميكروفون لاسلكي · بث بدون نسخ · معرض وشرائح
           </p>
         </div>

@@ -75,11 +75,11 @@ export function SecView() {
       {/* الترويسة */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white grid place-items-center shadow-lg shadow-emerald-500/25">
+          <div className="w-11 h-11 rounded-2xl bg-primary/12 text-primary grid place-items-center">
             <ShieldCheck className="w-6 h-6" />
           </div>
           <div>
-            <h1 className="text-xl font-bold tracking-tight">الأمان الشامل</h1>
+            <h1 className="text-xl sm:text-2xl font-bold tracking-tight">الأمان والخصوصية</h1>
             <p className="text-xs text-muted-foreground">تشفير E2E فعلي · قفل · صلاحيات · تدقيق · حذف آمن · تخفي</p>
           </div>
         </div>

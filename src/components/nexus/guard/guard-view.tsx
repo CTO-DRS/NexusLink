@@ -70,14 +70,14 @@ export function GuardView() {
       {/* الترويسة */}
       <div className="flex items-center justify-between gap-2 flex-wrap">
         <div className="flex items-center gap-2.5">
-          <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-teal-500 to-teal-700 text-white grid place-items-center shadow-lg shadow-teal-600/25">
+          <div className="w-10 h-10 rounded-2xl bg-primary/12 text-primary grid place-items-center">
             <ShieldCheck className="w-5 h-5" />
           </div>
           <div className="leading-tight">
-            <h2 className="font-black text-[16px]">الحماية وإدارة الأجهزة</h2>
-            <div className="text-[10.5px] text-muted-foreground flex items-center gap-1.5 flex-wrap mt-0.5">
-              <span className={cn("inline-flex items-center gap-1", bridgeOnline ? "text-emerald-600 dark:text-emerald-400" : "text-red-500")}>
-                <span className={cn("w-1.5 h-1.5 rounded-full", bridgeOnline ? "bg-emerald-500 nexus-live" : "bg-red-500")} />
+            <h1 className="text-xl sm:text-2xl font-bold tracking-tight">حماية الهاتف</h1>
+            <div className="text-xs text-muted-foreground flex items-center gap-1.5 flex-wrap mt-0.5">
+              <span className={cn("inline-flex items-center gap-1", bridgeOnline ? "text-success" : "text-destructive")}>
+                <span className={cn("w-1.5 h-1.5 rounded-full", bridgeOnline ? "bg-success nexus-live" : "bg-destructive")} />
                 جسر الحماية {bridgeOnline ? "متصل" : "منقطع"}
               </span>
               <span className="text-muted-foreground/40">·</span>
