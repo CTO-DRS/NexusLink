@@ -6,6 +6,7 @@ import { MessagesTab } from "./comms/messages-tab"
 import { ContactsTab } from "./comms/contacts-tab"
 import { CallsTab } from "./comms/calls-tab"
 import { MessagesSquare, BellRing, MessageSquareText, Users, Phone } from "lucide-react"
+import { PageHeader } from "@/components/nexus/kit"
 
 const TABS = [
   { id: "notifications", label: "الإشعارات", icon: BellRing },
@@ -21,15 +22,12 @@ export function CommsView() {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-3 flex-wrap">
-        <div>
-          <h1 className="text-lg font-bold flex items-center gap-2">
-            <MessagesSquare className="w-5 h-5 text-primary" />
-            طبقة الاتصالات الشخصية
-          </h1>
-          <p className="text-[12px] text-muted-foreground mt-0.5">
-            انعكاس الإشعارات، الرد السريع، الرسائل والمكالمات — كل شيء من الكمبيوتر عبر هاتفك
-          </p>
-        </div>
+        <PageHeader
+          className="mb-0"
+          icon={MessagesSquare}
+          title="الرسائل والإشعارات"
+          description="إشعارات هاتفك ورسائله ومكالماته على الكمبيوتر — ورد مباشر منه"
+        />
         <nav className="flex rounded-2xl border p-1 gap-1 bg-card" aria-label="تبويبات الاتصالات">
           {TABS.map((t) => {
             const active = tab === t.id

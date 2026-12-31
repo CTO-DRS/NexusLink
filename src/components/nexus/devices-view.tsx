@@ -10,7 +10,7 @@ import {
 } from "@/components/ui/dialog"
 import {
   Smartphone, Tablet, Monitor, Tv, Wifi, Usb, QrCode, Unplug, Trash2,
-  Signal, BatteryMedium, ShieldCheck, Plus, RefreshCcw, ChevronLeft,
+  Signal, BatteryMedium, ShieldCheck, RefreshCcw, ChevronLeft,
 } from "lucide-react"
 import { toast } from "sonner"
 import type { NexusDevice } from "@/lib/nexus/types"
@@ -20,6 +20,7 @@ import dynamic from "next/dynamic"
 import { PairPanel } from "@/components/nexus/pair-panel"
 import { AssistBanner, AssistCodeBlock } from "@/components/nexus/assist-panel"
 import { NetworkDiag } from "@/components/nexus/network-diag"
+import { PageHeader } from "@/components/nexus/kit"
 
 // تكليف 49 (M1 PERF): HealthPanel يسحب recharts (~374KB) — كسول + مؤجّل حتى بعد
 // حدث load: الهيكل يُرى فورًا، وجلب/تجميع recharts لا ينافس أول رسم.
@@ -244,23 +245,16 @@ export function DevicesView() {
       {/* §46 — لافتة المساعدة الحية: موافقة على الطلبات + قطع بضغطة */}
       <AssistBanner />
 
+      <PageHeader
+        icon={Smartphone}
+        title="الأجهزة"
+        description="هواتفك وأجهزتك المقترنة — اربط جهازًا جديدًا بمسح رمز QR مرة واحدة"
+        actions={<PairDialog />}
+      />
+
       {/* §30 (M1.1): لوحة قياس الاقتران الفوري الحية — من QR إلى أول قيمة */}
       <PairPanel />
 
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-bold">الأجهزة المقترنة</h1>
-          <p className="text-sm text-muted-foreground mt-0.5">
-            الاكتشاف عبر mDNS · اقتران بـ QR · قناة مشفرة ببروتوكول Nexus
-          </p>
-        </div>
-        <div className="flex gap-2">
-          <PairDialog />
-          <Button variant="outline" size="sm" className="gap-1.5">
-            <Plus className="w-4 h-4" /> محاكاة اكتشاف
-          </Button>
-        </div>
-      </div>
 
       {/* G2: حالة فارغة صادقة — بلا بيانات عرض (NEXUSLINK_DEMO) تبدأ القائمة فارغة */}
       {devices.length === 0 && (

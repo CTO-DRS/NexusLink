@@ -16,6 +16,7 @@ import {
 } from "lucide-react"
 import { toast } from "sonner"
 import type { StorageAnalysis, DuplicateGroup, FsEntry } from "@/lib/nexus/types"
+import { PageHeader } from "@/components/nexus/kit"
 
 const CAT_COLORS = ["#0d9488", "#f59e0b", "#e11d48", "#a855f7", "#0284c7", "#84cc16", "#f97316"]
 
@@ -65,12 +66,12 @@ export function StorageView() {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-bold">محلل التخزين</h1>
-          <p className="text-sm text-muted-foreground mt-0.5">
-            جهاز: <span className="font-semibold text-foreground">{s.devices.find((d) => d.id === s.activeDeviceId)?.name}</span> — فحص شامل للمساحة والتكرارات والملفات الضخمة
-          </p>
-        </div>
+        <PageHeader
+          className="mb-0"
+          icon={HardDrive}
+          title="التخزين"
+          description={<>جهاز: <span className="font-semibold text-foreground">{s.devices.find((d) => d.id === s.activeDeviceId)?.name}</span> — المساحة والملفات المكررة والضخمة</>}
+        />
         <Button variant="outline" size="sm" onClick={() => { load(); toast("جارٍ إعادة الفحص…") }}>إعادة الفحص</Button>
       </div>
 
