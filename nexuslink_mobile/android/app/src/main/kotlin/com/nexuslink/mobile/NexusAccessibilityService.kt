@@ -181,6 +181,18 @@ class NexusAccessibilityService : AccessibilityService() {
         dispatch(b, seq, "tap")
     }
 
+    /** §48: لمسة موجهة لشاشة افتراضية — setDisplayId منذ API 34. */
+    fun tapOnDisplay(displayId: Int, x: Float, y: Float): Boolean {
+        if (android.os.Build.VERSION.SDK_INT < 34 || displayId < 0) return false
+        mainHandler.post {
+            val b = GestureDescription.Builder()
+            b.setDisplayId(displayId)
+            b.addStroke(GestureDescription.StrokeDescription(pointPath(x, y), 0, TAP_MS))
+            dispatch(b, 0, "app-window-tap")
+        }
+        return true
+    }
+
     fun longPress(x: Float, y: Float, durationMs: Long, seq: Int) = mainHandler.post {
         val b = GestureDescription.Builder()
         b.addStroke(

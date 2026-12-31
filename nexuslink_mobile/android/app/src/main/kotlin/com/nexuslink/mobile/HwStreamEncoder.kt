@@ -42,6 +42,9 @@ class HwStreamEncoder(
     private val bitrate: Int,
     private val hevc: Boolean,
     private val audio: Boolean,
+    // §48: شاشة افتراضية لكل تطبيق بدل مرآة الشاشة الكاملة — المصنع
+    // يبنيها على سطح المشفر نفسه؛ غيابه = مرآة MediaProjection كما كان.
+    private val displayFactory: ((android.view.Surface) -> VirtualDisplay?)? = null,
 ) {
     @Volatile private var running = false
     private var codec: MediaCodec? = null
@@ -52,6 +55,7 @@ class HwStreamEncoder(
     private var audioCodec: MediaCodec? = null
 
     val isRunning: Boolean get() = running
+    val displayId: Int get() = display?.display?.displayId ?: -1
 
     fun start(): Boolean {
         if (running || sessionKey.size != 8 || encKey.size != 32) return false
@@ -78,7 +82,7 @@ class HwStreamEncoder(
             val surface = c.createInputSurface()
             c.start()
             socket = DatagramSocket()
-            display = projection.createVirtualDisplay(
+            display = displayFactory?.invoke(surface) ?: projection.createVirtualDisplay(
                 "nexuslink-hw", width, height, 320, DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR,
                 surface, null, null,
             ) ?: run { c.stop(); c.release(); return false }
