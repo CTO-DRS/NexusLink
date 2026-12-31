@@ -2742,3 +2742,19 @@ E2E حي (scripts/sign-core-e2e.mjs) ‏32 فحصًا مرتين متتاليت�
   منطق النواة وغياب استيراد Radix من المهاجر وحزمها من
   package.json وصياغة الملفات وسمات الإتاحة وRTL نصياً.
   لا متصفح ولا قارئ شاشة هنا؛ CI والجهاز الحكمان.
+- شريحة tabs وslider وtooltip: بدائيات خاصة
+  `nexus-tabs.tsx` (نمط WAI-ARIA: tablist/tab/tabpanel
+  وroving tabindex وأسهم تتبع اتجاه القراءة وHome/End
+  وتفعيل تلقائي أو يدوي) و`nexus-slider.tsx` (سحب
+  pointer capture ولوحة مفاتيح أسهم/PageUp/PageDown/
+  Home/End وrole=slider بقيم aria وتموضع منطقي يمتلئ
+  من اليمين في العربية، متعدد المقابض بمسافة دنيا)
+  و`nexus-tooltip.tsx` (فتح hover/focus بتأخير المزود،
+  Escape وblur إغلاق، محتوى قابل للتحويم، portal
+  بموضع ينقلب وينحصر في الشاشة من نواة نقية،
+  aria-describedby يربط المشغّل بالمحتوى). بنفس الواجهة
+  والفئات فلا مظهر يتغير؛ خرجت حزم react-tabs
+  وreact-slider وreact-tooltip من الاعتماديات وأعيد
+  توليد bun.lock. الباقي Radix: dialog وalert-dialog
+  وselect وقوائم وpopover وscroll-area وaccordion
+  وcollapsible وtoast.

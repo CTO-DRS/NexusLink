@@ -9,6 +9,12 @@ import {
   progressDataState,
   progressPercent,
   separatorAttrs,
+  sliderKeyboardValue,
+  sliderPercent,
+  sliderSnap,
+  sliderValueFromRatio,
+  tabsNextIndex,
+  tooltipPlacement,
 } from "../src/components/ui/nexus-core.ts";
 
 let pass = 0;
@@ -81,6 +87,47 @@ check("slot plain prop kept", merged.title === "slot");
 merged.onClick();
 check("slot handler chain child-first", order.join(",") === "child,slot");
 
+// Tabs keyboard model: arrows follow direction, Home/End, loop
+check("tabs right ltr", tabsNextIndex(0, 3, "ArrowRight", "ltr") === 1);
+check("tabs left rtl advances", tabsNextIndex(0, 3, "ArrowLeft", "rtl") === 1);
+check("tabs right rtl retreats", tabsNextIndex(1, 3, "ArrowRight", "rtl") === 0);
+check("tabs loop wrap", tabsNextIndex(2, 3, "ArrowRight", "ltr") === 0);
+check("tabs no-loop clamp", tabsNextIndex(2, 3, "ArrowRight", "ltr", "horizontal", false) === 2);
+check("tabs home", tabsNextIndex(2, 3, "Home") === 0);
+check("tabs end", tabsNextIndex(0, 3, "End") === 2);
+check("tabs vertical down", tabsNextIndex(0, 3, "ArrowDown", "ltr", "vertical") === 1);
+check("tabs vertical ignores right", tabsNextIndex(0, 3, "ArrowRight", "ltr", "vertical") === null);
+check("tabs other key null", tabsNextIndex(0, 3, "Enter") === null);
+
+// Slider value model: snap/clamp, ratio, keyboard incl. RTL
+check("slider snap step", sliderSnap(0.74, 0.5, 2.6, 0.1) === 0.7);
+check("slider snap clamp", sliderSnap(999, 0, 100, 5) === 100);
+check("slider snap negative range", sliderSnap(-62.4, -85, -45, 1) === -62);
+check("slider percent", sliderPercent(25, 0, 100) === 25);
+check("slider ratio mid", sliderValueFromRatio(0.5, 0, 100, 5) === 50);
+check("slider ratio inverted", sliderValueFromRatio(0, 0, 100, 1, true) === 100);
+check("slider key right ltr", sliderKeyboardValue(50, "ArrowRight", 0, 100, 5) === 55);
+check("slider key right rtl", sliderKeyboardValue(50, "ArrowRight", 0, 100, 5, "rtl") === 45);
+check("slider key pageup", sliderKeyboardValue(50, "PageUp", 0, 100, 5) === 100);
+check("slider key home", sliderKeyboardValue(50, "Home", 5, 100, 5) === 5);
+check("slider key end", sliderKeyboardValue(50, "End", 5, 100, 5) === 100);
+check("slider key other null", sliderKeyboardValue(50, "a", 0, 100, 5) === null);
+
+// Tooltip placement: preferred side, flip, clamp, RTL align
+const vp = { width: 800, height: 600 };
+const trig = { x: 400, y: 300, width: 40, height: 20 };
+const body = { width: 100, height: 30 };
+const top = tooltipPlacement(trig, body, "top", 4, "center", vp);
+check("tooltip top centered", top.side === "top" && top.x === 370 && top.y === 266);
+const flipped = tooltipPlacement({ ...trig, y: 10 }, body, "top", 4, "center", vp);
+check("tooltip flips to bottom", flipped.side === "bottom" && flipped.y === 34);
+const clamped = tooltipPlacement({ ...trig, x: 780 }, body, "top", 4, "center", vp);
+check("tooltip clamped in viewport", clamped.x === 800 - 100 - 8);
+const rtlStart = tooltipPlacement(trig, body, "top", 4, "start", vp, 8, "rtl");
+check("tooltip rtl start is physical end", rtlStart.x === 340);
+const left = tooltipPlacement(trig, body, "left", 6, "center", vp);
+check("tooltip left side", left.side === "left" && left.x === 294);
+
 // Migrated wrappers: no Radix import, owned primitive used
 const migrated = [
   "button",
@@ -90,6 +137,9 @@ const migrated = [
   "progress",
   "separator",
   "label",
+  "tabs",
+  "slider",
+  "tooltip",
 ];
 for (const name of migrated) {
   const src = readFileSync(
@@ -97,7 +147,7 @@ for (const name of migrated) {
     "utf8",
   );
   check(`${name} no radix`, !src.includes("@radix-ui"));
-  check(`${name} owned primitive`, src.includes("./nexus-primitives"));
+  check(`${name} owned primitive`, src.includes("./nexus-"));
 }
 
 // Removed direct deps; unmigrated Radix stays
@@ -111,13 +161,16 @@ for (const dep of [
   "@radix-ui/react-progress",
   "@radix-ui/react-separator",
   "@radix-ui/react-label",
+  "@radix-ui/react-tabs",
+  "@radix-ui/react-slider",
+  "@radix-ui/react-tooltip",
 ]) {
   check(`dep removed ${dep}`, !(dep in pkg.dependencies));
 }
 check(
   "unmigrated radix stays",
   "@radix-ui/react-dialog" in pkg.dependencies &&
-    "@radix-ui/react-tabs" in pkg.dependencies,
+    "@radix-ui/react-select" in pkg.dependencies,
 );
 
 // A11y + RTL markers in primitives/wrappers
@@ -136,6 +189,18 @@ for (const marker of [
 ]) {
   check(`primitive marker ${marker}`, prim.includes(marker));
 }
+for (const [file, markers] of [
+  ["nexus-tabs.tsx", ['role="tablist"', 'role="tab"', 'role="tabpanel"', "aria-selected", "aria-controls", "tabIndex: tabbable ? 0 : -1"]],
+  ["nexus-slider.tsx", ['role="slider"', "aria-valuenow", "aria-valuemin", "aria-valuemax", "setPointerCapture", "insetInlineStart"]],
+  ["nexus-tooltip.tsx", ['role="tooltip"', "aria-describedby", "createPortal", "Escape", "data-side"]],
+]) {
+  const src = readFileSync(
+    new URL(`../src/components/ui/${file}`, import.meta.url),
+    "utf8",
+  );
+  for (const marker of markers) check(`${file} marker ${marker}`, src.includes(marker));
+  check(`${file} no radix`, !src.includes("@radix-ui"));
+}
 const switchSrc = readFileSync(
   new URL("../src/components/ui/switch.tsx", import.meta.url),
   "utf8",
@@ -147,6 +212,9 @@ const transpiler = new Bun.Transpiler({ loader: "tsx" });
 for (const rel of [
   ...migrated.map((n) => `src/components/ui/${n}.tsx`),
   "src/components/ui/nexus-primitives.tsx",
+  "src/components/ui/nexus-tabs.tsx",
+  "src/components/ui/nexus-slider.tsx",
+  "src/components/ui/nexus-tooltip.tsx",
   "src/components/ui/nexus-core.ts",
 ]) {
   const src = readFileSync(new URL(`../${rel}`, import.meta.url), "utf8");
