@@ -35,13 +35,8 @@ const ROOTS = [
   { path: "/storage/emulated/0/Android/media/com.whatsapp/WhatsApp/Media", label: "واتساب" },
 ]
 
-export function PhoneStorageModal({
-  open,
-  onOpenChange,
-}: {
-  open: boolean
-  onOpenChange: (v: boolean) => void
-}) {
+/** متصفح تخزين الهاتف الحقيقي — مضمّن في «الملفات» (المرحلة 3) أو داخل الحوار. */
+export function PhoneStorageBrowser({ open }: { open: boolean }) {
   const [media, setMedia] = useState<AgentMedia | null>(null)
   const [state, setState] = useState<"loading" | "offline" | "ready">("loading")
   const [dir, setDir] = useState(ROOTS[0].path)
@@ -121,17 +116,7 @@ export function PhoneStorageModal({
   const crumbs = dir.split("/").filter(Boolean)
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-2xl max-h-[80vh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <Smartphone className="w-5 h-5" /> تخزين الهاتف الحقيقي
-          </DialogTitle>
-          <DialogDescription>
-            تصفح فيديوهات الهاتف وبثّها مباشرة إلى مشغل الكمبيوتر الافتراضي — بدون تنزيل كامل
-          </DialogDescription>
-        </DialogHeader>
-
+    <div className="space-y-3">
         {state === "loading" && (
           <div className="py-14 text-center text-muted-foreground">
             <Loader2 className="w-7 h-7 animate-spin mx-auto mb-2 text-primary" />
@@ -257,6 +242,29 @@ export function PhoneStorageModal({
             </p>
           </>
         )}
+    </div>
+  )
+}
+
+export function PhoneStorageModal({
+  open,
+  onOpenChange,
+}: {
+  open: boolean
+  onOpenChange: (v: boolean) => void
+}) {
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-2xl max-h-[80vh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2">
+            <Smartphone className="w-5 h-5" /> تخزين الهاتف الحقيقي
+          </DialogTitle>
+          <DialogDescription>
+            تصفح فيديوهات الهاتف وبثّها مباشرة إلى مشغل الكمبيوتر الافتراضي — بدون تنزيل كامل
+          </DialogDescription>
+        </DialogHeader>
+        <PhoneStorageBrowser open={open} />
       </DialogContent>
     </Dialog>
   )

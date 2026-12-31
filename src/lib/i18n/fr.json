@@ -4020,5 +4020,21 @@
   "ملفات الهاتف والنقل للكمبيوتر": "Fichiers du téléphone et copie sur PC",
   "من الكمبيوتر إلى الهاتف": "Du PC au téléphone",
   "يحتاج إجراء": "Action requise",
-  "غير مقترن": "Non associé"
+  "غير مقترن": "Non associé",
+  "التشغيل مع النظام، البطارية، الاختصارات، الوسائط": "Démarrage, batterie, raccourcis, médias",
+  "الإصدار، التحديثات، المطوّر": "Version, mises à jour, développeur",
+  "حول التطبيق": "À propos",
+  "لغة الواجهة واتجاهها": "Langue et sens de l'interface",
+  "لا إعداد بهذا الاسم": "Aucun réglage correspondant",
+  "البيانات والنسخ الاحتياطي": "Données et sauvegarde",
+  "التكاملات، الإدارة المؤسسية، الوضع السحابي": "Intégrations, entreprise, mode cloud",
+  "الاتصال والشبكة": "Connexion et réseau",
+  "الاكتشاف، الوصول البعيد، المرحّل، التشفير": "Découverte, accès distant, relais, chiffrement",
+  "قفل التطبيق، البصمة، الطاقة، سجل التدقيق": "Verrouillage, biométrie, alimentation, journal",
+  "متقدم": "Avancé",
+  "الوضع الداكن، التباين، حجم الخط، تقليل الحركة، قارئ الشاشة": "Mode sombre, contraste, taille du texte, mouvement réduit, lecteur",
+  "النظام والأداء": "Système et performances",
+  "مزامنة المجلدات والدرع الاحتياطي المشفّر": "Synchronisation de dossiers et sauvegarde chiffrée",
+  "المظهر وسهولة الوصول": "Apparence et accessibilité",
+  "ابحث في الإعدادات…": "Rechercher dans les réglages…"
 }
