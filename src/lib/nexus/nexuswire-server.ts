@@ -7,13 +7,16 @@
 // إرسال ما لم يُؤكَّد. القنوات المنطقية تُرحَّل داخليًا إلى جسورها
 // socket.io على loopback — الهجرة قناةً قناة، والقديم يعمل حرفيًا.
 // أول قناة مهاجرة: guard في الواجهة خلف مفتاح محلي مغلق افتراضيًا.
+// guard وautomation مسجلتان في سجل المعالجات (bridge-hub): تُرفقان
+// مباشرة بلا اتصال socket.io داخلي، وبقية القنوات ترحيل كما كان.
 import { createServer, type IncomingMessage } from "http"
 import { createHash, createHmac, createCipheriv, createDecipheriv, diffieHellman, generateKeyPairSync, hkdfSync, randomBytes, timingSafeEqual, type KeyObject } from "crypto"
 import type { Socket } from "net"
-import { io as ioClient, type Socket as ClientSocket } from "socket.io-client"
+import { io as ioClient } from "socket.io-client"
 import { isLocalSocket, realClientIp } from "./socket-security"
 import { channelByName, channelPort } from "./unified-channel-core"
 import { joinPolicyError } from "./unified-channel"
+import { directHubFor } from "./bridge-hub"
 import {
   NW_TYPE, NW_FLAG_ACK_REQ, NW_FLAG_ENCRYPTED, NW_CONTROL, NW_HEADER_BYTES,
   NW_MAX_PAYLOAD, NW_RESUME_TTL_MS, NwRateBucket, NwSessionCore,
@@ -26,7 +29,9 @@ const WS_GUID = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11"
 const g = globalThis as unknown as { __nexusWireBooted?: boolean }
 
 interface Joined {
-  inner: ClientSocket
+  /** إرسال للجسر: مباشر لسجل معالجاته أو ترحيل socket.io لغير المهاجر */
+  emit(event: string, args: unknown[], ack?: (...res: unknown[]) => void): void
+  close(): void
   inBucket: NwRateBucket
   outBucket: NwRateBucket
 }
@@ -192,17 +197,14 @@ export function ensureNexusWire() {
       if (s.joined.has(name)) {
         return sendSealed(s, NW_TYPE.joined, def.id, 0, 0, 0, nwEncodeJson({ channel: name, already: true }))
       }
-      const inner = ioClient(`http://127.0.0.1:${channelPort(bridge)}`, {
-        path: "/", transports: ["websocket", "polling"], reconnection: false,
-        timeout: 5000, extraHeaders: { "x-gw-client-ip": s.clientIp },
-      })
       const entry: Joined = {
-        inner,
+        emit: () => {},
+        close: () => {},
         inBucket: new NwRateBucket(def.ratePerSec, def.burst),
         outBucket: new NwRateBucket(def.ratePerSec * 4, def.burst * 4),
       }
       s.joined.set(name, entry)
-      inner.onAny((event: string, ...args: unknown[]) => {
+      const outbound = (event: string, args: unknown[]) => {
         let payload: Uint8Array
         try { payload = nwEncodeMsg(event, args) } catch { return }
         if (payload.length > def.maxBytes || !entry.outBucket.take()) return
@@ -210,7 +212,32 @@ export function ensureNexusWire() {
         const frame = seal(s, NW_TYPE.msg, def.id, 0, seq, 0, payload)
         s.core.trackOutbound(def.id, seq, frame)
         if (s.ws && !s.ws.destroyed) wsSend(s.ws, frame)
+      }
+      const direct = directHubFor(name)
+      if (direct) {
+        // ترحيل مباشر لسجل معالجات الجسر — بلا قفزة socket.io داخلية.
+        // handshake بعنوان العميل الحقيقي كما حسمته البوابة، فدلالات
+        // ثقة الجسر (pcOnly) وسياسة الحجب أعلاه كما هي حرفيًا.
+        const handle = direct.attachDirect({
+          id: `nw:${nwSessionIdHex(s.core.sessionId)}:${name}`,
+          handshake: { address: s.clientIp, headers: {} },
+          onOutbound: outbound,
+        })
+        entry.emit = (event, args, ack) => handle.dispatch(event, args, ack)
+        entry.close = () => handle.disconnect()
+        sendSealed(s, NW_TYPE.joined, def.id, 0, 0, 0, nwEncodeJson({ channel: name, direct: true }))
+        return
+      }
+      const inner = ioClient(`http://127.0.0.1:${channelPort(bridge)}`, {
+        path: "/", transports: ["websocket", "polling"], reconnection: false,
+        timeout: 5000, extraHeaders: { "x-gw-client-ip": s.clientIp },
       })
+      entry.emit = (event, args, ack) => {
+        if (ack) inner.emit(event, ...args, ack)
+        else inner.emit(event, ...args)
+      }
+      entry.close = () => inner.disconnect()
+      inner.onAny((event: string, ...args: unknown[]) => outbound(event, args))
       inner.on("connect", () =>
         sendSealed(s, NW_TYPE.joined, def.id, 0, 0, 0, nwEncodeJson({ channel: name })))
       inner.on("connect_error", () => {
@@ -311,7 +338,7 @@ export function ensureNexusWire() {
         case NW_TYPE.leave: {
           const body = nwDecodeJson(f.payload)
           if (typeof body?.channel === "string") {
-            s.joined.get(body.channel)?.inner.disconnect()
+            s.joined.get(body.channel)?.close()
             s.joined.delete(body.channel)
           }
           break
@@ -346,7 +373,7 @@ export function ensureNexusWire() {
             sendSealed(s, NW_TYPE.ack, def.id, 0, 0, f.seq, new Uint8Array(0))
           }
           if (f.flags & NW_FLAG_ACK_REQ) {
-            entry.inner.emit(msg.event, ...msg.args, (...res: unknown[]) => {
+            entry.emit(msg.event, msg.args, (...res: unknown[]) => {
               const seq = s.core.nextSeq(def.id)
               const frame = seal(s, NW_TYPE.msg, def.id, 0, seq, f.seq,
                 nwEncodeMsg("$ack", [f.seq, res]))
@@ -354,7 +381,7 @@ export function ensureNexusWire() {
               if (s.ws && !s.ws.destroyed) wsSend(s.ws, frame)
             })
           } else {
-            entry.inner.emit(msg.event, ...msg.args)
+            entry.emit(msg.event, msg.args)
           }
           break
         }
@@ -368,7 +395,7 @@ export function ensureNexusWire() {
     }
 
     const destroySession = (s: Session) => {
-      for (const e of s.joined.values()) e.inner.disconnect()
+      for (const e of s.joined.values()) e.close()
       s.joined.clear()
       s.key.fill(0)
       sessions.delete(nwSessionIdHex(s.core.sessionId))
