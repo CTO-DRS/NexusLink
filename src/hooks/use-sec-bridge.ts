@@ -9,7 +9,7 @@ import { useSec, type PermRow } from "@/lib/sec-store"
 import { useGuard } from "@/lib/guard-store"
 import { enqueueClipOutbox, flushClipOutbox } from "@/lib/nexus/clip-outbox" // M1.2 §28
 import {
-  generateIdentity, ecdh, deriveSessionKey, importSessionKey, seal, open,
+  generateIdentity, ecdh, deriveSessionKey, deriveHwStreamKeys, importSessionKey, seal, open,
   sasOf, fingerprintOf, toB64, fromB64, utf8ToBytes, bytesToUtf8, zeroize, sha256Hex,
   type Identity,
 } from "@/lib/nexus/e2e-crypto"
@@ -98,6 +98,20 @@ async function deriveEpoch(myEph: Identity, peerEphB64: string, peerPubB64: stri
   S.epoch = epoch
   S.seq = 0
   S.lastSeqByEpoch.set(epoch, 0)
+  // §47: مفتاح فك البث العتادي الفرعي إلى ذاكرة مستقبل Rust فقط —
+  // عبور لحظي عبر invoke ثم تصفير، بلا حالة ولا سجل ولا تخزين.
+  if (S.role === "desktop") {
+    const hw = deriveHwStreamKeys(raw)
+    try {
+      const core = (window as unknown as {
+        __TAURI__?: { core?: { invoke?: (c: string, a?: Record<string, unknown>) => Promise<unknown> } }
+      }).__TAURI__?.core
+      await core?.invoke?.("hw_stream_set_key", {
+        keyB64: toB64(hw.key), sessionIdB64: toB64(hw.sessionId),
+      })
+    } catch { /* خارج Tauri أو مستقبل موقوف — البث يبقى بلا فك */ }
+    zeroize(hw.key, hw.sessionId)
+  }
   zeroize(raw, shared)
   // تحقق بصري SAS (ثابت على الهوية — يتطابق على الطرفين حتماً)
   const sas = sasOf(S.deviceId, S.identity.pub, S.peerKeys!.deviceId, fromB64(peerPubB64))

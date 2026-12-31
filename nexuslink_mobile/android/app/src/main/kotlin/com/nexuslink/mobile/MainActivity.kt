@@ -127,14 +127,20 @@ class MainActivity : FlutterFragmentActivity() {
                 object : android.media.projection.MediaProjection.Callback() {
                     override fun onStop() { hwEncoder?.stop(); hwEncoder = null }
                 }, null)
+            // المفتاح من SecChannel داخليًا فقط — لا يمر عبر Dart/واجهة.
+            // بلا مصافحة أمان لا بث: رفض صريح بدل مفتاح مرتجل.
+            val hwKeys = AgentForegroundService.liveInstance?.hwStreamKeys()
+            if (hwKeys == null) {
+                r?.success(false); return@registerForActivityResult
+            }
             // خدمة أمامية قبل createVirtualDisplay (شرط أندرويد 14+)
             ScreenShareService.start(this)
             val enc = HwStreamEncoder(
                 projection,
                 args["host"] as? String ?: "",
                 (args["port"] as? Number)?.toInt() ?: 3013,
-                HwStreamEncoder.b64(args["sessionKey"] as? String ?: ""),
-                HwStreamEncoder.b64(args["encKey"] as? String ?: ""),
+                hwKeys[1],
+                hwKeys[0],
                 (args["width"] as? Number)?.toInt() ?: 1280,
                 (args["height"] as? Number)?.toInt() ?: 720,
                 (args["fps"] as? Number)?.toInt() ?: 60,

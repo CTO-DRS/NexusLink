@@ -6,3 +6,6 @@ edition = "2021"
 [[bin]]
 name = "hw-stream-verify"
 path = "src/main.rs"
+
+[dependencies]
+aes-gcm = "0.10"

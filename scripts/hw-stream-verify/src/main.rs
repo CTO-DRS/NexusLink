@@ -8,6 +8,10 @@ mod core {
     include!(concat!(env!("CARGO_MANIFEST_DIR"),
         "/../../apps/desktop/src-tauri/src/hw_stream_core.rs"));
 }
+mod crypto {
+    include!(concat!(env!("CARGO_MANIFEST_DIR"),
+        "/../../apps/desktop/src-tauri/src/hw_stream_crypto.rs"));
+}
 use core::*;
 
 static PASS: AtomicUsize = AtomicUsize::new(0);
@@ -111,6 +115,64 @@ fn main() {
         if r3.push(parse(&buf[..n]).unwrap()).is_some() { completed3 = true; }
     }
     check("udp loopback loss = no false completion", !completed3 && r3.stats.rx == 9);
+
+    // 9) فك تشفير القطع: صحيح يمر، خاطئ/معدَّل يسقط ولا يُعرض
+    let enc_key = [9u8; 32];
+    let plain = frame_bytes(3_000, 5);
+    // مرسل كالهاتف: قطع نصية 1084 ثم تشفير لكل قطعة برأسها
+    let mut sealed: Vec<Vec<u8>> = Vec::new();
+    let count = plain.len().div_ceil(1084);
+    for i in 0..count {
+        let chunk = &plain[i * 1084..((i + 1) * 1084).min(plain.len())];
+        let mut hdr_pkt = Packet {
+            codec: CODEC_H264, flags: FLAG_KEYFRAME, frame_id: 90,
+            chunk_idx: i as u16, chunk_count: count as u16,
+            pts_us: 0, capture_ts_ms: 0, session_key: KEY,
+            payload: vec![0u8; chunk.len() + crypto::TAG_LEN],
+        };
+        let raw = encode(&hdr_pkt).unwrap();
+        let ct = crypto::encrypt_chunk(&enc_key, &raw[..HEADER_LEN], 90, i as u16, &KEY, chunk).unwrap();
+        hdr_pkt.payload = ct;
+        sealed.push(encode(&hdr_pkt).unwrap());
+    }
+    let mut r4 = Reassembler::new();
+    let mut done4 = None;
+    for raw in &sealed {
+        let mut pkt = parse(raw).unwrap();
+        pkt.payload = crypto::decrypt_chunk(&enc_key, &raw[..HEADER_LEN],
+            pkt.frame_id, pkt.chunk_idx, &pkt.session_key, &pkt.payload)
+            .expect("decrypt ok");
+        if let Some(f) = r4.push(pkt) { done4 = Some(f); }
+    }
+    check("decrypt reassemble bytes", done4.map(|f| f.data) == Some(plain.clone()));
+    // مفتاح خاطئ
+    let raw0 = &sealed[0];
+    let pkt0 = parse(raw0).unwrap();
+    check("wrong key rejected", crypto::decrypt_chunk(&[8u8; 32],
+        &raw0[..HEADER_LEN], pkt0.frame_id, pkt0.chunk_idx,
+        &pkt0.session_key, &pkt0.payload).is_none());
+    // حمولة معدَّلة بايت واحد
+    let mut tampered = pkt0.payload.clone();
+    tampered[0] ^= 1;
+    check("tampered payload rejected", crypto::decrypt_chunk(&enc_key,
+        &raw0[..HEADER_LEN], pkt0.frame_id, pkt0.chunk_idx,
+        &pkt0.session_key, &tampered).is_none());
+    // رأس معدَّل (AAD): pts مختلف
+    let mut bad_hdr = raw0[..HEADER_LEN].to_vec();
+    bad_hdr[21] ^= 1;
+    check("tampered header AAD rejected", crypto::decrypt_chunk(&enc_key,
+        &bad_hdr, pkt0.frame_id, pkt0.chunk_idx,
+        &pkt0.session_key, &pkt0.payload).is_none());
+    // إطار ناقص بعد الفك لا يكتمل ولا يُعرض
+    let mut r5 = Reassembler::new();
+    let mut shown = false;
+    for raw in &sealed[..sealed.len() - 1] {
+        let mut pkt = parse(raw).unwrap();
+        pkt.payload = crypto::decrypt_chunk(&enc_key, &raw[..HEADER_LEN],
+            pkt.frame_id, pkt.chunk_idx, &pkt.session_key, &pkt.payload).unwrap();
+        if r5.push(pkt).is_some() { shown = true; }
+    }
+    check("incomplete decrypted frame not shown", !shown);
 
     println!("hw-stream-verify: {}/{}",
              PASS.load(Ordering::SeqCst),

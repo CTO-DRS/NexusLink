@@ -16,6 +16,7 @@ import { fmtSize, fmtDuration } from "@/lib/store"
 import { getReceiver, registerReceiver } from "@/lib/media-engine"
 import { castCmd } from "@/lib/media-socket"
 import { PhoneFrame, TvFrame, PcWindow } from "./media-bits"
+import { HwStreamView } from "./hw-stream-view"
 import { isTauri, tauriInvoke } from "@/lib/tauri"
 import { cn } from "@/lib/utils"
 
@@ -156,6 +157,7 @@ export function CastTab() {
 
   return (
     <div className="space-y-4">
+      <HwStreamView />
       <div className="flex flex-wrap items-center gap-2">
         <div className="me-auto">
           <h3 className="text-[15px] font-bold flex items-center gap-2">

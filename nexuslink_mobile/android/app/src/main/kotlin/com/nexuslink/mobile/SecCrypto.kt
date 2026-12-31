@@ -120,6 +120,20 @@ object SecCrypto {
         return hkdfSha256(shared, salt, info, 32)
     }
 
+    /**
+     * مفاتيح بث الشاشة العتادي §47 — فرعية HKDF من مفتاح جلسة SecChannel،
+     * مرآة حرفية لـ deriveHwStreamKeys في الواجهة. لا تخرج لواجهة ولا
+     * سجل ولا قرص؛ المستدعي يصفّرها بعد تسليمها للمشفر.
+     * يعيد [مفتاح تشفير 32B، معرّف جلسة 8B].
+     */
+    fun deriveHwStreamKeys(sessionKey: ByteArray): Array<ByteArray> {
+        val salt = utf8("nexuslink-hw-v1")
+        return arrayOf(
+            hkdfSha256(sessionKey, salt, utf8("hw-stream"), 32),
+            hkdfSha256(sessionKey, salt, utf8("hw-stream-session-id"), 8),
+        )
+    }
+
     // ---------- AES-256-GCM ----------
 
     class SealedFrame(val iv: ByteArray, val ct: ByteArray, val seq: Int)

@@ -65,6 +65,19 @@ export function deriveSessionKey(shared: Uint8Array, idA: string, idB: string): 
   return hkdf(sha256, shared, salt, utf8ToBytes("nexuslink-e2e-session"), 32)
 }
 
+/**
+ * مفاتيح بث الشاشة العتادي §47 — فرعية HKDF من مفتاح جلسة SecChannel،
+ * مرآة حرفية لـ SecCrypto.deriveHwStreamKeys في الهاتف. المفتاح يذهب
+ * لذاكرة مستقبل Rust فقط ولا يُحفظ ولا يُعرض؛ المستدعي يصفّر النسخ.
+ */
+export function deriveHwStreamKeys(sessionKey: Uint8Array): { key: Uint8Array; sessionId: Uint8Array } {
+  const salt = utf8ToBytes("nexuslink-hw-v1")
+  return {
+    key: hkdf(sha256, sessionKey, salt, utf8ToBytes("hw-stream"), 32),
+    sessionId: hkdf(sha256, sessionKey, salt, utf8ToBytes("hw-stream-session-id"), 8),
+  }
+}
+
 // ---------- AES-256-GCM ----------
 export interface SealedFrame { iv: string; ct: string; seq: number }
 
