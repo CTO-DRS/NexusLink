@@ -159,6 +159,8 @@ class NexusDevice {
   final int rttMs;
   final int pairedAt;
   final bool trusted;
+  /// owner = كل الميزات، guest = ملفات فقط (يحدده الكمبيوتر)
+  final String role;
 
   const NexusDevice({
     required this.id,
@@ -174,6 +176,7 @@ class NexusDevice {
     required this.rttMs,
     required this.pairedAt,
     required this.trusted,
+    this.role = 'owner',
   });
 
   factory NexusDevice.fromJson(Map<String, dynamic> j) => NexusDevice(
@@ -190,7 +193,10 @@ class NexusDevice {
         rttMs: (j['rttMs'] as num?)?.toInt() ?? 0,
         pairedAt: (j['pairedAt'] as num?)?.toInt() ?? 0,
         trusted: j['trusted'] == true,
+        role: j['role'] == 'guest' ? 'guest' : 'owner',
       );
+
+  bool get isGuest => role == 'guest';
 
   bool get isThisPhone => kind == 'phone';
 
