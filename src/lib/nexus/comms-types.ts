@@ -38,6 +38,9 @@ export interface MirroredNotification {
   actionable: boolean
   status: NotifStatus
   replyText: string | null
+  /** عابران فقط: لا يُحفظان في قاعدة البيانات */
+  replyToken?: string | null
+  imageB64?: string | null
   createdAt: string
 }
 

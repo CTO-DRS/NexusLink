@@ -14,7 +14,15 @@ export function getCommsSocket(): ChannelSocket {
 // ---------- إجراءات: الكمبيوتر → الهاتف ----------
 
 /** رد سريع من إشعار (للتطبيقات الداعمة) */
-export function quickReply(n: { id: string; appId: string; appName: string }, text: string) {
+export function quickReply(
+  n: { id: string; appId: string; appName: string; replyToken?: string | null },
+  text: string,
+) {
+  if (n.replyToken) {
+    // رد حقيقي: الجسر يوجّهه لوكيل الهاتف الذي ينفّذ RemoteInput.
+    getCommsSocket().emit("notif:reply", { token: n.replyToken, text })
+    return
+  }
   getCommsSocket().emit("phone:reply-action", {
     notifId: n.id,
     appId: n.appId,
