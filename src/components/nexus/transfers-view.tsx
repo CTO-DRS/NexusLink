@@ -54,7 +54,7 @@ export function TransfersView() {
                 <CardContent className="p-4 space-y-3">
                   <div className="flex items-center gap-3">
                     <div className={`w-9 h-9 rounded-xl grid place-items-center shrink-0 ${
-                      t.direction === "in" ? "bg-teal-500/15 text-teal-600" : "bg-amber-500/15 text-amber-600"
+                      t.direction === "in" ? "bg-primary/15 text-primary" : "bg-warning/15 text-warning"
                     }`}>
                       {t.direction === "in" ? <ArrowDownLeft className="w-4.5 h-4.5" /> : <ArrowUpRight className="w-4.5 h-4.5" />}
                     </div>
@@ -87,7 +87,7 @@ export function TransfersView() {
                   <div className="flex flex-wrap justify-between text-[11px] text-muted-foreground gap-x-4">
                     <span className="tabular-nums">{fmtSize(t.transferred)} / {fmtSize(t.totalBytes)} ({pct.toFixed(1)}%)</span>
                     <span className="flex items-center gap-1 tabular-nums">
-                      <Zap className="w-3 h-3 text-amber-500" /> {fmtSpeed(t.speedBps)}
+                      <Zap className="w-3 h-3 text-warning" /> {fmtSpeed(t.speedBps)}
                       {eta > 0 && t.status === "active" && <> · متبقٍ ~{Math.ceil(eta)} ث</>}
                     </span>
                   </div>
@@ -105,7 +105,7 @@ export function TransfersView() {
             <Card key={t.id}>
               <CardContent className="p-3.5 flex items-center gap-3">
                 {t.status === "done" ? (
-                  <CheckCircle2 className="w-5 h-5 text-emerald-500 shrink-0" />
+                  <CheckCircle2 className="w-5 h-5 text-success shrink-0" />
                 ) : (
                   <AlertTriangle className="w-5 h-5 text-destructive shrink-0" />
                 )}
@@ -118,7 +118,7 @@ export function TransfersView() {
                   </div>
                 </div>
                 {t.status === "done" && (
-                  <Badge variant="outline" className="gap-1 text-[10px] text-emerald-600 border-emerald-500/40">
+                  <Badge variant="outline" className="gap-1 text-[10px] text-success border-success/40">
                     <ShieldCheck className="w-3 h-3" /> تحقق مطابق
                   </Badge>
                 )}

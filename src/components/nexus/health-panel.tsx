@@ -115,21 +115,21 @@ export function HealthPanel() {
 
   return (
     <Card className="overflow-hidden border-primary/20">
-      <div className="absolute inset-x-0 top-0 h-0.5 bg-gradient-to-l from-teal-400 via-cyan-500 to-teal-400" />
+      <div className="absolute inset-x-0 top-0 h-0.5 bg-gradient-to-l from-primary via-info to-primary" />
       <CardContent className="p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <div className="w-10 h-10 rounded-2xl grid place-items-center bg-teal-500/12 text-teal-600 dark:text-teal-400">
+            <div className="w-10 h-10 rounded-2xl grid place-items-center bg-primary/12 text-primary dark:text-primary">
               <HeartPulse className="w-5 h-5" />
             </div>
             <div>
               <div className="flex items-center gap-2 flex-wrap">
                 <h2 className="font-bold">{t("مركز صحة الأجهزة")}</h2>
                 {snap?.pulse?.active && (
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-teal-500/12 text-teal-600 dark:text-teal-400 px-2 py-0.5 text-[10px] font-medium" data-testid="pulse-badge">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/12 text-primary dark:text-primary px-2 py-0.5 text-[10px] font-medium" data-testid="pulse-badge">
                     <span className="relative flex h-1.5 w-1.5">
-                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-teal-500 opacity-60" />
-                      <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-teal-500" />
+                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-60" />
+                      <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-primary" />
                     </span>
                     {t("نبض ذاتي من الخادم — كل 4 ثوانٍ")}
                   </span>
@@ -175,13 +175,13 @@ export function HealthPanel() {
           </div>
           <div className="rounded-xl bg-muted/50 px-3 py-2">
             <div className="text-[11px] text-muted-foreground">{t("أدنى بطارية")}</div>
-            <div className={`text-lg font-bold ${minBatt !== null && minBatt <= 15 ? "text-rose-600 dark:text-rose-400" : ""}`}>
+            <div className={`text-lg font-bold ${minBatt !== null && minBatt <= 15 ? "text-destructive dark:text-destructive" : ""}`}>
               {minBatt !== null ? `${minBatt}%` : "—"}
             </div>
           </div>
           <div className="rounded-xl bg-muted/50 px-3 py-2">
             <div className="text-[11px] text-muted-foreground">{t("تنبيهات النافذة")}</div>
-            <div className={`text-lg font-bold ${alerts.length ? "text-amber-600 dark:text-amber-400" : ""}`}>{alerts.length}</div>
+            <div className={`text-lg font-bold ${alerts.length ? "text-warning dark:text-warning" : ""}`}>{alerts.length}</div>
           </div>
         </div>
 
@@ -247,7 +247,7 @@ export function HealthPanel() {
         {/* التنبيهات */}
         <div className="space-y-1.5">
           <h3 className="text-xs font-semibold text-muted-foreground flex items-center gap-1.5">
-            <TriangleAlert className="w-3.5 h-3.5 text-amber-500" /> {t("تنبيهات النافذة")}
+            <TriangleAlert className="w-3.5 h-3.5 text-warning" /> {t("تنبيهات النافذة")}
           </h3>
           {alerts.length === 0 ? (
             <div className="text-xs text-muted-foreground rounded-xl bg-muted/40 px-3 py-2.5">
@@ -258,8 +258,8 @@ export function HealthPanel() {
               {alerts.slice(0, 6).map((a) => {
                 const Icon = alertIcon(a.type)
                 return (
-                  <li key={a.id} className="flex items-center gap-2 rounded-xl bg-amber-500/8 dark:bg-amber-500/10 px-3 py-1.5 text-xs">
-                    <Icon className="w-3.5 h-3.5 shrink-0 text-amber-600 dark:text-amber-400" />
+                  <li key={a.id} className="flex items-center gap-2 rounded-xl bg-warning/8 dark:bg-warning/10 px-3 py-1.5 text-xs">
+                    <Icon className="w-3.5 h-3.5 shrink-0 text-warning dark:text-warning" />
                     <span className="font-medium">{a.deviceName}</span>
                     <span className="text-muted-foreground">— {alertPhrase(a.type)}</span>
                     <span className="ms-auto text-[10px] text-muted-foreground shrink-0">{relTime(a.createdAt)}</span>

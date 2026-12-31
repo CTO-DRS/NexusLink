@@ -330,7 +330,7 @@ export function PhoneSecTab() {
         )}
 
         {(failed >= 3) && (
-          <div className="text-[12px] text-red-500 font-bold animate-pulse">محاولات فاشلة متكررة — البروتوكول يبطئك عمداً</div>
+          <div className="text-[12px] text-destructive font-bold animate-pulse">محاولات فاشلة متكررة — البروتوكول يبطئك عمداً</div>
         )}
       </div>
     )
@@ -342,10 +342,10 @@ export function PhoneSecTab() {
       {/* شارة القناة */}
       <div className="rounded-2xl border bg-card p-3 flex items-center justify-between text-zinc-900">
         <div className="flex items-center gap-2 text-[13px] font-bold">
-          <ShieldCheck className={cn("w-4 h-4", kexDone ? "text-emerald-500" : "text-muted-foreground")} />
+          <ShieldCheck className={cn("w-4 h-4", kexDone ? "text-success" : "text-muted-foreground")} />
           القناة المشفرة
         </div>
-        <Badge variant={kexDone ? "default" : "outline"} className={kexDone ? "bg-emerald-600" : ""}>
+        <Badge variant={kexDone ? "default" : "outline"} className={kexDone ? "bg-success" : ""}>
           {kexDone ? "E2E نشط (AES-256-GCM)" : "بانتظار الكمبيوتر"}
         </Badge>
       </div>
@@ -353,7 +353,7 @@ export function PhoneSecTab() {
       {/* قفل التطبيق */}
       <div className="rounded-2xl border bg-card p-3 space-y-2.5">
         <div className="flex items-center justify-between">
-          <div className="font-bold text-[13px] flex items-center gap-1.5"><LockKeyhole className="w-4 h-4 text-teal-500" /> قفل التطبيق</div>
+          <div className="font-bold text-[13px] flex items-center gap-1.5"><LockKeyhole className="w-4 h-4 text-primary" /> قفل التطبيق</div>
           <Button size="sm" variant="outline" className="h-7 rounded-lg gap-1 text-[11px]" onClick={() => doLock("يدوي")}>
             <LockKeyhole className="w-3 h-3" /> اقفل الآن
           </Button>
@@ -363,7 +363,7 @@ export function PhoneSecTab() {
         <div className="rounded-xl border p-2.5 space-y-2">
           <div className="flex items-center justify-between text-[12px]">
             <span className="font-bold flex items-center gap-1.5"><KeyRound className="w-3.5 h-3.5" /> رمز PIN</span>
-            {cfg.pin ? <Badge variant="outline" className="text-emerald-600 border-emerald-500/40">مضبوط ✓</Badge>
+            {cfg.pin ? <Badge variant="outline" className="text-success border-success/40">مضبوط ✓</Badge>
               : <Button size="sm" variant="outline" className="h-6 rounded-lg text-[10px]" onClick={() => { setPinStage("set1"); setPin("") }}>اضبط</Button>}
           </div>
           {(pinStage === "set1" || pinStage === "set2") && (
@@ -395,7 +395,7 @@ export function PhoneSecTab() {
         <div className="rounded-xl border p-2.5 space-y-2">
           <div className="flex items-center justify-between text-[12px]">
             <span className="font-bold flex items-center gap-1.5"><Grip className="w-3.5 h-3.5" /> نمط الرسم</span>
-            {cfg.pattern ? <Badge variant="outline" className="text-emerald-600 border-emerald-500/40">مضبوط ✓</Badge>
+            {cfg.pattern ? <Badge variant="outline" className="text-success border-success/40">مضبوط ✓</Badge>
               : <Button size="sm" variant="outline" className="h-6 rounded-lg text-[10px]" onClick={() => { setPatternStage("set1"); setPattern([]) }}>اضبط</Button>}
           </div>
           {(patternStage === "set1" || patternStage === "set2") && (
@@ -413,7 +413,7 @@ export function PhoneSecTab() {
         <div className="rounded-xl border p-2.5 flex items-center justify-between">
           <div className="text-[12px] font-bold flex items-center gap-1.5"><ScanFace className="w-3.5 h-3.5" /> بصمة / وجه</div>
           {cfg.credId ? (
-            <Badge variant="outline" className="text-emerald-600 border-emerald-500/40">مسجّل ✓</Badge>
+            <Badge variant="outline" className="text-success border-success/40">مسجّل ✓</Badge>
           ) : (
             <Button size="sm" variant="outline" className="h-7 rounded-lg gap-1 text-[11px]" onClick={() => void enrollBiometric()} disabled={!biometricReady}>
               <Fingerprint className="w-3 h-3" /> {biometricReady ? "سجّل الآن" : "غير متاح"}
@@ -441,7 +441,7 @@ export function PhoneSecTab() {
 
       {/* الصلاحيات */}
       <div className="rounded-2xl border bg-card p-3 space-y-2">
-        <div className="font-bold text-[13px] flex items-center gap-1.5"><Unlock className="w-4 h-4 text-teal-500" /> صلاحيات هذا الهاتف</div>
+        <div className="font-bold text-[13px] flex items-center gap-1.5"><Unlock className="w-4 h-4 text-primary" /> صلاحيات هذا الهاتف</div>
         <div className="text-[11px] text-muted-foreground">أنت مصدر الميزات — إيقافك هنا يمنع أوامر الكمبيوتر المشفرة فعلياً</div>
         {SEC_FEATURES.map((f) => {
           const rule = perms.find((p) => p.feature === f.id && p.deviceId === "galaxy-s24")
@@ -457,7 +457,7 @@ export function PhoneSecTab() {
 
       {/* إرسال مشفر */}
       <div className="rounded-2xl border bg-card p-3 space-y-2">
-        <div className="font-bold text-[13px] flex items-center gap-1.5"><Send className="w-4 h-4 text-teal-500" /> إرسال مشفر إلى الكمبيوتر</div>
+        <div className="font-bold text-[13px] flex items-center gap-1.5"><Send className="w-4 h-4 text-primary" /> إرسال مشفر إلى الكمبيوتر</div>
         <textarea
           value={clipText}
           onChange={(e) => setClipText(e.target.value)}
@@ -468,7 +468,7 @@ export function PhoneSecTab() {
           <Send className="w-3.5 h-3.5" /> أرسل مشفراً (E2E)
         </Button>
         {receivedClip && (
-          <div className="rounded-xl bg-emerald-500/10 border border-emerald-500/30 px-2.5 py-2 text-[11px]">
+          <div className="rounded-xl bg-success/10 border border-success/30 px-2.5 py-2 text-[11px]">
             وصل نص مشفر من الكمبيوتر: {receivedClip.text.slice(0, 60)}
           </div>
         )}
@@ -491,13 +491,13 @@ export function PhoneSecTab() {
 
       {/* النقل الحي */}
       {transfer && (
-        <div className={cn("rounded-2xl border p-3 text-[12px] space-y-1", transfer.stealth ? "border-slate-500/40 bg-slate-500/10" : "border-teal-500/40 bg-teal-500/10")}>
+        <div className={cn("rounded-2xl border p-3 text-[12px] space-y-1", transfer.stealth ? "border-slate-500/40 bg-slate-500/10" : "border-primary/40 bg-primary/10")}>
           <div className="flex justify-between font-bold">
             <span>{transfer.stealth && <Ghost className="w-3.5 h-3.5 inline me-1" />}{transfer.name}</span>
-            <span>{transfer.status === "done" ? <CheckCircle2 className="w-4 h-4 inline text-emerald-500" /> : `${Math.round((transfer.sent / Math.max(transfer.size, 1)) * 100)}%`}</span>
+            <span>{transfer.status === "done" ? <CheckCircle2 className="w-4 h-4 inline text-success" /> : `${Math.round((transfer.sent / Math.max(transfer.size, 1)) * 100)}%`}</span>
           </div>
           {transfer.status === "done" && (
-            <div className={transfer.stealth ? "text-slate-400" : "text-emerald-600 font-bold"}>
+            <div className={transfer.stealth ? "text-slate-400" : "text-success font-bold"}>
               {transfer.stealth ? "استلام تخفي — يُمحى من الذاكرة الآن…" : "فُك التشفير وتحققت البصمة ✓ حُفظ الملف"}
             </div>
           )}
@@ -530,7 +530,7 @@ function PatternGrid({ selected, onSelect, onDone }: {
             onPointerEnter={() => { if (drawing.current) onSelect(i) }}
             className={cn(
               "w-12 h-12 rounded-full border-2 transition-all touch-none",
-              on ? "bg-teal-500 border-teal-500 scale-110 shadow-lg shadow-teal-500/30" : "border-muted-foreground/30 bg-muted/40",
+              on ? "bg-primary border-primary scale-110 shadow-lg shadow-primary/30" : "border-muted-foreground/30 bg-muted/40",
             )}
             aria-label={`نقطة النمط ${i + 1}`}
           />

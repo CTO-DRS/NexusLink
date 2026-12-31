@@ -43,9 +43,9 @@ const CHECKS: { key: string; label: string; icon: LucideIcon }[] = [
 ]
 
 function AlertIcon({ kind }: { kind: string }) {
-  if (kind === "motion") return <Footprints className="w-3.5 h-3.5 text-amber-500 shrink-0 mt-0.5" />
-  if (kind === "cry") return <BabyIcon className="w-3.5 h-3.5 text-red-500 shrink-0 mt-0.5" />
-  if (kind === "capture") return <Camera className="w-3.5 h-3.5 text-teal-500 shrink-0 mt-0.5" />
+  if (kind === "motion") return <Footprints className="w-3.5 h-3.5 text-warning shrink-0 mt-0.5" />
+  if (kind === "cry") return <BabyIcon className="w-3.5 h-3.5 text-destructive shrink-0 mt-0.5" />
+  if (kind === "capture") return <Camera className="w-3.5 h-3.5 text-primary shrink-0 mt-0.5" />
   return <BellRing className="w-3.5 h-3.5 text-muted-foreground shrink-0 mt-0.5" />
 }
 
@@ -105,7 +105,7 @@ export function MediaView() {
         <Button variant="outline" size="sm" className="h-8 rounded-xl gap-1.5 text-[11px]" onClick={() => setAlertsOpen(true)}>
           <BellRing className="w-3.5 h-3.5" /> التنبيهات
           {alerts.length > 0 && (
-            <span className="min-w-4 h-4 px-1 rounded-full bg-red-500 text-[9px] font-bold text-white grid place-items-center">{alerts.length}</span>
+            <span className="min-w-4 h-4 px-1 rounded-full bg-destructive text-[9px] font-bold text-white grid place-items-center">{alerts.length}</span>
           )}
         </Button>
         <Button variant="outline" size="sm" className="h-8 rounded-xl gap-1.5 text-[11px]" onClick={() => void openQr()}>
@@ -115,7 +115,7 @@ export function MediaView() {
 
       {/* G2/P0: بلا NEXUSLINK_DEMO لا مصادر محاكاة — إعلان صادق بدل أرقام وهمية */}
       {!demo && (
-        <div className="rounded-xl border border-amber-500/40 bg-amber-500/5 px-3 py-2 text-[11.5px] text-muted-foreground" data-testid="media-real-only">
+        <div className="rounded-xl border border-warning/40 bg-warning/5 px-3 py-2 text-[11.5px] text-muted-foreground" data-testid="media-real-only">
           الوسائط تعمل بعتاد حقيقي فقط: كاميرا وميكروفون هذا الكمبيوتر أو هاتف مقترن عبر <span className="font-mono dir-ltr">/phone</span> — لا بث محاكى ولا أرقام تقديرية.
         </div>
       )}
@@ -157,13 +157,13 @@ export function MediaView() {
 
         {/* العمود الجانبي: اختبار النجاح + السجل */}
         <aside className="space-y-4 xl:sticky xl:top-20">
-          <div className={cn("rounded-xl border bg-card p-4", allDone && "border-emerald-500/60 bg-emerald-500/5")}>
+          <div className={cn("rounded-xl border bg-card p-4", allDone && "border-success/60 bg-success/5")}>
             <div className="flex items-center gap-2 mb-3">
               <h3 className="text-[13px] font-bold flex items-center gap-1.5">
-                {allDone ? <CheckCircle2 className="w-4 h-4 text-emerald-500" /> : <Circle className="w-4 h-4 text-muted-foreground" />}
+                {allDone ? <CheckCircle2 className="w-4 h-4 text-success" /> : <Circle className="w-4 h-4 text-muted-foreground" />}
                 اختبار النجاح
               </h3>
-              <Badge variant={allDone ? "default" : "outline"} className={cn("rounded-full text-[10px] ms-auto", allDone && "bg-emerald-500 hover:bg-emerald-500")}>
+              <Badge variant={allDone ? "default" : "outline"} className={cn("rounded-full text-[10px] ms-auto", allDone && "bg-success hover:bg-success")}>
                 {done}/{CHECKS.length}
               </Badge>
             </div>
@@ -174,7 +174,7 @@ export function MediaView() {
                 return (
                   <li key={c.key} className={cn("flex items-start gap-2 text-[11px] leading-snug", ok ? "text-foreground" : "text-muted-foreground")}>
                     {ok
-                      ? <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0 mt-0.5" />
+                      ? <CheckCircle2 className="w-3.5 h-3.5 text-success shrink-0 mt-0.5" />
                       : <Circle className="w-3.5 h-3.5 text-muted-foreground/50 shrink-0 mt-0.5" />}
                     <Icon className="w-3 h-3 opacity-60 shrink-0 mt-1" />
                     <span className={cn(ok && "font-medium")}>{c.label}</span>
@@ -183,7 +183,7 @@ export function MediaView() {
               })}
             </ul>
             {allDone && (
-              <p className="mt-3 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-[11px] font-bold px-3 py-2 text-center">
+              <p className="mt-3 rounded-lg bg-success/15 text-success dark:text-success text-[11px] font-bold px-3 py-2 text-center">
                 المرحلة السابعة مكتملة — كاميرا هاتفك الآن كويب كام للكمبيوتر ✓
               </p>
             )}
@@ -194,7 +194,7 @@ export function MediaView() {
             <h3 className="text-[13px] font-bold flex items-center gap-1.5 mb-2">
               <Footprints className="w-4 h-4 text-primary" /> أجهزة الاستشعار للويب
               {sensors && (
-                <Badge className="rounded-full bg-emerald-500 hover:bg-emerald-500 text-white text-[9px] ms-auto animate-pulse">بث 20Hz</Badge>
+                <Badge className="rounded-full bg-success hover:bg-success text-white text-[9px] ms-auto animate-pulse">بث 20Hz</Badge>
               )}
             </h3>
             {sensors ? (
@@ -232,9 +232,9 @@ export function MediaView() {
                 {logs.length === 0 && <li className="text-[11px] text-muted-foreground py-2">لا أحداث بعد</li>}
                 {logs.map((l) => (
                   <li key={l.id} className="flex items-start gap-1.5 text-[10.5px] leading-snug">
-                    {l.kind === "in" && <Zap className="w-3 h-3 text-teal-500 shrink-0 mt-0.5" />}
-                    {l.kind === "ok" && <CheckCircle2 className="w-3 h-3 text-emerald-500 shrink-0 mt-0.5" />}
-                    {l.kind === "warn" && <BellRing className="w-3 h-3 text-amber-500 shrink-0 mt-0.5" />}
+                    {l.kind === "in" && <Zap className="w-3 h-3 text-primary shrink-0 mt-0.5" />}
+                    {l.kind === "ok" && <CheckCircle2 className="w-3 h-3 text-success shrink-0 mt-0.5" />}
+                    {l.kind === "warn" && <BellRing className="w-3 h-3 text-warning shrink-0 mt-0.5" />}
                     {l.kind === "info" && <Signal className="w-3 h-3 text-muted-foreground shrink-0 mt-0.5" />}
                     <span className="text-muted-foreground">{l.text}</span>
                   </li>
@@ -288,9 +288,9 @@ export function MediaView() {
               {alerts.map((a) => (
                 <li key={a.id} className={cn(
                   "flex items-start gap-2 rounded-lg border px-3 py-2.5",
-                  a.kind === "motion" && "bg-amber-500/10 border-amber-500/30",
-                  a.kind === "cry" && "bg-red-500/10 border-red-500/30",
-                  a.kind === "capture" && "bg-teal-500/10 border-teal-500/30",
+                  a.kind === "motion" && "bg-warning/10 border-warning/30",
+                  a.kind === "cry" && "bg-destructive/10 border-destructive/30",
+                  a.kind === "capture" && "bg-primary/10 border-primary/30",
                 )}>
                   <AlertIcon kind={a.kind} />
                   <div className="min-w-0 flex-1">

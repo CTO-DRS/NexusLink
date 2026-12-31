@@ -43,7 +43,7 @@ class NexusColors {
 
   // ---- ألوان الحالة الدلالية (هوية 2027 — المرحلة 2) ----
   static const Color lightSuccess = Color(0xFF0FA05C);
-  static const Color lightWarning = Color(0xFFE99B2A);
+  static const Color lightWarning = Color(0xFFDC7D00);
   static const Color lightInfo = Color(0xFF0093C5);
   static const Color darkSuccess = Color(0xFF43C07A);
   static const Color darkWarning = Color(0xFFF2AF48);

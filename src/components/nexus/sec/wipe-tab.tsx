@@ -48,9 +48,9 @@ export function WipeTab() {
     <div className="grid lg:grid-cols-2 gap-4">
       {/* اختيار وتنفيذ */}
       <div className="rounded-2xl border bg-card p-4 space-y-3">
-        <div className="font-bold text-sm flex items-center gap-2"><Flame className="w-4 h-4 text-red-500" /> حذف آمن يتجاوز سلة المحذوفات</div>
-        <div className="rounded-xl border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-[11px] flex items-start gap-1.5">
-          <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+        <div className="font-bold text-sm flex items-center gap-2"><Flame className="w-4 h-4 text-destructive" /> حذف آمن يتجاوز سلة المحذوفات</div>
+        <div className="rounded-xl border border-warning/40 bg-warning/10 px-3 py-2 text-[11px] flex items-start gap-1.5">
+          <AlertTriangle className="w-4 h-4 text-warning shrink-0 mt-0.5" />
           لا رجوع بعد التنفيذ: تُكتب أنماط 0x00 ثم 0xFF ثم عشوائي CSPRNG فوق بايتات الملف على القرص فعلياً
           (fsync بعد كل كتابة)، ثم يُزال من جدول inode مباشرة — لا يمر بسلة المحذوفات ولا بأي منطقة استرجاع.
         </div>
@@ -69,7 +69,7 @@ export function WipeTab() {
           {[3, 7].map((p) => (
             <button
               key={p} onClick={() => setPasses(p)}
-              className={`rounded-xl px-3 py-1.5 text-[12px] font-bold border ${passes === p ? "bg-red-600 text-white border-red-600" : "bg-card"}`}
+              className={`rounded-xl px-3 py-1.5 text-[12px] font-bold border ${passes === p ? "bg-destructive text-white border-destructive" : "bg-card"}`}
               aria-pressed={passes === p}
             >
               {p} {p === 3 ? "(قياسي)" : "(قسوة قصوى)"}
@@ -95,10 +95,10 @@ export function WipeTab() {
 
       {/* النتيجة */}
       <div className="rounded-2xl border bg-card p-4 space-y-3">
-        <div className="font-bold text-sm flex items-center gap-2"><ShieldCheck className="w-4 h-4 text-teal-600" /> تقرير الحذف</div>
+        <div className="font-bold text-sm flex items-center gap-2"><ShieldCheck className="w-4 h-4 text-primary" /> تقرير الحذف</div>
         {wipeResult ? (
           <div className="space-y-2">
-            <div className={`rounded-xl p-3 flex items-center gap-2 font-bold text-[13px] ${wipeResult.ok ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400" : "bg-red-500/15 text-red-600"}`}>
+            <div className={`rounded-xl p-3 flex items-center gap-2 font-bold text-[13px] ${wipeResult.ok ? "bg-success/15 text-success dark:text-success" : "bg-destructive/15 text-destructive"}`}>
               {wipeResult.ok ? <CheckCircle2 className="w-5 h-5" /> : <AlertTriangle className="w-5 h-5" />}
               {wipeResult.ok ? `«${wipeResult.file}» اختفى نهائياً — لا استرجاع ممكن` : `فشل: ${wipeResult.error}`}
             </div>
@@ -125,7 +125,7 @@ export function WipeTab() {
               </div>
             )}
             <div className="flex items-center gap-1.5 text-[11px]">
-              <Badge variant="outline" className="text-emerald-600 border-emerald-500/40">verifyGone: {wipeResult.verifyGone ? "true" : "false"}</Badge>
+              <Badge variant="outline" className="text-success border-success/40">verifyGone: {wipeResult.verifyGone ? "true" : "false"}</Badge>
               <Badge variant="outline">تجاوز سلة المحذوفات: نعم (unlink مباشر)</Badge>
             </div>
           </div>
@@ -140,7 +140,7 @@ export function WipeTab() {
       <Dialog open={confirmOpen} onOpenChange={setConfirmOpen}>
         <DialogContent className="sm:max-w-sm">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-red-600"><AlertTriangle className="w-4 h-4" /> حذف نهائي لا رجوع فيه</DialogTitle>
+            <DialogTitle className="flex items-center gap-2 text-destructive"><AlertTriangle className="w-4 h-4" /> حذف نهائي لا رجوع فيه</DialogTitle>
             <DialogDescription>
               سيُمسح <b>{picked.split("|")[2] ?? "الملف"}</b> بـ {passes} تمريرات كتابة على القرص ثم يُزال من inode.
               اكتب <b className="font-mono">احذف نهائياً</b> للتأكيد.

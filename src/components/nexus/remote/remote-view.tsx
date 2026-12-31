@@ -32,8 +32,8 @@ const CHECKS: { id: string; label: string; icon: LucideIcon }[] = [
 ]
 
 function LogIcon({ kind }: { kind: string }) {
-  if (kind === "in") return <Signal className="w-3.5 h-3.5 text-teal-500 shrink-0 mt-0.5" />
-  if (kind === "ok") return <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0 mt-0.5" />
+  if (kind === "in") return <Signal className="w-3.5 h-3.5 text-primary shrink-0 mt-0.5" />
+  if (kind === "ok") return <CheckCircle2 className="w-3.5 h-3.5 text-success shrink-0 mt-0.5" />
   return <Zap className="w-3.5 h-3.5 text-muted-foreground shrink-0 mt-0.5" />
 }
 
@@ -119,7 +119,7 @@ export function RemoteView() {
           {/* اختبار النجاح */}
           <div className="rounded-2xl border bg-card p-4" data-testid="success-checklist">
             <div className="flex items-center gap-2 mb-2.5">
-              <Zap className="w-4 h-4 text-amber-500" />
+              <Zap className="w-4 h-4 text-warning" />
               <span className="text-[13px] font-bold">اختبار النجاح — تحريك ماوس الكمبيوتر بهاتفك + تقليب العرض</span>
               <Badge className="ms-auto rounded-full text-[10px]" variant={allDone ? "default" : "secondary"} dir="ltr">
                 {done}/{CHECKS.length}
@@ -127,12 +127,12 @@ export function RemoteView() {
             </div>
             <div className="h-1.5 rounded-full bg-muted overflow-hidden mb-3">
               <div
-                className={`h-full rounded-full transition-all duration-500 ${allDone ? "bg-emerald-500" : "bg-primary"}`}
+                className={`h-full rounded-full transition-all duration-500 ${allDone ? "bg-success" : "bg-primary"}`}
                 style={{ width: `${(done / CHECKS.length) * 100}%` }}
               />
             </div>
             {allDone && (
-              <div className="rounded-xl bg-emerald-500/10 border border-emerald-500/30 px-3 py-2 mb-3 flex items-center gap-2 text-[12px] font-bold text-emerald-600">
+              <div className="rounded-xl bg-success/10 border border-success/30 px-3 py-2 mb-3 flex items-center gap-2 text-[12px] font-bold text-success">
                 <PartyPopper className="w-4 h-4" />
                 اختبار النجاح مكتمل — هاتفك يتحكم بالكمبيوتر بالكامل عبر Nexus Protocol!
               </div>
@@ -141,7 +141,7 @@ export function RemoteView() {
               {CHECKS.map((c) => (
                 <div key={c.id} className={`flex items-center gap-2 rounded-lg px-2 py-1.5 text-[11.5px] transition-colors ${checklist[c.id] ? "text-foreground" : "text-muted-foreground/70"}`}>
                   {checklist[c.id] ? (
-                    <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                    <CheckCircle2 className="w-4 h-4 text-success shrink-0" />
                   ) : (
                     <Circle className="w-4 h-4 text-muted-foreground/40 shrink-0" />
                   )}

@@ -107,7 +107,7 @@ export function StorageView() {
             <div className="grid lg:grid-cols-2 gap-4">
               <Card>
                 <CardContent className="p-5">
-                  <h3 className="text-sm font-semibold mb-3 flex items-center gap-1.5"><Sparkles className="w-4 h-4 text-amber-500" /> حسب النوع</h3>
+                  <h3 className="text-sm font-semibold mb-3 flex items-center gap-1.5"><Sparkles className="w-4 h-4 text-warning" /> حسب النوع</h3>
                   <div className="h-64" dir="ltr">
                     <ResponsiveContainer width="100%" height="100%">
                       <PieChart>
@@ -156,12 +156,12 @@ export function StorageView() {
           <TabsContent value="dups" className="space-y-3">
             <Card>
               <CardContent className="p-4 flex items-center gap-3">
-                <CopyX className="w-5 h-5 text-rose-500" />
+                <CopyX className="w-5 h-5 text-destructive" />
                 <div className="flex-1 text-sm">
                   {dups && dups.length > 0 ? (
                     <>
                       وُجد <b>{dups.length}</b> مجموعة مكررة — يمكنك تحرير{" "}
-                      <b className="text-rose-500">{fmtSize(wasted)}</b> من المساحة.
+                      <b className="text-destructive">{fmtSize(wasted)}</b> من المساحة.
                     </>
                   ) : "لا توجد ملفات مكررة. ممتاز!"}
                 </div>
@@ -196,7 +196,7 @@ export function StorageView() {
           <TabsContent value="large" className="space-y-3">
             <Card>
               <CardContent className="p-4 flex items-center gap-3">
-                <FileWarning className="w-5 h-5 text-amber-500" />
+                <FileWarning className="w-5 h-5 text-warning" />
                 <div className="text-sm">أكبر 15 ملفاً على الوحدة — مرتبة حسب الحجم.</div>
               </CardContent>
             </Card>

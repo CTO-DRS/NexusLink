@@ -70,9 +70,9 @@ export function CaptureTab() {
   return (
     <div className="space-y-4">
       {/* شريط الاختبار */}
-      <div className="rounded-2xl border-2 border-teal-500/40 bg-gradient-to-br from-teal-500/10 to-emerald-500/5 p-4 space-y-3">
+      <div className="rounded-2xl border-2 border-primary/40 bg-gradient-to-br from-primary/10 to-success/5 p-4 space-y-3">
         <div className="font-bold text-sm flex items-center gap-2">
-          <ScanSearch className="w-4 h-4 text-teal-600" /> معيار القبول: التقاط الحزم أثناء نقل ملف ← لا محتوى قابل للقراءة
+          <ScanSearch className="w-4 h-4 text-primary" /> معيار القبول: التقاط الحزم أثناء نقل ملف ← لا محتوى قابل للقراءة
         </div>
         <div className="grid sm:grid-cols-[1fr_auto_auto] gap-2">
           <input
@@ -82,7 +82,7 @@ export function CaptureTab() {
             className="h-10 rounded-xl border bg-background px-3 text-[13px]"
             aria-label="نص فحص التسريب"
           />
-          <Button className="rounded-xl gap-1.5 bg-teal-600 hover:bg-teal-700" disabled={scanning} onClick={() => void runScan()}>
+          <Button className="rounded-xl gap-1.5 bg-primary hover:bg-primary" disabled={scanning} onClick={() => void runScan()}>
             <ScanSearch className="w-4 h-4" /> {scanning ? "يفحص البايتات…" : "افحص التسريب"}
           </Button>
           <Button variant="outline" className="rounded-xl gap-1.5" onClick={() => void exportPcap()}>
@@ -90,7 +90,7 @@ export function CaptureTab() {
           </Button>
         </div>
         {leakScan && (
-          <div className={`rounded-xl p-3 flex items-center gap-2 text-[12px] font-bold ${leakScan.hits === 0 ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400" : "bg-red-500/15 text-red-600"}`}>
+          <div className={`rounded-xl p-3 flex items-center gap-2 text-[12px] font-bold ${leakScan.hits === 0 ? "bg-success/15 text-success dark:text-success" : "bg-destructive/15 text-destructive"}`}>
             {leakScan.hits === 0 ? <ShieldCheck className="w-4 h-4" /> : <ShieldAlert className="w-4 h-4" />}
             {leakScan.hits === 0
               ? `«${leakScan.needle}»: 0 تطابق في ${leakScan.scannedBytes.toLocaleString("en")} بايت ملتقطة — ما سيراه Wireshark: بايتات مشفرة فقط ✓`
@@ -149,14 +149,14 @@ export function CaptureTab() {
                 {wire.slice(0, 120).map((f, i) => (
                   <tr
                     key={f.id}
-                    className={`border-t cursor-pointer hover:bg-muted/40 ${f.encrypted ? "" : "bg-amber-500/5"}`}
+                    className={`border-t cursor-pointer hover:bg-muted/40 ${f.encrypted ? "" : "bg-warning/5"}`}
                     onClick={() => setExpanded(expanded === f.id ? null : f.id)}
                   >
                     <td className="px-2 py-1.5 text-muted-foreground">{wire.length - i}</td>
                     <td className="px-2 py-1.5 text-muted-foreground">{new Date(f.at).toLocaleTimeString("en-GB")}.{String(f.at % 1000).padStart(3, "0")}</td>
                     <td className="px-2 py-1.5">{f.from} → {f.to}</td>
                     <td className="px-2 py-1.5">
-                      <Badge variant="outline" className={f.encrypted ? "text-emerald-600 border-emerald-500/40" : "text-amber-600"}>
+                      <Badge variant="outline" className={f.encrypted ? "text-success border-success/40" : "text-warning"}>
                         {f.encrypted ? "AES-GCM" : f.kind}
                       </Badge>
                     </td>
@@ -184,7 +184,7 @@ export function CaptureTab() {
         <div className="text-[11px] text-muted-foreground pt-1 border-t">
           ملاحظة أمان: إطارات المصافحة (المفاتيح العامة X25519) هي الوحيدة غير المشفرة — وهذا حتمي رياضياً وآمن: المفاتيح العامة عالمية الإعلان، والسر المشترك لا يغادر الجهازين أبداً.
         </div>
-        <button className="text-[11px] underline text-teal-600" onClick={() => setTab("crypto")}>← عُد لتبويب التشفير وأرسل ملفاً الآن</button>
+        <button className="text-[11px] underline text-primary" onClick={() => setTab("crypto")}>← عُد لتبويب التشفير وأرسل ملفاً الآن</button>
       </div>
     </div>
   )

@@ -51,7 +51,7 @@ export function SlideshowOverlay() {
     <div className="fixed inset-0 z-[70] bg-black/98 backdrop-blur-sm flex flex-col" role="dialog" aria-label="عرض الشرائح">
       {/* الشريط العلوي */}
       <div className="flex items-center gap-2 px-4 py-3 text-white/90">
-        <Badge className="rounded-full gap-1.5 bg-teal-600 hover:bg-teal-600 text-white text-[10px]">
+        <Badge className="rounded-full gap-1.5 bg-primary hover:bg-primary text-white text-[10px]">
           {ss.target === "tv" ? <Tv className="w-3 h-3" /> : <Monitor className="w-3 h-3" />}
           {ss.target === "tv" ? "Nexus-TV" : "شاشة الكمبيوتر"}
         </Badge>
@@ -80,7 +80,7 @@ export function SlideshowOverlay() {
         <Button variant="secondary" size="icon" className="h-10 w-10 rounded-full" onClick={() => { useMedia.getState().slideshowNext(-1); slideshowCmd({ action: "prev" }) }} aria-label="السابقة">
           <SkipBack className="w-4 h-4" />
         </Button>
-        <Button size="icon" className="h-12 w-12 rounded-full bg-teal-600 hover:bg-teal-700" onClick={() => { useMedia.getState().slideshowToggle(); slideshowCmd({ action: "toggle" }) }} aria-label={ss.playing ? "إيقاف مؤقت" : "تشغيل"}>
+        <Button size="icon" className="h-12 w-12 rounded-full bg-primary hover:bg-primary" onClick={() => { useMedia.getState().slideshowToggle(); slideshowCmd({ action: "toggle" }) }} aria-label={ss.playing ? "إيقاف مؤقت" : "تشغيل"}>
           {ss.playing ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5" />}
         </Button>
         <Button variant="secondary" size="icon" className="h-10 w-10 rounded-full" onClick={() => { useMedia.getState().slideshowNext(1); slideshowCmd({ action: "next" }) }} aria-label="التالية">
@@ -89,7 +89,7 @@ export function SlideshowOverlay() {
         <Button
           variant={ss.shuffle ? "default" : "secondary"}
           size="sm"
-          className={cn("h-10 rounded-full px-3 text-[11px]", ss.shuffle && "bg-teal-600 hover:bg-teal-700")}
+          className={cn("h-10 rounded-full px-3 text-[11px]", ss.shuffle && "bg-primary hover:bg-primary")}
           onClick={() => useMedia.getState().toggleSlideshowShuffle()}
         >
           <Shuffle className="w-4 h-4" /> خلط
@@ -99,7 +99,7 @@ export function SlideshowOverlay() {
             key={sec}
             variant={ss.interval === sec ? "default" : "secondary"}
             size="sm"
-            className={cn("h-10 rounded-full px-3 text-[11px]", ss.interval === sec && "bg-teal-600 hover:bg-teal-700")}
+            className={cn("h-10 rounded-full px-3 text-[11px]", ss.interval === sec && "bg-primary hover:bg-primary")}
             onClick={() => { useMedia.getState().setSlideshowInterval(sec); slideshowCmd({ action: "interval", value: sec }) }}
           >
             {sec}ث
@@ -119,7 +119,7 @@ export function SlideshowOverlay() {
             }}
             className={cn(
               "shrink-0 w-14 h-10 rounded-md overflow-hidden border-2 transition-all",
-              i === ss.index ? "border-teal-400" : "border-transparent opacity-50 hover:opacity-90"
+              i === ss.index ? "border-primary" : "border-transparent opacity-50 hover:opacity-90"
             )}
             aria-label={`صورة ${i + 1}`}
           >

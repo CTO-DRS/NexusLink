@@ -17,10 +17,10 @@ import {
 type PowerAction = "shutdown" | "restart" | "sleep" | "hibernate" | "lock"
 
 const ACTIONS: { id: PowerAction; label: string; icon: typeof Power; cls: string; confirm: string }[] = [
-  { id: "shutdown", label: "إيقاف التشغيل", icon: Power, cls: "text-red-500 border-red-500/40 hover:bg-red-500/10", confirm: "سيتم إيقاف تشغيل الكمبيوتر بالكامل. لا يمكن إيقاظه إلا بحزمة Wake-on-LAN." },
-  { id: "restart", label: "إعادة التشغيل", icon: RotateCcw, cls: "text-amber-500 border-amber-500/40 hover:bg-amber-500/10", confirm: "سيتم إعادة تشغيل الكمبيوتر — سيغيب عن الشبكة لحظة الإقلاع." },
-  { id: "sleep", label: "سكون (Sleep)", icon: MoonStar, cls: "text-indigo-500 border-indigo-500/40 hover:bg-indigo-500/10", confirm: "دخول وضع السكون — أي إدخال من الهاتف سيوقظه فوراً." },
-  { id: "hibernate", label: "إسبات (Hibernate)", icon: BatteryCharging, cls: "text-sky-500 border-sky-500/40 hover:bg-sky-500/10", confirm: "حفظ الجلسة على القرص وإطفاء كامل — الاستيقاظ بحزمة Wake-on-LAN فقط." },
+  { id: "shutdown", label: "إيقاف التشغيل", icon: Power, cls: "text-destructive border-destructive/40 hover:bg-destructive/10", confirm: "سيتم إيقاف تشغيل الكمبيوتر بالكامل. لا يمكن إيقاظه إلا بحزمة Wake-on-LAN." },
+  { id: "restart", label: "إعادة التشغيل", icon: RotateCcw, cls: "text-warning border-warning/40 hover:bg-warning/10", confirm: "سيتم إعادة تشغيل الكمبيوتر — سيغيب عن الشبكة لحظة الإقلاع." },
+  { id: "sleep", label: "سكون (Sleep)", icon: MoonStar, cls: "text-primary border-primary/40 hover:bg-primary/10", confirm: "دخول وضع السكون — أي إدخال من الهاتف سيوقظه فوراً." },
+  { id: "hibernate", label: "إسبات (Hibernate)", icon: BatteryCharging, cls: "text-info border-info/40 hover:bg-info/10", confirm: "حفظ الجلسة على القرص وإطفاء كامل — الاستيقاظ بحزمة Wake-on-LAN فقط." },
   { id: "lock", label: "قفل الشاشة", icon: Lock, cls: "text-zinc-500 border-zinc-500/40 hover:bg-zinc-500/10", confirm: "قفل شاشة الكمبيوتر — انقر من لوحة اللمس لفتح القفل." },
 ]
 
@@ -49,8 +49,8 @@ export function SystemRemoteMode() {
   return (
     <div className="flex flex-col gap-2.5 h-full min-h-0">
       {/* حالة الطاقة */}
-      <div className={`rounded-2xl border px-3 py-2.5 flex items-center gap-2.5 ${offLike ? "border-red-500/40 bg-red-500/5" : "border-emerald-500/30 bg-emerald-500/5"}`}>
-        {offLike ? <ShieldAlert className="w-5 h-5 text-red-500 shrink-0" /> : <Zap className="w-5 h-5 text-emerald-500 shrink-0" />}
+      <div className={`rounded-2xl border px-3 py-2.5 flex items-center gap-2.5 ${offLike ? "border-destructive/40 bg-destructive/5" : "border-success/30 bg-success/5"}`}>
+        {offLike ? <ShieldAlert className="w-5 h-5 text-destructive shrink-0" /> : <Zap className="w-5 h-5 text-success shrink-0" />}
         <div className="min-w-0 flex-1">
           <p className="text-[12px] font-extrabold">{offLike ? "الكمبيوتر خارج التشغيل" : "الكمبيوتر يستقبل الأوامر"}</p>
           <p className="text-[9.5px] text-muted-foreground">
@@ -79,7 +79,7 @@ export function SystemRemoteMode() {
       {/* Wake-on-LAN */}
       <div className="rounded-2xl border bg-card p-3 space-y-2">
         <div className="flex items-center gap-1.5 text-[11.5px] font-bold">
-          <Zap className="w-4 h-4 text-amber-500" /> الإيقاظ عبر الشبكة (Wake-on-LAN)
+          <Zap className="w-4 h-4 text-warning" /> الإيقاظ عبر الشبكة (Wake-on-LAN)
         </div>
         <p className="text-[9.5px] text-muted-foreground leading-relaxed">
           حزمة سحرية: 6 بايتات FF ثم عنوان MAC مكرراً 16 مرة — تُبَث UDP إلى المنفذ 9 داخل الشبكة المحلية.
@@ -98,13 +98,13 @@ export function SystemRemoteMode() {
           </Button>
         </div>
         {packet && (
-          <div className="rounded-xl bg-black/85 text-emerald-400 font-mono text-[8.5px] px-2.5 py-2 overflow-hidden" dir="ltr">
+          <div className="rounded-xl bg-black/85 text-success font-mono text-[8.5px] px-2.5 py-2 overflow-hidden" dir="ltr">
             <p className="text-white/40 mb-0.5">magic packet → UDP :9</p>
             <p className="whitespace-nowrap overflow-x-auto nexus-scroll">{packet}</p>
           </div>
         )}
         {offLike && (
-          <p className="flex items-center gap-1 text-[9.5px] font-bold text-amber-500">
+          <p className="flex items-center gap-1 text-[9.5px] font-bold text-warning">
             <Info className="w-3 h-3" /> الكمبيوتر {power === "off" ? "مطفأ" : "في الإسبات"} — أرسل الحزمة الآن للاستيقاظ
           </p>
         )}

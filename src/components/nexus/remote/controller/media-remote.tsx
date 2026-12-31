@@ -23,7 +23,7 @@ export function MediaRemoteMode() {
     <div className="flex flex-col gap-2.5 h-full min-h-0">
       {/* الآن يعمل */}
       <div className="rounded-2xl border bg-card p-3 flex items-center gap-3">
-        <div className="relative w-16 h-16 rounded-xl bg-gradient-to-br from-teal-500 via-cyan-600 to-indigo-700 grid place-items-center shrink-0 shadow-md">
+        <div className="relative w-16 h-16 rounded-xl bg-gradient-to-br from-primary via-info to-primary grid place-items-center shrink-0 shadow-md">
           <Music4 className="w-7 h-7 text-white/90" />
           {media?.playing && (
             <div className="absolute bottom-1 end-1 flex items-end gap-0.5 h-3">
@@ -94,7 +94,7 @@ export function MediaRemoteMode() {
       <div className="rounded-xl border bg-card px-3 py-2.5 space-y-2 mt-auto shrink-0">
         <div className="flex items-center justify-between">
           <span className="flex items-center gap-1.5 text-[10.5px] font-bold">
-            {media?.muted || media?.volume === 0 ? <VolumeX className="w-4 h-4 text-red-400" /> : <Volume2 className="w-4 h-4 text-teal-500" />}
+            {media?.muted || media?.volume === 0 ? <VolumeX className="w-4 h-4 text-destructive" /> : <Volume2 className="w-4 h-4 text-primary" />}
             مستوى الصوت على الكمبيوتر
           </span>
           <button

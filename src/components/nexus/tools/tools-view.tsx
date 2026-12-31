@@ -205,9 +205,9 @@ const STATUS_ICON: Record<CheckStatus, typeof CheckCircle2> = {
   na: MinusCircle,
 }
 const STATUS_CLS: Record<CheckStatus, string> = {
-  pass: "text-emerald-500",
-  warn: "text-amber-500",
-  fail: "text-red-500",
+  pass: "text-success",
+  warn: "text-warning",
+  fail: "text-destructive",
   na: "text-muted-foreground",
 }
 
@@ -577,7 +577,7 @@ function VirtualDevicesTab() {
             <div className="flex items-center gap-2">
               <Camera className="w-4 h-4 text-primary" />
               <span className="text-sm font-semibold">{t("الكاميرا الافتراضية")}</span>
-              <Badge className={camOk ? "bg-emerald-500 hover:bg-emerald-500 text-white" : "bg-amber-500 hover:bg-amber-500 text-white"}>
+              <Badge className={camOk ? "bg-success hover:bg-success text-white" : "bg-warning hover:bg-warning text-white"}>
                 {camOk ? t("مثبتة") : t("غير مثبتة")}
               </Badge>
               <span className="ms-auto text-[11px] text-muted-foreground" data-no-i18n>
@@ -602,7 +602,7 @@ function VirtualDevicesTab() {
                 </p>
               )}
               {st?.video?.guide?.steps && (
-                <div className="rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 space-y-1">
+                <div className="rounded-lg border border-warning/40 bg-warning/10 px-3 py-2 space-y-1">
                   <p className="font-semibold text-foreground">{st.video.guide.title ?? t("خطوات الإعداد")}</p>
                   <ol className="list-decimal ms-4 space-y-0.5">
                     {st.video.guide.steps.map((s, i) => <li key={i} data-no-i18n>{s}</li>)}
@@ -626,7 +626,7 @@ function VirtualDevicesTab() {
             <div className="flex items-center gap-2">
               <Mic className="w-4 h-4 text-primary" />
               <span className="text-sm font-semibold">{t("الميكروفون الافتراضي")}</span>
-              <Badge className={micOk ? "bg-emerald-500 hover:bg-emerald-500 text-white" : "bg-amber-500 hover:bg-amber-500 text-white"}>
+              <Badge className={micOk ? "bg-success hover:bg-success text-white" : "bg-warning hover:bg-warning text-white"}>
                 {micOk ? t("مثبت") : t("غير مثبت")}
               </Badge>
               <span className="ms-auto text-[11px] text-muted-foreground" data-no-i18n>
@@ -640,7 +640,7 @@ function VirtualDevicesTab() {
                   : t("درايفر صوت مفتوح قابل للتوزيع غير متاح على ويندوز — VB-CABLE (مجاني) هو البديل المكتشف، وBlackHole على ماك")}
               </p>
               {st?.audio?.guide?.steps && (
-                <div className="rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 space-y-1">
+                <div className="rounded-lg border border-warning/40 bg-warning/10 px-3 py-2 space-y-1">
                   <p className="font-semibold text-foreground">{st.audio.guide.title}</p>
                   <ol className="list-decimal ms-4 space-y-0.5">
                     {st.audio.guide.steps.map((s, i) => <li key={i} data-no-i18n>{s}</li>)}
@@ -656,7 +656,7 @@ function VirtualDevicesTab() {
           </div>
 
           {msg && (
-            <p className={`text-xs rounded-lg px-3 py-2 ${msg.ok ? "text-emerald-600 dark:text-emerald-400" : "text-red-600 dark:text-red-400"}`} data-no-i18n>
+            <p className={`text-xs rounded-lg px-3 py-2 ${msg.ok ? "text-success dark:text-success" : "text-destructive dark:text-destructive"}`} data-no-i18n>
               {msg.text}
             </p>
           )}
@@ -720,7 +720,7 @@ function BuildsTab() {
             </div>
             <div className="flex items-center gap-3">
               <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                {silentUpdates ? <Rocket className="w-3.5 h-3.5 text-emerald-500" /> : <ShieldCheck className="w-3.5 h-3.5" />}
+                {silentUpdates ? <Rocket className="w-3.5 h-3.5 text-success" /> : <ShieldCheck className="w-3.5 h-3.5" />}
                 {silentUpdates ? t("صامت") : t("يدوي")}
               </div>
               <Switch checked={silentUpdates} onCheckedChange={setSilentUpdates} aria-label={t("التحديث الصامت")} />
@@ -734,9 +734,9 @@ function BuildsTab() {
               <Badge variant="secondary">v{ver.current}</Badge>
               <Badge variant="outline">{ver.channel}</Badge>
               {upToDate ? (
-                <Badge className="bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30">✓ {t("أنت على أحدث إصدار")}</Badge>
+                <Badge className="bg-success/15 text-success dark:text-success border-success/30">✓ {t("أنت على أحدث إصدار")}</Badge>
               ) : (
-                <Badge className="bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30">{t("يتوفر تحديث")} v{ver.latest}</Badge>
+                <Badge className="bg-warning/15 text-warning dark:text-warning border-warning/30">{t("يتوفر تحديث")} v{ver.latest}</Badge>
               )}
               <span className="text-muted-foreground">{t("آخر تحديث")} {ver.updatedAt}</span>
             </div>
@@ -789,9 +789,9 @@ function BuildsTab() {
                 <div className="text-xs text-muted-foreground flex-1 min-w-40">{p.formats}</div>
                 <div className="text-[11px] text-muted-foreground">{p.sign}</div>
                 {p.status === "ready" ? (
-                  <Badge className="bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30">{t("جاهز")}</Badge>
+                  <Badge className="bg-success/15 text-success dark:text-success border-success/30">{t("جاهز")}</Badge>
                 ) : (
-                  <Badge variant="outline" className="border-amber-500/40 text-amber-600 dark:text-amber-400">{t("يتطلب حساب مطوّر")}</Badge>
+                  <Badge variant="outline" className="border-warning/40 text-warning dark:text-warning">{t("يتطلب حساب مطوّر")}</Badge>
                 )}
               </div>
             ))}

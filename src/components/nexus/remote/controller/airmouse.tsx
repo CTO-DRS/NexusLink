@@ -116,13 +116,13 @@ export function AirMouseMode() {
           <span className="absolute w-0.5 h-full bg-border" />
           <span className="absolute h-0.5 w-full bg-border" />
           <span
-            className="absolute w-6 h-6 rounded-full bg-gradient-to-br from-teal-400 to-cyan-600 shadow-lg shadow-teal-500/30 transition-all duration-75"
+            className="absolute w-6 h-6 rounded-full bg-gradient-to-br from-primary to-info shadow-lg shadow-primary/30 transition-all duration-75"
             style={{ left: `${50 + bx * 34}%`, top: `${50 + by * 34}%`, transform: "translate(-50%,-50%)" }}
           />
         </div>
         <div className="min-w-0 space-y-1">
           <div className="flex items-center gap-1.5 text-[11.5px] font-bold">
-            <Radar className={`w-4 h-4 ${streaming ? "text-emerald-500" : "text-muted-foreground"}`} />
+            <Radar className={`w-4 h-4 ${streaming ? "text-success" : "text-muted-foreground"}`} />
             {streaming ? (noGyro ? "وضع المحاكاة نشط" : "بث الجيروسكوب نشط") : "البث متوقف"}
           </div>
           <p className="text-[10px] text-muted-foreground leading-relaxed">{label}</p>
@@ -161,7 +161,7 @@ export function AirMouseMode() {
         <Slider value={[gain]} min={0.6} max={3.2} step={0.1} onValueChange={([v]) => setGain(v)} />
         <div className="flex items-center justify-between">
           <span className="flex items-center gap-1.5 text-[10.5px] font-semibold">
-            <Vibrate className="w-3.5 h-3.5 text-amber-500" /> اهتزاز الهاتف = نقرة
+            <Vibrate className="w-3.5 h-3.5 text-warning" /> اهتزاز الهاتف = نقرة
           </span>
           <Switch checked={shake} onCheckedChange={setShake} aria-label="اهتزاز للنقر" />
         </div>

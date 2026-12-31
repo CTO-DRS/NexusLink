@@ -101,10 +101,10 @@ export default function TvPage() {
 
       {/* غلاف الصوت */}
       {active && isAudio && (
-        <div className="absolute inset-0 grid place-items-center bg-gradient-to-br from-zinc-950 via-zinc-900 to-teal-950">
+        <div className="absolute inset-0 grid place-items-center bg-gradient-to-br from-zinc-950 via-zinc-900 to-primary">
           <div className="text-center">
-            <div className="w-28 h-28 rounded-3xl bg-teal-500/20 grid place-items-center mx-auto mb-5">
-              <Music className="w-14 h-14 text-teal-400" />
+            <div className="w-28 h-28 rounded-3xl bg-primary/20 grid place-items-center mx-auto mb-5">
+              <Music className="w-14 h-14 text-primary" />
             </div>
             <p className="text-2xl font-bold">{st?.media?.name}</p>
             <p className="text-sm text-white/50 mt-2">{st?.sender ?? ""} · NexusLink Cast</p>
@@ -132,7 +132,7 @@ export default function TvPage() {
               «Nexus-TV» — سيبدأ العرض هنا فورًا.
             </p>
             <div className="mt-5 flex items-center justify-center gap-2 text-xs text-white/40">
-              {online ? <Wifi className="w-3.5 h-3.5 text-emerald-400" /> : <Wifi className="w-3.5 h-3.5 animate-pulse text-red-400" />}
+              {online ? <Wifi className="w-3.5 h-3.5 text-success" /> : <Wifi className="w-3.5 h-3.5 animate-pulse text-destructive" />}
               {online ? "متصل بجسر الوسائط (3005)" : "جارٍ الاتصال…"}
             </div>
           </div>
@@ -142,7 +142,7 @@ export default function TvPage() {
       {/* شريط الحالة العلوي */}
       {active && (
         <div className="absolute top-4 start-4 flex items-center gap-2">
-          <Badge className="rounded-full bg-red-600 hover:bg-red-600 text-white text-[10px] gap-1.5">
+          <Badge className="rounded-full bg-destructive hover:bg-destructive text-white text-[10px] gap-1.5">
             <span className="h-1.5 w-1.5 rounded-full bg-white animate-pulse" /> بث وارد
           </Badge>
           <span className="rounded-full bg-black/60 backdrop-blur px-3 py-1 text-[11px] text-white/80 flex items-center gap-1.5">

@@ -110,11 +110,11 @@ export function HandoffBell() {
               aria-label={t("التسليم اليدوي — أكمل من حيث توقفت")}
               data-testid="handoff-bell"
             >
-              <Forward className="w-3.5 h-3.5 text-teal-500" />
+              <Forward className="w-3.5 h-3.5 text-primary" />
               <span className="hidden md:inline text-[11px] font-medium">{t("التسليم")}</span>
               {items.length > 0 && (
                 <span
-                  className="absolute -top-1.5 -end-1.5 min-w-4.5 h-4.5 px-1 rounded-full bg-teal-500 text-[9px] font-bold text-white grid place-items-center"
+                  className="absolute -top-1.5 -end-1.5 min-w-4.5 h-4.5 px-1 rounded-full bg-primary text-[9px] font-bold text-white grid place-items-center"
                   data-no-i18n
                   data-testid="handoff-badge"
                 >
@@ -129,7 +129,7 @@ export function HandoffBell() {
       <PopoverContent align="end" className="w-[340px] p-0" data-testid="handoff-popover">
         <div className="flex items-center justify-between px-3 py-2 border-b">
           <div className="text-xs font-bold flex items-center gap-1.5">
-            <Forward className="w-3.5 h-3.5 text-teal-500" />
+            <Forward className="w-3.5 h-3.5 text-primary" />
             {t("أكمل من حيث توقفت")}
           </div>
           {items.length > 0 && (
@@ -150,7 +150,7 @@ export function HandoffBell() {
                 return (
                   <li key={it.id} className="px-3 py-2 hover:bg-muted/40" data-testid="handoff-item">
                     <div className="flex items-start gap-2">
-                      <Icon className="w-3.5 h-3.5 mt-0.5 shrink-0 text-teal-600 dark:text-teal-400" />
+                      <Icon className="w-3.5 h-3.5 mt-0.5 shrink-0 text-primary dark:text-primary" />
                       <div className="min-w-0 flex-1">
                         <div className="text-[11px] font-mono break-all leading-snug" dir="auto">{it.preview}</div>
                         <div className="flex items-center gap-1.5 mt-1">
@@ -184,7 +184,7 @@ export function HandoffBell() {
         </ScrollArea>
         <div className="px-3 py-1.5 border-t text-[9px] text-muted-foreground space-y-0.5">
           <div className="flex items-center gap-1" data-testid="handoff-atrest">
-            <Lock className={`w-2.5 h-2.5 shrink-0 ${atRest ? "text-emerald-500" : "text-muted-foreground"}`} />
+            <Lock className={`w-2.5 h-2.5 shrink-0 ${atRest ? "text-success" : "text-muted-foreground"}`} />
             <span>{atRest ? t("القائمة مقفلة على القرص — حمولات مشفرة لا نصًّا عاريًا") : t("سيُختم القرص تلقائيًا عند أول دفعة تسليم")}</span>
           </div>
           <div>{t("محلي حصرًا — بلا حساب ولا سحابة، والقائمة تنتهي بعد 24 ساعة")}</div>

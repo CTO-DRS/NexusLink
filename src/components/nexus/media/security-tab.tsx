@@ -86,7 +86,7 @@ export function SecurityTab() {
             ? <Button variant="destructive" size="sm" className="h-8 rounded-lg text-[11px]" onClick={stopSecurity}><Square className="w-3.5 h-3.5" /> إيقاف الحرس</Button>
             : <Button size="sm" className="h-8 rounded-lg text-[11px]" onClick={() => void startSecurity()}><Play className="w-3.5 h-3.5" /> بدء الحرس</Button>}
           {sec.enabled && (
-            <Badge className="rounded-full bg-red-500 hover:bg-red-500 text-white gap-1">
+            <Badge className="rounded-full bg-destructive hover:bg-destructive text-white gap-1">
               <span className="h-1.5 w-1.5 rounded-full bg-white animate-pulse" /> حرس فعال
               <span className="tabular-nums opacity-90">· {Math.floor(uptime / 60)}:{String(uptime % 60).padStart(2, "0")}</span>
             </Badge>
@@ -126,7 +126,7 @@ export function SecurityTab() {
               )}
               {sec.enabled && (
                 <div className="absolute top-2 start-2 rounded-md bg-black/60 px-2 py-1 text-[10px] text-white flex items-center gap-1.5">
-                  <span className="h-1.5 w-1.5 rounded-full bg-red-500 animate-pulse" /> SEC-CAM · {SOURCES.find((s) => s.id === sec.source)?.label}
+                  <span className="h-1.5 w-1.5 rounded-full bg-destructive animate-pulse" /> SEC-CAM · {SOURCES.find((s) => s.id === sec.source)?.label}
                 </div>
               )}
             </div>
@@ -149,7 +149,7 @@ export function SecurityTab() {
                     }}
                   />
                   {sec.level >= 15 && (
-                    <div className="absolute inset-0 border-4 border-red-500 animate-pulse pointer-events-none" />
+                    <div className="absolute inset-0 border-4 border-destructive animate-pulse pointer-events-none" />
                   )}
                 </>
               ) : (
@@ -168,9 +168,9 @@ export function SecurityTab() {
         {/* FA-8: مراقبة الهاتف الحقيقي */}
         <div className="rounded-xl border border-primary/30 bg-primary/5 p-4 space-y-2.5">
           <h4 className="text-[13px] font-bold flex items-center gap-2">
-            <span className={cn("h-2 w-2 rounded-full", phoneOnline ? "bg-emerald-500 animate-pulse" : "bg-zinc-400")} />
+            <span className={cn("h-2 w-2 rounded-full", phoneOnline ? "bg-success animate-pulse" : "bg-zinc-400")} />
             هاتفك الحقيقي — وضع المراقبة
-            {realCam?.watch && <Badge className="rounded-full bg-red-500 text-white text-[9px]">يراقب الآن</Badge>}
+            {realCam?.watch && <Badge className="rounded-full bg-destructive text-white text-[9px]">يراقب الآن</Badge>}
           </h4>
           {phoneOnline ? (
             <>
@@ -200,7 +200,7 @@ export function SecurityTab() {
           <div>
             <div className="flex items-center justify-between text-[11px] mb-1.5">
               <span className="text-muted-foreground">مستوى النشاط الحالي</span>
-              <span className={cn("font-bold tabular-nums", sec.level >= 35 ? "text-red-500" : sec.level >= 15 ? "text-amber-500" : "text-emerald-500")}>
+              <span className={cn("font-bold tabular-nums", sec.level >= 35 ? "text-destructive" : sec.level >= 15 ? "text-warning" : "text-success")}>
                 {sec.level}%
               </span>
             </div>
@@ -222,8 +222,8 @@ export function SecurityTab() {
         {/* سجل تنبيهات الحركة */}
         <div className="rounded-xl border bg-card p-4">
           <h4 className="text-[13px] font-bold flex items-center gap-2 mb-2.5">
-            <AlertTriangle className="w-4 h-4 text-amber-500" /> تنبيهات الحركة
-            {alerts.length > 0 && <Badge className="rounded-full bg-amber-500 text-white text-[10px]">{alerts.length}</Badge>}
+            <AlertTriangle className="w-4 h-4 text-warning" /> تنبيهات الحركة
+            {alerts.length > 0 && <Badge className="rounded-full bg-warning text-white text-[10px]">{alerts.length}</Badge>}
           </h4>
           {alerts.length === 0 ? (
             <p className="text-[11px] text-muted-foreground py-3 text-center">
@@ -232,8 +232,8 @@ export function SecurityTab() {
           ) : (
             <ul className="space-y-2 max-h-52 overflow-y-auto pe-1">
               {alerts.map((a) => (
-                <li key={a.id} className="flex items-start gap-2 rounded-lg bg-amber-500/10 border border-amber-500/30 px-2.5 py-2">
-                  <AlertTriangle className="w-3.5 h-3.5 text-amber-500 shrink-0 mt-0.5" />
+                <li key={a.id} className="flex items-start gap-2 rounded-lg bg-warning/10 border border-warning/30 px-2.5 py-2">
+                  <AlertTriangle className="w-3.5 h-3.5 text-warning shrink-0 mt-0.5" />
                   <div className="min-w-0">
                     <p className="text-[11px] font-medium leading-snug">{a.text}</p>
                     <p className="text-[9px] text-muted-foreground mt-0.5 tabular-nums">

@@ -37,7 +37,7 @@ export function RealPhoneAudio({ kind }: { kind: "baby" | "mic" }) {
         <Smartphone className="w-3.5 h-3.5 text-primary" />
         <p className="text-[11px] font-bold">{title}</p>
         {stream && (
-          <Badge className="rounded-full bg-emerald-500 hover:bg-emerald-500 text-white text-[9px] ms-auto">
+          <Badge className="rounded-full bg-success hover:bg-success text-white text-[9px] ms-auto">
             قناة WebRTC حية
           </Badge>
         )}

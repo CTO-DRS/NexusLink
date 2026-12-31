@@ -38,8 +38,8 @@ export function PhoneMirror() {
       <div className="flex items-center justify-between px-3 pt-2 text-[9px] text-white/80 font-mono" dir="ltr">
         <span>{hh}:{mm}</span>
         <div className="flex items-center gap-1">
-          {qs.hotspot && <span className="w-1.5 h-1.5 rounded-full bg-teal-400" />}
-          <BatteryCharging className="w-3 h-3 text-emerald-400" />
+          {qs.hotspot && <span className="w-1.5 h-1.5 rounded-full bg-primary" />}
+          <BatteryCharging className="w-3 h-3 text-success" />
           {/* G2/P0: نسبة البطارية من المقاييس الحقيقية/العرض فقط — لا رقم ثابت */}
           {battery != null && <span>{battery}</span>}
         </div>
@@ -62,7 +62,7 @@ export function PhoneMirror() {
 
       {/* منارة القرب */}
       <div className="flex items-center gap-2 px-3 pb-2.5">
-        <Smartphone className={cn("w-3 h-3", phoneOnline ? "text-emerald-400" : "text-zinc-600")} />
+        <Smartphone className={cn("w-3 h-3", phoneOnline ? "text-success" : "text-zinc-600")} />
         <span className="text-[9px] text-white/50 flex-1">
           {phoneOnline ? "هاتفك الحقيقي يبث المنارة" : simMode && targetDeviceId === "galaxy-s24" ? "Galaxy-S24 · منارة المحاكاة" : "لا هاتف متصل"}
         </span>
@@ -88,7 +88,7 @@ function HomeScreen({ hh, mm, nextAlarm, tiles, brightness }: {
       </div>
       {nextAlarm && (
         <div className="mt-4 rounded-xl bg-white/8 px-2.5 py-2 flex items-center gap-2">
-          <AlarmClock className="w-3.5 h-3.5 text-teal-400 shrink-0" />
+          <AlarmClock className="w-3.5 h-3.5 text-primary shrink-0" />
           <div className="min-w-0">
             <div className="text-[10px] font-bold truncate">{nextAlarm.a.label}</div>
             <div className="text-[8.5px] text-white/40" dir="ltr">{alarmTime(nextAlarm.a)}</div>
@@ -97,7 +97,7 @@ function HomeScreen({ hh, mm, nextAlarm, tiles, brightness }: {
       )}
       <div className="mt-auto grid grid-cols-3 gap-1.5">
         {tiles.map((t, i) => (
-          <div key={i} className={cn("rounded-xl aspect-square grid place-items-center transition-colors", t.on ? "bg-teal-500/25 text-teal-300" : "bg-white/5 text-white/25")}>
+          <div key={i} className={cn("rounded-xl aspect-square grid place-items-center transition-colors", t.on ? "bg-primary/25 text-primary" : "bg-white/5 text-white/25")}>
             <t.Icon className="w-4 h-4" />
           </div>
         ))}
@@ -114,7 +114,7 @@ function HomeScreen({ hh, mm, nextAlarm, tiles, brightness }: {
 
 function RingingScreen() {
   return (
-    <div className="h-full grid place-items-center bg-red-600/90 animate-pulse">
+    <div className="h-full grid place-items-center bg-destructive/90 animate-pulse">
       <div className="text-center text-white px-3">
         <BellRing className="w-14 h-14 mx-auto mb-3 animate-bounce" />
         <div className="text-[13px] font-black">الهاتف يرن بأقصى صوت</div>
@@ -128,10 +128,10 @@ function LostScreen() {
   const { lost } = useGuard()
   return (
     <div className="h-full flex flex-col bg-zinc-900">
-      <div className="bg-amber-500 text-black text-center text-[9px] font-bold py-1">وضع الفقدان مفعّل</div>
+      <div className="bg-warning text-black text-center text-[9px] font-bold py-1">وضع الفقدان مفعّل</div>
       <div className="flex-1 grid place-items-center px-4 text-center">
         <div>
-          <ShieldAlert className="w-10 h-10 mx-auto mb-3 text-amber-400" />
+          <ShieldAlert className="w-10 h-10 mx-auto mb-3 text-warning" />
           <p className="text-[10.5px] text-white/90 leading-relaxed">{lost.message}</p>
           {lost.callback && <p className="text-[9px] text-white/50 mt-2 font-mono" dir="ltr">{lost.callback}</p>}
         </div>
@@ -146,10 +146,10 @@ function WipingScreen() {
   return (
     <div className="h-full grid place-items-center bg-black">
       <div className="text-center text-white px-4 w-full">
-        <Eraser className="w-10 h-10 mx-auto mb-2 text-red-400 animate-pulse" />
+        <Eraser className="w-10 h-10 mx-auto mb-2 text-destructive animate-pulse" />
         <div className="text-[11px] font-bold mb-2">جارٍ مسح البيانات…</div>
         <div className="h-1.5 rounded-full bg-white/10 mx-4 overflow-hidden">
-          <div className="h-full bg-red-500 transition-all" style={{ width: `${wipe.progress}%` }} />
+          <div className="h-full bg-destructive transition-all" style={{ width: `${wipe.progress}%` }} />
         </div>
         <div className="text-[9px] text-white/40 mt-1" dir="ltr">{Math.round(wipe.progress)}%</div>
       </div>

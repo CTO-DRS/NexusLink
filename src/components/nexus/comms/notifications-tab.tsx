@@ -41,9 +41,9 @@ function AppIcon({ appId, appName, size = "md" }: { appId: string; appName: stri
 
 function StatusChip({ status }: { status: string }) {
   if (status === "muted")
-    return <Badge variant="outline" className="text-[10px] px-1.5 py-0 gap-1 text-amber-600 border-amber-500/40"><BellOff className="w-2.5 h-2.5" /> صامت</Badge>
+    return <Badge variant="outline" className="text-[10px] px-1.5 py-0 gap-1 text-warning border-warning/40"><BellOff className="w-2.5 h-2.5" /> صامت</Badge>
   if (status === "replied")
-    return <Badge variant="outline" className="text-[10px] px-1.5 py-0 gap-1 text-emerald-600 border-emerald-500/40"><Reply className="w-2.5 h-2.5" /> تم الرد</Badge>
+    return <Badge variant="outline" className="text-[10px] px-1.5 py-0 gap-1 text-success border-success/40"><Reply className="w-2.5 h-2.5" /> تم الرد</Badge>
   if (status === "archived")
     return <Badge variant="outline" className="text-[10px] px-1.5 py-0">مؤرشف</Badge>
   if (status === "new")
@@ -199,7 +199,7 @@ function RulesDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o: 
           {/* صامت لفترة */}
           <div>
             <div className="text-[13px] font-semibold mb-2 flex items-center gap-2">
-              <BellOff className="w-4 h-4 text-amber-500" /> وضع صامت لفترة مؤقتة
+              <BellOff className="w-4 h-4 text-warning" /> وضع صامت لفترة مؤقتة
             </div>
             <div className="flex items-center gap-2 flex-wrap">
               {QUIET_OPTIONS.map((o) => (
@@ -232,7 +232,7 @@ function RulesDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o: 
               )}
             </div>
             {quietActive && (
-              <p className="text-[11px] text-amber-600 mt-2">
+              <p className="text-[11px] text-warning mt-2">
                 الوضع الصامت مفعّل حتى {new Intl.DateTimeFormat("ar", { hour: "2-digit", minute: "2-digit" }).format(new Date(filter.quietUntil!))}
               </p>
             )}
@@ -304,7 +304,7 @@ export function NotificationsTab() {
         </span>
         <div className="ms-auto flex items-center gap-1.5">
           {quietActive && (
-            <Badge variant="outline" className="gap-1 text-amber-600 border-amber-500/40">
+            <Badge variant="outline" className="gap-1 text-warning border-warning/40">
               <BellOff className="w-3 h-3" /> صامت حتى {new Intl.DateTimeFormat("ar", { hour: "2-digit", minute: "2-digit" }).format(new Date(filter.quietUntil!))}
             </Badge>
           )}

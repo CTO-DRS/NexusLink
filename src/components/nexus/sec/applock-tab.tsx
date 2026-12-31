@@ -33,19 +33,19 @@ export function ApplockTab() {
     <div className="grid lg:grid-cols-2 gap-4">
       {/* حالة قفل الهاتف */}
       <div className="rounded-2xl border bg-card p-4 space-y-3">
-        <div className="font-bold text-sm flex items-center gap-2"><Smartphone className="w-4 h-4 text-teal-600" /> قفل التطبيق على الهاتف</div>
+        <div className="font-bold text-sm flex items-center gap-2"><Smartphone className="w-4 h-4 text-primary" /> قفل التطبيق على الهاتف</div>
         {phoneLock ? (
           <div className="space-y-2">
             <div className="flex items-center justify-between rounded-xl border px-3 py-2.5">
               <span className="text-[12px]">الحالة الآن</span>
-              <Badge variant={phoneLock.locked ? "default" : "outline"} className={phoneLock.locked ? "bg-red-600" : "bg-emerald-600"}>
+              <Badge variant={phoneLock.locked ? "default" : "outline"} className={phoneLock.locked ? "bg-destructive" : "bg-success"}>
                 {phoneLock.locked ? "مقفول" : "مفتوح"}
               </Badge>
             </div>
             <div className="flex items-center justify-between rounded-xl border px-3 py-2.5">
               <span className="text-[12px]">طرق القفل المضبوطة</span>
               <div className="flex gap-1">
-                {methodsOn.length ? methodsOn.map((m) => <Badge key={m} variant="outline" className="text-teal-600 border-teal-500/40">{m}</Badge>)
+                {methodsOn.length ? methodsOn.map((m) => <Badge key={m} variant="outline" className="text-primary border-primary/40">{m}</Badge>)
                   : <span className="text-[11px] text-muted-foreground">لم تُضبط بعد — اضبطها من صفحة الهاتف</span>}
               </div>
             </div>
@@ -59,7 +59,7 @@ export function ApplockTab() {
             الهاتف غير متصل بالقناة — افتح صفحة الهاتف لضبط PIN/النمط/البصمة
           </div>
         )}
-        <Button className="w-full rounded-xl gap-1.5 bg-red-600 hover:bg-red-700" disabled={!kexDone || locking} onClick={() => void lockPhoneNow()}>
+        <Button className="w-full rounded-xl gap-1.5 bg-destructive hover:bg-destructive" disabled={!kexDone || locking} onClick={() => void lockPhoneNow()}>
           <LockKeyhole className="w-4 h-4" /> اقفل تطبيق الهاتف الآن (أمر مشفر)
         </Button>
         <div className="text-[11px] text-muted-foreground flex items-start gap-1.5">
@@ -71,7 +71,7 @@ export function ApplockTab() {
 
       {/* قفل الكمبيوتر */}
       <div className="rounded-2xl border bg-card p-4 space-y-3">
-        <div className="font-bold text-sm flex items-center gap-2"><MonitorSmartphone className="w-4 h-4 text-teal-600" /> قفل التطبيق على الكمبيوتر</div>
+        <div className="font-bold text-sm flex items-center gap-2"><MonitorSmartphone className="w-4 h-4 text-primary" /> قفل التطبيق على الكمبيوتر</div>
         <p className="text-[12px] text-muted-foreground">
           شاشة قفل الكمبيوتر هي نفسها شاشة القرب (المرحلة 8) — تعمل بـ PIN محلي وتُفتح أيضاً
           تلقائياً عند عودة هاتفك. اضغط لتجربتها الآن، أو اتركها لقفل القرب التلقائي.
@@ -80,7 +80,7 @@ export function ApplockTab() {
           <LockKeyhole className="w-4 h-4" /> اقفل شاشة الكمبيوتر الآن
         </Button>
         <div className="rounded-xl border border-dashed p-3 space-y-1.5">
-          <div className="text-[12px] font-bold flex items-center gap-1.5"><Fingerprint className="w-4 h-4 text-teal-600" /> طبقات حماية التطبيق مجتمعة</div>
+          <div className="text-[12px] font-bold flex items-center gap-1.5"><Fingerprint className="w-4 h-4 text-primary" /> طبقات حماية التطبيق مجتمعة</div>
           <ul className="text-[11px] text-muted-foreground space-y-1 list-disc ps-4">
             <li>قفل الهاتف: PIN/نمط مبنيان بـ PBKDF2-SHA256 (150 ألف تكرار + ملح عشوائي)</li>
             <li>البصمة/الوجه: مصادقة بيومترية نظامية عبر WebAuthn (لا تُخزن أي بيانات حيوية)</li>
@@ -89,7 +89,7 @@ export function ApplockTab() {
             <li>قفل عن بُعد: أمر مشفر E2E من الكمبيوتر إلى الهاتف</li>
           </ul>
         </div>
-        <div className="flex items-center gap-1.5 text-[11px] text-emerald-600 font-bold">
+        <div className="flex items-center gap-1.5 text-[11px] text-success font-bold">
           <ShieldCheck className="w-4 h-4" /> يكتمل الاختبار عند قفل الهاتف (أو نقر «اقفل الآن» بنجاح) وأرشفة ذلك في السجل
         </div>
       </div>

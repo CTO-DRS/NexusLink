@@ -66,9 +66,9 @@ export function CallOverlay() {
 
   return (
     <div className="fixed inset-0 z-[90] grid place-items-center bg-black/60 backdrop-blur-md" role="dialog" aria-label="نافذة المكالمة">
-      <div className={`w-[min(92vw,380px)] rounded-3xl border bg-card shadow-2xl overflow-hidden ${isIncoming ? "ring-2 ring-emerald-500/60 nexus-call-pulse" : ""}`}>
+      <div className={`w-[min(92vw,380px)] rounded-3xl border bg-card shadow-2xl overflow-hidden ${isIncoming ? "ring-2 ring-success/60 nexus-call-pulse" : ""}`}>
         {/* شريط الحالة */}
-        <div className={`h-16 grid place-items-center relative ${isIncoming ? "bg-emerald-500" : "bg-primary"}`}>
+        <div className={`h-16 grid place-items-center relative ${isIncoming ? "bg-success" : "bg-primary"}`}>
           <div className="flex items-center gap-2 text-white text-[13px] font-semibold">
             {liveCall.direction === "in" ? <PhoneIncoming className="w-4 h-4" /> : <PhoneOutgoing className="w-4 h-4" />}
             {isIncoming ? "مكالمة واردة عبر الهاتف" : isRingingOut ? "جارٍ الاتصال عبر الهاتف…" : "مكالمة نشطة"}
@@ -95,13 +95,13 @@ export function CallOverlay() {
           {isIncoming && (
             <div className="flex items-center justify-center gap-8 pt-1">
               <div className="space-y-1.5">
-                <Button size="icon" className="w-14 h-14 rounded-full bg-red-500 hover:bg-red-600 shadow-lg" onClick={reject} aria-label="رفض">
+                <Button size="icon" className="w-14 h-14 rounded-full bg-destructive hover:bg-destructive shadow-lg" onClick={reject} aria-label="رفض">
                   <PhoneOff className="w-6 h-6" />
                 </Button>
                 <div className="text-[10px] text-muted-foreground">رفض</div>
               </div>
               <div className="space-y-1.5">
-                <Button size="icon" className="w-14 h-14 rounded-full bg-emerald-500 hover:bg-emerald-600 shadow-lg animate-bounce" onClick={answer} aria-label="قبول">
+                <Button size="icon" className="w-14 h-14 rounded-full bg-success hover:bg-success shadow-lg animate-bounce" onClick={answer} aria-label="قبول">
                   <Phone className="w-6 h-6" />
                 </Button>
                 <div className="text-[10px] text-muted-foreground">قبول</div>
@@ -133,7 +133,7 @@ export function CallOverlay() {
               <p className="text-[11px] text-muted-foreground">
                 {muted ? "الميكروفون مكتوم · " : ""}الصوت يُبث عبر {speaker ? "مكبر" : "سماعة"} الكمبيوتر
               </p>
-              <Button className="w-full h-12 rounded-2xl gap-2 bg-red-500 hover:bg-red-600" onClick={end}>
+              <Button className="w-full h-12 rounded-2xl gap-2 bg-destructive hover:bg-destructive" onClick={end}>
                 <PhoneOff className="w-4.5 h-4.5" /> إنهاء المكالمة
               </Button>
             </div>

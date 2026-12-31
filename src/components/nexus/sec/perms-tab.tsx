@@ -28,7 +28,7 @@ export function PermsTab() {
       {/* مصفوفة الصلاحيات */}
       <div className="rounded-2xl border bg-card p-4 space-y-2">
         <div className="font-bold text-sm flex items-center gap-2">
-          <ToggleLeft className="w-4 h-4 text-teal-600" /> صلاحية كل ميزة — لكل جهاز على حدة
+          <ToggleLeft className="w-4 h-4 text-primary" /> صلاحية كل ميزة — لكل جهاز على حدة
         </div>
         <div className="text-[11px] text-muted-foreground flex items-center gap-1.5">
           <Info className="w-3.5 h-3.5" /> الإيقاف يُنفَّذ على مصدر الميزة نفسه (الهاتف يرفض الأمر المشفر قبل تنفيذه) — ليس مجرد إخفاء واجهة
@@ -44,7 +44,7 @@ export function PermsTab() {
                   <div className="text-[10px] text-muted-foreground">{f.hint}</div>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Badge variant="outline" className={enabled ? "text-emerald-600 border-emerald-500/40" : "text-red-500 border-red-500/40"}>
+                  <Badge variant="outline" className={enabled ? "text-success border-success/40" : "text-destructive border-destructive/40"}>
                     {enabled ? "مسموح" : "موقوف"}
                   </Badge>
                   <Switch checked={enabled} onCheckedChange={(v) => toggle(f.id, v)} aria-label={`صلاحية ${f.name}`} />
@@ -60,7 +60,7 @@ export function PermsTab() {
 
       {/* اختبار الإنفاذ */}
       <div className="rounded-2xl border bg-card p-4 space-y-3">
-        <div className="font-bold text-sm flex items-center gap-2"><ShieldCheck className="w-4 h-4 text-teal-600" /> اختبار الإنفاذ الحقيقي</div>
+        <div className="font-bold text-sm flex items-center gap-2"><ShieldCheck className="w-4 h-4 text-primary" /> اختبار الإنفاذ الحقيقي</div>
         <div className="rounded-xl border border-dashed p-3 space-y-2">
           <div className="text-[12px] font-bold">1) أوقف «التحكم عن بُعد» بمفتاحه أعلاه</div>
           <div className="text-[12px] font-bold">2) اضغط هنا — الهاتف سيرفض الأمر المشفر ويرد بالرفض:</div>
@@ -76,11 +76,11 @@ export function PermsTab() {
         </div>
 
         <div className="space-y-1.5">
-          <div className="text-[12px] font-bold flex items-center gap-1.5"><ShieldBan className="w-4 h-4 text-red-500" /> أحدث حالات الرفض</div>
+          <div className="text-[12px] font-bold flex items-center gap-1.5"><ShieldBan className="w-4 h-4 text-destructive" /> أحدث حالات الرفض</div>
           {denials.length === 0 ? (
             <div className="text-[11px] text-muted-foreground bg-muted/40 rounded-xl p-3">لا رفض بعد — أوقف ميزة وأرسل أمرها لترى الإنفاذ</div>
           ) : denials.map((d) => (
-            <div key={d.id} className="rounded-xl border border-red-500/30 bg-red-500/5 px-3 py-2 text-[11px]">
+            <div key={d.id} className="rounded-xl border border-destructive/30 bg-destructive/5 px-3 py-2 text-[11px]">
               <b>{d.actor}</b> رفض «{d.detail}» · {fmtDate(d.at)}
             </div>
           ))}

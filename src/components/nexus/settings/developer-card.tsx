@@ -190,7 +190,7 @@ export function DeveloperCard() {
             type="button"
             onClick={() => setViewer(true)}
             aria-label={t("صورة المطوّر")}
-            className="relative h-24 w-24 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300"
+            className="relative h-24 w-24 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/35"
             style={{ background: theme.ring, padding: 3 }}
           >
             <span className="block h-full w-full rounded-full" style={{ background: "#161437", padding: 3 }}>
@@ -219,7 +219,7 @@ export function DeveloperCard() {
                 className="group flex flex-col items-center gap-1.5 focus-visible:outline-none"
               >
                 <span
-                  className="flex h-[46px] w-[46px] items-center justify-center rounded-full text-white transition-transform group-hover:-translate-y-0.5 group-focus-visible:ring-2 group-focus-visible:ring-indigo-300"
+                  className="flex h-[46px] w-[46px] items-center justify-center rounded-full text-white transition-transform group-hover:-translate-y-0.5 group-focus-visible:ring-2 group-focus-visible:ring-primary/35"
                   style={{ background: l.color, boxShadow: "0 0 0 1px rgba(255,255,255,.25)" }}
                 >
                   <Glyph id={l.id} />
@@ -245,7 +245,7 @@ export function DeveloperCard() {
           <div className="mt-4 flex items-center gap-2" data-testid="dev-themes" aria-label={t("مظهر البطاقة")} role="group">
             {CARD_THEMES.map((x) => (
               <button key={x.id} type="button" aria-label={t(x.label)} aria-pressed={x.id === theme.id} onClick={() => pickTheme(x.id)}
-                className="h-6 w-6 rounded-full transition-transform hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300"
+                className="h-6 w-6 rounded-full transition-transform hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/35"
                 style={{ background: x.swatch, boxShadow: x.id === theme.id ? "0 0 0 2px #0B0C24, 0 0 0 4px rgba(255,255,255,.8)" : "0 0 0 1px rgba(255,255,255,.25)" }} />
             ))}
             <button type="button" onClick={toggleAnim} aria-pressed={anim} className={`ms-2 rounded-full border px-3 py-1 text-[11px] font-medium ${anim ? "border-white/60 bg-white/20 text-white" : "border-white/20 text-white/70"}`}>

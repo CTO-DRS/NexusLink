@@ -17,9 +17,9 @@ export function HandoffBar() {
   }
 
   return (
-    <div className="rounded-2xl border border-teal-500/40 bg-teal-500/5 p-3.5" data-testid="handoff-bar">
+    <div className="rounded-2xl border border-primary/40 bg-primary/5 p-3.5" data-testid="handoff-bar">
       <div className="flex items-center gap-2 mb-2.5">
-        <Inbox className="w-4 h-4 text-teal-500" />
+        <Inbox className="w-4 h-4 text-primary" />
         <span className="text-[13px] font-bold">أكمل من حيث توقفت — روابط من هاتفك</span>
         <Badge variant="secondary" className="rounded-full text-[10px]" dir="ltr">{handoffInbox.length}</Badge>
       </div>
@@ -29,7 +29,7 @@ export function HandoffBar() {
             key={h.id}
             className="flex items-center gap-2 rounded-xl bg-background/80 border px-2.5 py-2"
           >
-            <SendToBack className="w-3.5 h-3.5 text-teal-500 shrink-0" />
+            <SendToBack className="w-3.5 h-3.5 text-primary shrink-0" />
             <div className="flex-1 min-w-0">
               {h.title ? (
                 <p className="text-[12px] font-semibold truncate">{h.title}</p>

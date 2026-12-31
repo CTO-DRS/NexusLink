@@ -101,7 +101,7 @@ export function BabyTab() {
           ? <Button variant="destructive" size="sm" className="h-8 rounded-lg text-[11px]" onClick={stopBaby}><Square className="w-3.5 h-3.5" /> إنهاء المراقبة</Button>
           : <Button size="sm" className="h-8 rounded-lg text-[11px]" onClick={() => void startBaby()}><Play className="w-3.5 h-3.5" /> بدء البث الدائم</Button>}
         {baby.enabled && (
-          <Badge className={cn("rounded-full text-white gap-1", crying ? "bg-red-500 hover:bg-red-500 animate-pulse" : "bg-emerald-500 hover:bg-emerald-500")}>
+          <Badge className={cn("rounded-full text-white gap-1", crying ? "bg-destructive hover:bg-destructive animate-pulse" : "bg-success hover:bg-success")}>
             <Ear className="w-3 h-3" /> {crying ? "بكاء!" : `يستمع · ${Math.floor(since / 60)}:${String(since % 60).padStart(2, "0")}`}
           </Badge>
         )}
@@ -120,8 +120,8 @@ export function BabyTab() {
             screenClassName="grid place-items-center"
           >
             <div className="text-center px-4">
-              <div className={cn("w-20 h-20 rounded-full mx-auto grid place-items-center mb-3 transition-all", baby.enabled ? "bg-teal-500/20" : "bg-zinc-800")}>
-                <AudioLines className={cn("w-9 h-9", baby.enabled ? "text-teal-400 animate-pulse" : "text-zinc-600")} />
+              <div className={cn("w-20 h-20 rounded-full mx-auto grid place-items-center mb-3 transition-all", baby.enabled ? "bg-primary/20" : "bg-zinc-800")}>
+                <AudioLines className={cn("w-9 h-9", baby.enabled ? "text-primary animate-pulse" : "text-zinc-600")} />
               </div>
               <p className="text-[11px] text-white/80 font-bold">مراقبة الطفل</p>
               <p className="text-[9px] text-white/50 mt-1">
@@ -163,11 +163,11 @@ export function BabyTab() {
               screenClassName="grid place-items-center"
             >
               <div className="text-center px-4 w-full">
-                <div className={cn("w-20 h-20 rounded-full mx-auto grid place-items-center mb-3", baby.enabled ? (crying ? "bg-red-500/25 animate-pulse" : "bg-emerald-500/20") : "bg-zinc-800")}>
-                  <Baby className={cn("w-9 h-9", baby.enabled ? (crying ? "text-red-400" : "text-emerald-400") : "text-zinc-600")} />
+                <div className={cn("w-20 h-20 rounded-full mx-auto grid place-items-center mb-3", baby.enabled ? (crying ? "bg-destructive/25 animate-pulse" : "bg-success/20") : "bg-zinc-800")}>
+                  <Baby className={cn("w-9 h-9", baby.enabled ? (crying ? "text-destructive" : "text-success") : "text-zinc-600")} />
                 </div>
                 {crying && (
-                  <div className="mx-3 rounded-lg bg-red-500/90 text-white text-[10px] font-bold px-2 py-1.5 mb-2 animate-pulse">
+                  <div className="mx-3 rounded-lg bg-destructive/90 text-white text-[10px] font-bold px-2 py-1.5 mb-2 animate-pulse">
                     تنبيه: الطفل يبكي! ({baby.level}%)
                   </div>
                 )}
@@ -182,7 +182,7 @@ export function BabyTab() {
               <div className="aspect-[16/7] bg-zinc-950 grid place-items-center">
                 {baby.enabled ? (
                   <div className="text-center w-full px-6">
-                    <Moon className={cn("w-10 h-10 mx-auto mb-2", crying ? "text-red-400 animate-pulse" : "text-teal-400")} />
+                    <Moon className={cn("w-10 h-10 mx-auto mb-2", crying ? "text-destructive animate-pulse" : "text-primary")} />
                     <LevelBar level={baby.level} peak={baby.peak} tone={crying ? "red" : "teal"} className="max-w-xs mx-auto" />
                     <p className="text-[10px] text-zinc-400 mt-2 tabular-nums">{crying ? "صوت مرتفع — تنبيه فعال" : "الغرفة هادئة"} · {baby.level}%</p>
                   </div>
@@ -227,7 +227,7 @@ export function BabyTab() {
       {/* تنبيهات البكاء */}
       <div className="rounded-xl border bg-card p-4">
         <h4 className="text-[13px] font-bold flex items-center gap-2 mb-2.5">
-          <AlertTriangle className="w-4 h-4 text-amber-500" /> سجل تنبيهات البكاء
+          <AlertTriangle className="w-4 h-4 text-warning" /> سجل تنبيهات البكاء
         </h4>
         {alerts.length === 0 ? (
           <p className="text-[11px] text-muted-foreground py-2 text-center">
@@ -236,8 +236,8 @@ export function BabyTab() {
         ) : (
           <ul className="space-y-2">
             {alerts.map((a) => (
-              <li key={a.id} className="flex items-start gap-2 rounded-lg bg-red-500/10 border border-red-500/30 px-2.5 py-2">
-                <AlertTriangle className="w-3.5 h-3.5 text-red-500 shrink-0 mt-0.5" />
+              <li key={a.id} className="flex items-start gap-2 rounded-lg bg-destructive/10 border border-destructive/30 px-2.5 py-2">
+                <AlertTriangle className="w-3.5 h-3.5 text-destructive shrink-0 mt-0.5" />
                 <div>
                   <p className="text-[11px] font-medium">{a.text}</p>
                   <p className="text-[9px] text-muted-foreground tabular-nums mt-0.5">{new Date(a.at).toLocaleTimeString("ar")}</p>

@@ -119,7 +119,7 @@ export function Onboarding() {
         )}
       </div>
       <p className="text-xs text-muted-foreground leading-5">{why}</p>
-      <p className="text-[11px] text-amber-600 dark:text-amber-400 leading-4">{denied}</p>
+      <p className="text-[11px] text-warning dark:text-warning leading-4">{denied}</p>
       {action && <div>{action}</div>}
     </div>
   )
@@ -205,8 +205,8 @@ export function Onboarding() {
           </div>
           <div className="space-y-2.5 text-sm max-w-xs">
             <div className="flex items-start gap-2"><QrCode className="w-4 h-4 mt-0.5 text-primary shrink-0" />{t("افتح NexusLink على الهاتف وامسح الرمز")}</div>
-            <div className="flex items-start gap-2"><CheckCircle2 className="w-4 h-4 mt-0.5 text-emerald-500 shrink-0" />{t("المفتاح لا يغادر أجهزتك أبداً")}</div>
-            <div className="flex items-start gap-2"><Sparkles className="w-4 h-4 mt-0.5 text-violet-500 shrink-0" />{t("جرّبها الآن: افتح «الهاتف الافتراضي» من الشريط السفلي وتفاعل كأنك تحمل هاتفك")}</div>
+            <div className="flex items-start gap-2"><CheckCircle2 className="w-4 h-4 mt-0.5 text-success shrink-0" />{t("المفتاح لا يغادر أجهزتك أبداً")}</div>
+            <div className="flex items-start gap-2"><Sparkles className="w-4 h-4 mt-0.5 text-primary shrink-0" />{t("جرّبها الآن: افتح «الهاتف الافتراضي» من الشريط السفلي وتفاعل كأنك تحمل هاتفك")}</div>
           </div>
         </div>
       </div>,
@@ -299,7 +299,7 @@ export function Onboarding() {
                 <ChevronLeft className="w-4 h-4 rtl:inline ltr:hidden" />
               </Button>
             ) : (
-              <Button size="sm" onClick={finish} className="gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white">
+              <Button size="sm" onClick={finish} className="gap-1.5 bg-success hover:bg-success text-white">
                 <CheckCircle2 className="w-4 h-4" /> {t("ابدأ الاستخدام")}
               </Button>
             )}

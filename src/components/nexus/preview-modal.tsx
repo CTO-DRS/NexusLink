@@ -203,7 +203,7 @@ function AudioPreview({ src, name }: { src: string; name: string }) {
 
   return (
     <div className="w-full max-w-md mx-auto p-8 text-center">
-      <div className={`w-28 h-28 mx-auto rounded-full bg-gradient-to-br from-teal-500 to-emerald-400 grid place-items-center shadow-2xl shadow-teal-500/30 ${playing ? "nexus-live" : ""}`}>
+      <div className={`w-28 h-28 mx-auto rounded-full bg-gradient-to-br from-primary to-success grid place-items-center shadow-2xl shadow-primary/30 ${playing ? "nexus-live" : ""}`}>
         <FileText className="w-12 h-12 text-white" strokeWidth={1.5} />
       </div>
       <div className="text-white font-semibold mt-4 truncate">{name}</div>
@@ -220,7 +220,7 @@ function AudioPreview({ src, name }: { src: string; name: string }) {
         <input
           type="range" min={0} max={dur || 0} step={0.1} value={t}
           onChange={(e) => { const v = Number(e.target.value); setT(v); if (ref.current) ref.current.currentTime = v }}
-          className="w-full accent-teal-400"
+          className="w-full accent-primary"
           aria-label="شريط التقدم"
         />
         <div className="flex justify-between text-[11px] text-white/60 tabular-nums">
@@ -234,7 +234,7 @@ function AudioPreview({ src, name }: { src: string; name: string }) {
         </button>
         <button
           onClick={toggle}
-          className="w-14 h-14 rounded-full bg-teal-500 hover:bg-teal-400 text-white grid place-items-center shadow-xl shadow-teal-500/40 transition-transform active:scale-95"
+          className="w-14 h-14 rounded-full bg-primary hover:bg-primary text-white grid place-items-center shadow-xl shadow-primary/40 transition-transform active:scale-95"
           aria-label={playing ? "إيقاف" : "تشغيل"}
         >
           {playing ? <Pause className="w-6 h-6" /> : <Play className="w-6 h-6 ms-0.5" />}
@@ -242,7 +242,7 @@ function AudioPreview({ src, name }: { src: string; name: string }) {
         <input
           type="range" min={0} max={1} step={0.05} value={vol}
           onChange={(e) => setVol(Number(e.target.value))}
-          className="w-20 accent-teal-400" aria-label="مستوى الصوت" dir="ltr"
+          className="w-20 accent-primary" aria-label="مستوى الصوت" dir="ltr"
         />
       </div>
     </div>
@@ -272,7 +272,7 @@ function TextPreview({ src }: { src: string }) {
     return <div className="py-16 text-white/70"><Loader2 className="w-6 h-6 animate-spin mx-auto" /></div>
   return (
     <div className="w-full p-4">
-      <pre dir="auto" className="max-h-[56vh] overflow-auto nexus-scroll rounded-xl bg-black/60 border border-white/10 p-4 text-[12.5px] leading-6 text-emerald-100/90 whitespace-pre-wrap font-mono">
+      <pre dir="auto" className="max-h-[56vh] overflow-auto nexus-scroll rounded-xl bg-black/60 border border-white/10 p-4 text-[12.5px] leading-6 text-success/90 whitespace-pre-wrap font-mono">
         {text}
       </pre>
     </div>
@@ -301,7 +301,7 @@ function ApkPreview({ path, name }: { path: string; name: string }) {
   return (
     <div className="w-full max-w-lg p-6 text-white">
       <div className="flex items-center gap-4">
-        <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-lime-500 to-emerald-500 grid place-items-center shadow-xl">
+        <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-lime-500 to-success grid place-items-center shadow-xl">
           <PackageOpen className="w-8 h-8" />
         </div>
         <div>
@@ -313,7 +313,7 @@ function ApkPreview({ path, name }: { path: string; name: string }) {
         <div className="mt-4 space-y-2 text-sm">
           <div className="flex gap-2 flex-wrap">
             <Badge variant="secondary" className="bg-white/10 text-white border-0">{info.entries} مدخل</Badge>
-            {info.hasManifest && <Badge className="bg-emerald-500/20 text-emerald-300 border-0"><Check className="w-3 h-3 me-1" />AndroidManifest سليم</Badge>}
+            {info.hasManifest && <Badge className="bg-success/20 text-success border-0"><Check className="w-3 h-3 me-1" />AndroidManifest سليم</Badge>}
           </div>
           <div className="rounded-xl bg-black/40 border border-white/10 max-h-44 overflow-auto nexus-scroll p-2.5 font-mono text-[11px] text-white/75">
             {info.files.map((f) => (
@@ -323,7 +323,7 @@ function ApkPreview({ path, name }: { path: string; name: string }) {
               </div>
             ))}
           </div>
-          <Button className="w-full bg-teal-600 hover:bg-teal-500">تثبيت على الجهاز</Button>
+          <Button className="w-full bg-primary hover:bg-primary">تثبيت على الجهاز</Button>
         </div>
       ) : (
         <div className="mt-6 text-white/60"><Loader2 className="w-5 h-5 animate-spin mx-auto" /></div>
@@ -335,8 +335,8 @@ function ApkPreview({ path, name }: { path: string; name: string }) {
 function ZipFallback({ name }: { name: string }) {
   return (
     <div className="p-8 text-center text-white">
-      <div className="w-16 h-16 mx-auto rounded-2xl bg-orange-500/20 grid place-items-center">
-        <PackageOpen className="w-8 h-8 text-orange-300" />
+      <div className="w-16 h-16 mx-auto rounded-2xl bg-warning/20 grid place-items-center">
+        <PackageOpen className="w-8 h-8 text-warning" />
       </div>
       <div className="mt-3 font-semibold">{name}</div>
       <p className="text-xs text-white/60 mt-1">

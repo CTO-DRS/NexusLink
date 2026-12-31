@@ -20,10 +20,10 @@ const ACTIONS: { id: ActionId; label: string }[] = [
 ]
 
 const BTN_STYLE: Record<BtnId, string> = {
-  A: "bg-emerald-500 border-emerald-600",
-  B: "bg-red-500 border-red-600",
-  X: "bg-sky-500 border-sky-600",
-  Y: "bg-amber-500 border-amber-600",
+  A: "bg-success border-success",
+  B: "bg-destructive border-destructive",
+  X: "bg-info border-info",
+  Y: "bg-warning border-warning",
 }
 
 function actionLabel(id: ActionId) {
@@ -127,7 +127,7 @@ export function GamepadMode() {
     <div className="flex flex-col gap-3 h-full min-h-0">
       <div className="flex items-center justify-between text-[10.5px]">
         <span className="flex items-center gap-1.5 font-bold">
-          <Gamepad2 className="w-4 h-4 text-violet-500" /> يد Nexus الافتراضية
+          <Gamepad2 className="w-4 h-4 text-primary" /> يد Nexus الافتراضية
         </span>
         <span className="flex items-center gap-1.5 font-semibold text-muted-foreground">
           <Compass className="w-3.5 h-3.5" /> توجيه بالجيروسكوب
@@ -144,13 +144,13 @@ export function GamepadMode() {
             onPointerMove={(e) => { if (touching.current) stickMove(e) }}
             onPointerUp={stickEnd}
             onPointerCancel={stickEnd}
-            className={`relative w-32 h-32 sm:w-36 sm:h-36 rounded-full border-4 bg-accent/40 touch-none select-none grid place-items-center transition-shadow ${stickActive ? "shadow-xl shadow-violet-500/25 border-violet-400/60" : ""}`}
+            className={`relative w-32 h-32 sm:w-36 sm:h-36 rounded-full border-4 bg-accent/40 touch-none select-none grid place-items-center transition-shadow ${stickActive ? "shadow-xl shadow-primary/25 border-primary/60" : ""}`}
             role="application"
             aria-label="العصا التحليلية"
           >
             <span className="absolute inset-3 rounded-full border-2 border-dashed border-border/60" />
             <span
-              className="w-14 h-14 rounded-full bg-gradient-to-br from-violet-500 to-fuchsia-600 shadow-lg shadow-violet-500/40 border-2 border-white/30 transition-transform duration-75"
+              className="w-14 h-14 rounded-full bg-gradient-to-br from-primary to-fuchsia-600 shadow-lg shadow-primary/40 border-2 border-white/30 transition-transform duration-75"
               style={{ transform: `translate(${knob.x * 34}px, ${knob.y * 34}px)` }}
             />
           </div>

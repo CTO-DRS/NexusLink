@@ -556,7 +556,7 @@ export function SettingsView() {
               </div>
             </div>
             {conflict && (
-              <div className="flex items-center gap-2 text-xs text-amber-600 dark:text-amber-400 bg-amber-500/10 rounded-xl px-3 py-2">
+              <div className="flex items-center gap-2 text-xs text-warning dark:text-warning bg-warning/10 rounded-xl px-3 py-2">
                 <AlertTriangle className="w-3.5 h-3.5" /> {conflict}
               </div>
             )}
@@ -636,7 +636,7 @@ export function SettingsView() {
                   title={t("تأكيد أمان أوامر النظام")}
                   desc={t("الإيقاف/إعادة التشغيل/الإسبات/تسجيل الخروج من الهاتف تُنفَّذ بعد عدّاد 10 ثوانٍ ظاهر في الشريط — قابل للإلغاء")}
                 />
-                <Badge className="bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30">10s</Badge>
+                <Badge className="bg-success/15 text-success dark:text-success border-success/30">10s</Badge>
               </div>
             </CardContent>
           </Card>
@@ -747,7 +747,7 @@ export function SettingsView() {
               </div>
               {/* إرشادات الدوايفور المفقودة — نص صادق لكل منصة */}
               {vcamStatus && !vcamStatus.video.ok && vcamStatus.video.guide && (
-                <div className="rounded-xl border border-amber-500/40 bg-amber-500/5 px-3 py-3 text-xs space-y-1.5">
+                <div className="rounded-xl border border-warning/40 bg-warning/5 px-3 py-3 text-xs space-y-1.5">
                   <div className="font-semibold flex items-center gap-1.5"><Camera className="w-3.5 h-3.5" /> {t(String(vcamStatus.video.guide.title ?? ""))}</div>
                   {(vcamStatus.video.guide.steps ?? []).map((s, i) => (
                     <div key={i} className="text-muted-foreground" dir="auto">{s.startsWith("http") || s.includes("sudo") || s.includes("AkVCam") || s.includes("modprobe") ? <code className="text-[10px]" dir="ltr">{s}</code> : t(s)}</div>
@@ -755,7 +755,7 @@ export function SettingsView() {
                 </div>
               )}
               {vcamStatus && !vcamStatus.audio.ok && vcamStatus.audio.guide && (
-                <div className="rounded-xl border border-amber-500/40 bg-amber-500/5 px-3 py-3 text-xs space-y-1.5">
+                <div className="rounded-xl border border-warning/40 bg-warning/5 px-3 py-3 text-xs space-y-1.5">
                   <div className="font-semibold flex items-center gap-1.5"><Mic className="w-3.5 h-3.5" /> {t(String(vcamStatus.audio.guide.title ?? ""))}</div>
                   {(vcamStatus.audio.guide.steps ?? []).map((s, i) => (
                     <div key={i} className="text-muted-foreground" dir="auto">{s.startsWith("http") ? <code className="text-[10px]" dir="ltr">{s}</code> : t(s)}</div>
@@ -983,7 +983,7 @@ export function SettingsView() {
                 auditEvents.slice(0, 50).map((ev) => (
                   <div key={ev.id} className="flex items-start gap-2 px-3 py-2 text-xs">
                     <span
-                      className={`mt-1.5 w-2 h-2 rounded-full shrink-0 ${ev.severity === "critical" ? "bg-red-500" : ev.severity === "warn" ? "bg-amber-500" : "bg-emerald-500"}`}
+                      className={`mt-1.5 w-2 h-2 rounded-full shrink-0 ${ev.severity === "critical" ? "bg-destructive" : ev.severity === "warn" ? "bg-warning" : "bg-success"}`}
                       aria-hidden
                     />
                     <div className="min-w-0 flex-1">
@@ -1508,7 +1508,7 @@ function RelayCard() {
           )}
         </div>
         {enabled && st?.pairEnabled === false && (
-          <div className="flex items-center gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 p-2 text-xs" data-relay-pair-warn>
+          <div className="flex items-center gap-2 rounded-lg border border-warning/40 bg-warning/10 p-2 text-xs" data-relay-pair-warn>
             <AlertTriangle className="w-4 h-4 shrink-0" />
             <span>{t("فعّل رمز الوصول البعيد أولًا — النفق مفتوح بلا حسم الرمز")}</span>
           </div>

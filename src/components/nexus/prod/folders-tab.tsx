@@ -53,14 +53,14 @@ function PairFolderPicker({ deviceId, value, onChange }: { deviceId: string; val
               className="w-full text-start rounded-lg px-2 py-1.5 text-[11.5px] hover:bg-accent flex items-center gap-1.5"
               onClick={() => { setCwd(d.path); onChange(d.path) }}
             >
-              <FolderOpen className="w-3.5 h-3.5 text-amber-500" />
+              <FolderOpen className="w-3.5 h-3.5 text-warning" />
               {d.name}
             </button>
           ))}
           {dirs.length === 0 && <p className="text-[10.5px] text-muted-foreground px-2 py-2">لا مجلدات فرعية</p>}
         </div>
       </ScrollArea>
-      <div className="text-[10.5px] text-violet-600 dark:text-violet-400 font-semibold truncate" dir="ltr">{value || "—"}</div>
+      <div className="text-[10.5px] text-primary dark:text-primary font-semibold truncate" dir="ltr">{value || "—"}</div>
     </div>
   )
 }
@@ -162,7 +162,7 @@ export function FoldersTab() {
             <div key={p.id} className={cn("rounded-2xl border bg-card p-4 space-y-3", !p.active && "opacity-60")}>
               <div className="flex items-start justify-between gap-2">
                 <div className="flex items-center gap-2 text-[12.5px] font-bold min-w-0">
-                  <div className={cn("w-8 h-8 rounded-xl grid place-items-center shrink-0", p.active ? "bg-violet-500/15 text-violet-600 dark:text-violet-400" : "bg-muted text-muted-foreground")}>
+                  <div className={cn("w-8 h-8 rounded-xl grid place-items-center shrink-0", p.active ? "bg-primary/15 text-primary dark:text-primary" : "bg-muted text-muted-foreground")}>
                     <FolderSync className="w-4 h-4" />
                   </div>
                   <span className="truncate font-mono dir-ltr text-[11.5px]">{p.folderA}</span>
@@ -173,7 +173,7 @@ export function FoldersTab() {
                   <Button variant="ghost" size="icon" className="w-7 h-7 rounded-lg" aria-label="مزامنة الآن" onClick={() => void runNow(p.id)} disabled={p.running || !online}>
                     {p.running ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <RefreshCcw className="w-3.5 h-3.5" />}
                   </Button>
-                  <Button variant="ghost" size="icon" className="w-7 h-7 rounded-lg text-red-500" aria-label="حذف الزوج" onClick={() => void remove(p.id)}>
+                  <Button variant="ghost" size="icon" className="w-7 h-7 rounded-lg text-destructive" aria-label="حذف الزوج" onClick={() => void remove(p.id)}>
                     <Trash2 className="w-3.5 h-3.5" />
                   </Button>
                 </div>
@@ -199,7 +199,7 @@ export function FoldersTab() {
               )}
 
               {conflicts > 0 && (
-                <div className="flex items-center gap-1.5 text-[10.5px] text-amber-600 dark:text-amber-400">
+                <div className="flex items-center gap-1.5 text-[10.5px] text-warning dark:text-warning">
                   <AlertTriangle className="w-3.5 h-3.5" />
                   {conflicts} تعارض حُلّ بالأحدث تلقائياً
                 </div>
@@ -276,7 +276,7 @@ export function FoldersTab() {
             </div>
           </div>
           <div className="flex items-center gap-2 text-[10.5px] text-muted-foreground">
-            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
+            <CheckCircle2 className="w-3.5 h-3.5 text-success" />
             بعد الإنشاء تُشغَّل مزامنة أولى فوراً وتُكرر تلقائياً كل 12 ثانية
           </div>
           <Button className="rounded-xl" disabled={busy || !foldA || !foldB} onClick={() => void createPair()}>

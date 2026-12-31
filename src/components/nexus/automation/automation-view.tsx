@@ -225,16 +225,16 @@ export function AutomationView() {
           </div>
         </div>
         <Badge variant={online ? "default" : "secondary"} className="gap-1.5" data-testid="automation-bridge-status">
-          <span className={`size-1.5 rounded-full ${online ? "bg-emerald-500 animate-pulse" : "bg-muted-foreground"}`} />
+          <span className={`size-1.5 rounded-full ${online ? "bg-success animate-pulse" : "bg-muted-foreground"}`} />
           {online ? t("المحرك متصل") : t("المحرك غير متصل")}
         </Badge>
       </div>
 
       {/* شارة التنبيهات غير المرئية (§26.ح) — أُطلقت أثناء الغياب وتنتظر الرؤية */}
       {alerts && alerts.unseen > 0 && (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-amber-500/40 bg-amber-500/10 px-3.5 py-2.5" data-testid="automation-unseen-banner">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-warning/40 bg-warning/10 px-3.5 py-2.5" data-testid="automation-unseen-banner">
           <div className="flex items-center gap-2 text-sm">
-            <BellRing className="size-4 shrink-0 text-amber-500" aria-hidden="true" />
+            <BellRing className="size-4 shrink-0 text-warning" aria-hidden="true" />
             <span className="font-semibold" data-testid="automation-unseen-badge">
               {t("تنبيهات روتين لم تُرَ")}: {alerts.unseen}
             </span>
@@ -269,7 +269,7 @@ export function AutomationView() {
 
       {/* القواعد */}
       <div className="flex items-center justify-between">
-        <h3 className="text-sm font-semibold flex items-center gap-1.5"><Sparkles className="size-4 text-violet-500" />{t("القواعد")}</h3>
+        <h3 className="text-sm font-semibold flex items-center gap-1.5"><Sparkles className="size-4 text-primary" />{t("القواعد")}</h3>
         <Button size="sm" onClick={openNew} data-testid="automation-new-rule"><Plus className="size-4" />{t("قاعدة جديدة")}</Button>
       </div>
 
@@ -293,19 +293,19 @@ export function AutomationView() {
                     <Switch checked={r.enabled} onCheckedChange={(v) => autoRuleToggle(r.id, v)} aria-label={t("تفعيل القاعدة")} />
                   </div>
                   <div className="flex flex-wrap gap-1.5 text-[11px]">
-                    <Badge variant="outline" className="gap-1 font-normal"><TIcon className="size-3 text-violet-500" />{t(TRIGGER_META[r.trigger.kind]?.label ?? r.trigger.kind)}: <span className="font-medium">{triggerSummary(r, t)}</span></Badge>
+                    <Badge variant="outline" className="gap-1 font-normal"><TIcon className="size-3 text-primary" />{t(TRIGGER_META[r.trigger.kind]?.label ?? r.trigger.kind)}: <span className="font-medium">{triggerSummary(r, t)}</span></Badge>
                     {r.trigger.and && (
                       <Badge variant="outline" className="gap-1 font-normal border-dashed" data-testid="automation-rule-and-chip">+ {t(COMPOSITE_META[r.trigger.and.kind] ?? r.trigger.and.kind)}{r.trigger.and.threshold != null ? ` (${r.trigger.and.threshold}%)` : ""}</Badge>
                     )}
                     {SUSTAINED_TRIGGER_KINDS.includes(r.trigger.kind) && (
-                      <Badge variant="outline" className="gap-1 font-normal text-sky-600 border-sky-500/40" data-testid="automation-historical-badge"><History className="size-3" />{t("تاريخي")}</Badge>
+                      <Badge variant="outline" className="gap-1 font-normal text-info border-info/40" data-testid="automation-historical-badge"><History className="size-3" />{t("تاريخي")}</Badge>
                     )}
-                    <Badge variant="outline" className="gap-1 font-normal"><AIcon className="size-3 text-emerald-500" />{t(ACTION_META[r.action.kind]?.label ?? r.action.kind)}</Badge>
+                    <Badge variant="outline" className="gap-1 font-normal"><AIcon className="size-3 text-success" />{t(ACTION_META[r.action.kind]?.label ?? r.action.kind)}</Badge>
                   </div>
                   <div className="flex items-center gap-1.5 pt-0.5">
                     <Button size="sm" variant="secondary" className="h-7 gap-1 text-xs" onClick={() => autoRuleRunNow(r.id)} data-testid="automation-run-now"><Play className="size-3" />{t("شغّل الآن")}</Button>
                     <Button size="sm" variant="ghost" className="h-7 gap-1 text-xs" onClick={() => openEdit(r)}>{t("تعديل")}</Button>
-                    <Button size="sm" variant="ghost" className="h-7 gap-1 text-xs text-red-500 hover:text-red-500" onClick={() => autoRuleDelete(r.id)} data-testid="automation-rule-delete"><Trash2 className="size-3" />{t("حذف")}</Button>
+                    <Button size="sm" variant="ghost" className="h-7 gap-1 text-xs text-destructive hover:text-destructive" onClick={() => autoRuleDelete(r.id)} data-testid="automation-rule-delete"><Trash2 className="size-3" />{t("حذف")}</Button>
                   </div>
                 </CardContent>
               </Card>
@@ -325,7 +325,7 @@ export function AutomationView() {
         <div className="space-y-1.5" data-testid="automation-log">
           {log.slice(0, 12).map((e) => (
             <div key={e.id} className="flex items-center gap-2 rounded-xl border bg-card px-3 py-2 text-xs">
-              <span className={`size-1.5 shrink-0 rounded-full ${e.ok ? "bg-emerald-500" : "bg-red-500"}`} />
+              <span className={`size-1.5 shrink-0 rounded-full ${e.ok ? "bg-success" : "bg-destructive"}`} />
               <span className="font-medium shrink-0">{e.ruleName}</span>
               <span className="text-muted-foreground truncate flex-1">{e.detail}</span>
               {e.manual && <Badge variant="secondary" className="text-[9px] px-1.5 py-0">{t("يدوي")}</Badge>}
@@ -339,17 +339,17 @@ export function AutomationView() {
       {alerts && alerts.total > 0 && (
         <>
           <div className="flex items-center justify-between pt-1">
-            <h3 className="text-sm font-semibold flex items-center gap-1.5"><DatabaseBackup className="size-4 text-amber-500" />{t("السجل الدائم للإطلاقات")}</h3>
+            <h3 className="text-sm font-semibold flex items-center gap-1.5"><DatabaseBackup className="size-4 text-warning" />{t("السجل الدائم للإطلاقات")}</h3>
             <span className="text-[11px] text-muted-foreground">{t("مرسوخ في قاعدة البيانات — آخر 200 يبقى بعد إعادة التشغيل")} · {alerts.total}</span>
           </div>
           <div className="space-y-1.5" data-testid="automation-durable-log">
             {alerts.latest.map((f) => (
               <div key={f.id} className="flex items-center gap-2 rounded-xl border px-3 py-2 text-xs" data-testid="automation-fire-row">
-                <span className={`size-1.5 shrink-0 rounded-full ${!f.seenAt ? "bg-amber-500 animate-pulse" : "bg-muted-foreground/40"}`} />
+                <span className={`size-1.5 shrink-0 rounded-full ${!f.seenAt ? "bg-warning animate-pulse" : "bg-muted-foreground/40"}`} />
                 <span className="font-medium shrink-0">{f.ruleName}</span>
                 <span className="text-muted-foreground truncate flex-1">{f.detail}</span>
                 {f.manual && <Badge variant="secondary" className="text-[9px] px-1.5 py-0">{t("يدوي")}</Badge>}
-                {!f.seenAt && <Badge variant="outline" className="shrink-0 border-amber-500/40 text-amber-600 text-[9px] px-1.5 py-0" data-testid="automation-fire-unseen">{t("لم يُرَ")}</Badge>}
+                {!f.seenAt && <Badge variant="outline" className="shrink-0 border-warning/40 text-warning text-[9px] px-1.5 py-0" data-testid="automation-fire-unseen">{t("لم يُرَ")}</Badge>}
                 <span className="text-muted-foreground shrink-0 tabular-nums">{new Date(f.at).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })}</span>
               </div>
             ))}
@@ -358,8 +358,8 @@ export function AutomationView() {
       )}
 
       {/* حدود صادقة */}
-      <Card className="border-amber-500/30 bg-amber-500/5"><CardContent className="p-3.5 text-xs text-muted-foreground space-y-1">
-        <div className="font-semibold flex items-center gap-1.5 text-amber-600"><ShieldAlert className="size-3.5" />{t("حدود الإصدار الأول")}</div>
+      <Card className="border-warning/30 bg-warning/5"><CardContent className="p-3.5 text-xs text-muted-foreground space-y-1">
+        <div className="font-semibold flex items-center gap-1.5 text-warning"><ShieldAlert className="size-3.5" />{t("حدود الإصدار الأول")}</div>
         <p>• {t("القواعد محفوظة في قاعدة البيانات وتُستعاد حرفيًا عند إعادة تشغيل الخادم — وحذف قاعدة بذرية يبقى حذفًا")}</p>
         <p>• {t("سجل التشغيل (آخر 80) يبقى في ذاكرة الجسر ويبدأ نظيفًا عند الإقلاع")}</p>
         <p>• {t("الإطلاقات نفسها مرسوخة (آخر 200) والتنبيهات غير المرئية تظهر في ملخص العودة — الإطلاق بلا واجهة مفتوحة لا يضيع، وإيقاف عملية الخادم يوقف الالتقاط")}</p>
@@ -475,12 +475,12 @@ export function AutomationView() {
                         {testing ? t("جارٍ فحص التاريخ…") : t("فحص التاريخ الآن")}
                       </Button>
                       {testStale && (
-                        <Badge variant="outline" className="text-[9px] px-1.5 py-0 border-amber-500/40 text-amber-600" data-testid="automation-test-stale">{t("نتيجة لضبط سابق — أعد الفحص")}</Badge>
+                        <Badge variant="outline" className="text-[9px] px-1.5 py-0 border-warning/40 text-warning" data-testid="automation-test-stale">{t("نتيجة لضبط سابق — أعد الفحص")}</Badge>
                       )}
                     </div>
                     {testResult && testResult.ok && (
-                      <div className={`rounded-lg border px-2.5 py-2 space-y-1 ${testResult.satisfied ? "border-emerald-500/40 bg-emerald-500/5" : "border-amber-500/40 bg-amber-500/5"}`} data-testid="automation-test-result">
-                        <div className={`text-xs font-semibold flex items-center gap-1.5 ${testResult.satisfied ? "text-emerald-600" : "text-amber-600"}`} data-testid="automation-test-verdict">
+                      <div className={`rounded-lg border px-2.5 py-2 space-y-1 ${testResult.satisfied ? "border-success/40 bg-success/5" : "border-warning/40 bg-warning/5"}`} data-testid="automation-test-result">
+                        <div className={`text-xs font-semibold flex items-center gap-1.5 ${testResult.satisfied ? "text-success" : "text-warning"}`} data-testid="automation-test-verdict">
                           {testResult.satisfied ? <CheckCircle2 className="size-3.5" /> : <AlertTriangle className="size-3.5" />}
                           {testResult.satisfied ? t("التاريخ يستوفي الشرط الآن") : t("التاريخ لا يستوفي الشرط بعد")}
                         </div>
@@ -494,7 +494,7 @@ export function AutomationView() {
                       </div>
                     )}
                     {testResult && !testResult.ok && (
-                      <div className="rounded-lg border border-red-500/40 bg-red-500/5 px-2.5 py-2 text-xs text-red-600" data-testid="automation-test-error">{testResult.error}</div>
+                      <div className="rounded-lg border border-destructive/40 bg-destructive/5 px-2.5 py-2 text-xs text-destructive" data-testid="automation-test-error">{testResult.error}</div>
                     )}
                     <p className="text-[10px] text-muted-foreground">{t("الفحص قراءة محضة من التاريخ الحالي — بلا أي أثر")}</p>
                   </div>

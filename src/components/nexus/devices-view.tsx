@@ -70,13 +70,13 @@ function DeviceCard({ d }: { d: NexusDevice }) {
 
   return (
     <Card className={`relative overflow-hidden transition-all hover:shadow-lg ${online ? "border-primary/30" : "opacity-80"}`}>
-      {online && <div className="absolute inset-x-0 top-0 h-0.5 bg-gradient-to-l from-emerald-400 via-teal-500 to-emerald-400" />}
+      {online && <div className="absolute inset-x-0 top-0 h-0.5 bg-gradient-to-l from-success via-primary to-success" />}
       <CardContent className="p-5 space-y-4">
         <div className="flex items-start justify-between">
           <div className="flex items-center gap-3">
             <div className={`relative w-12 h-12 rounded-2xl grid place-items-center ${online ? "bg-primary/12 text-primary" : "bg-muted text-muted-foreground"}`}>
               <DeviceIcon kind={d.kind} />
-              <span className={`absolute -bottom-0.5 -end-0.5 w-3.5 h-3.5 rounded-full border-2 border-card ${online ? "bg-emerald-500 nexus-live" : "bg-zinc-400"}`} />
+              <span className={`absolute -bottom-0.5 -end-0.5 w-3.5 h-3.5 rounded-full border-2 border-card ${online ? "bg-success nexus-live" : "bg-zinc-400"}`} />
             </div>
             <div>
               <div className="font-bold">{d.name}</div>
@@ -105,7 +105,7 @@ function DeviceCard({ d }: { d: NexusDevice }) {
         </div>
 
         <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
-          <ShieldCheck className="w-3.5 h-3.5 text-teal-500" />
+          <ShieldCheck className="w-3.5 h-3.5 text-primary" />
           موثوق · مقترن منذ {Math.max(0, Math.round(((now ?? 0) - d.pairedAt) / 864e5))} يوماً · نبض Nexus Protocol نشط
         </div>
 
@@ -220,7 +220,7 @@ function PairDialog() {
                 {loading ? "جارٍ تبادل المفاتيح…" : "لقد مسحت الرمز — تأكيد الاقتران"}
               </Button>
             ) : (
-              <div className="rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-sm font-medium text-center py-3">
+              <div className="rounded-xl bg-success/10 text-success dark:text-success text-sm font-medium text-center py-3">
                 تم الاقتران وتشفير القناة بنجاح (TLS + E2E)
               </div>
             )}

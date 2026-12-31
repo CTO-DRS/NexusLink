@@ -105,7 +105,7 @@ export function DashboardTab() {
           >
             <MonitorSmartphone className="w-3.5 h-3.5" />
             {d.name}
-            <span className={cn("w-1.5 h-1.5 rounded-full", d.state === "connected" ? "bg-emerald-400" : "bg-zinc-400")} />
+            <span className={cn("w-1.5 h-1.5 rounded-full", d.state === "connected" ? "bg-success" : "bg-zinc-400")} />
           </button>
         ))}
       </div>

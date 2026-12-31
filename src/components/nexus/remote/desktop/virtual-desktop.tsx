@@ -100,7 +100,7 @@ function PowerOverlay() {
         </div>
       )}
       {(power === "off" || power === "hibernating") && (
-        <span className="absolute bottom-3 end-4 w-2.5 h-2.5 rounded-full bg-red-500/80 shadow" aria-label="مؤشر الطاقة" />
+        <span className="absolute bottom-3 end-4 w-2.5 h-2.5 rounded-full bg-destructive/80 shadow" aria-label="مؤشر الطاقة" />
       )}
     </div>
   )
@@ -121,7 +121,7 @@ function Taskbar() {
 
   return (
     <div className="absolute bottom-0 inset-x-0 z-30 h-10 bg-black/45 backdrop-blur-md border-t border-white/10 flex items-center px-2 gap-1">
-      <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-teal-400 to-cyan-600 grid place-items-center shrink-0">
+      <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-primary to-info grid place-items-center shrink-0">
         <Link2 className="w-3.5 h-3.5 text-white" />
       </div>
       {(Object.keys(APP_META) as AppId[]).map((id) => {
@@ -138,18 +138,18 @@ function Taskbar() {
           >
             <Icon className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">{meta.label}</span>
-            {active && <span className="w-1 h-1 rounded-full bg-teal-300" />}
+            {active && <span className="w-1 h-1 rounded-full bg-primary/30" />}
           </button>
         )
       })}
       <div className="flex-1" />
       {zoom !== 1 && (
-        <span className="text-[9.5px] text-teal-300 font-bold px-1.5">{Math.round(zoom * 100)}%</span>
+        <span className="text-[9.5px] text-primary font-bold px-1.5">{Math.round(zoom * 100)}%</span>
       )}
       {clipboard && (
         <span className="relative" title={`حافظة: ${clipboard.text.slice(0, 24)}`}>
-          <Clipboard className="w-3.5 h-3.5 text-teal-300" />
-          <span className="absolute -top-1 -end-1 w-1.5 h-1.5 rounded-full bg-teal-300" />
+          <Clipboard className="w-3.5 h-3.5 text-primary" />
+          <span className="absolute -top-1 -end-1 w-1.5 h-1.5 rounded-full bg-primary/30" />
         </span>
       )}
       {isOn && (

@@ -72,7 +72,7 @@ export function ClipboardRemoteMode() {
       {/* الوارد من الكمبيوتر */}
       <div className="rounded-2xl border bg-card p-3 flex-1 min-h-0 flex flex-col">
         <div className="flex items-center gap-1.5 text-[11.5px] font-bold mb-2 shrink-0">
-          <ClipboardCopy className="w-4 h-4 text-amber-500" /> الوارد من الكمبيوتر
+          <ClipboardCopy className="w-4 h-4 text-warning" /> الوارد من الكمبيوتر
           {inbox.length > 0 && (
             <span className="rounded-full bg-primary/10 text-primary text-[9px] font-black px-1.5">{inbox.length}</span>
           )}
@@ -85,7 +85,7 @@ export function ClipboardRemoteMode() {
           )}
           {inbox.map((it) => (
             <div key={it.id} className="rounded-xl border bg-background/60 px-2.5 py-2 flex items-start gap-2">
-              <ArrowDownLeft className="w-3.5 h-3.5 text-emerald-500 mt-0.5 shrink-0" />
+              <ArrowDownLeft className="w-3.5 h-3.5 text-success mt-0.5 shrink-0" />
               <p className="flex-1 text-[11px] leading-relaxed break-words">{it.text}</p>
               <div className="flex flex-col items-end gap-1 shrink-0">
                 <button onClick={() => copyOut(it.text)} className="text-muted-foreground hover:text-foreground" aria-label="نسخ">

@@ -84,7 +84,7 @@ export function GalleryTab() {
         <Badge variant="outline" className="rounded-full text-[10px] gap-1">
           <Timer className="w-3 h-3" /> {gallery.slideshow?.interval ?? 5}ث/صورة
         </Badge>
-        <Button size="sm" className="h-8 rounded-lg text-[11px] bg-teal-600 hover:bg-teal-700" disabled={!photos.length} onClick={() => startSlideshow("tv")}>
+        <Button size="sm" className="h-8 rounded-lg text-[11px] bg-primary hover:bg-primary" disabled={!photos.length} onClick={() => startSlideshow("tv")}>
           <Tv className="w-3.5 h-3.5" /> عرض على Nexus-TV
         </Button>
         <Button size="sm" variant="outline" className="h-8 rounded-lg text-[11px]" disabled={!photos.length} onClick={() => startSlideshow("pc")}>

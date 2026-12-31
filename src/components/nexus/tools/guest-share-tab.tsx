@@ -115,7 +115,7 @@ export function GuestShareTab() {
         <div className="rounded-2xl border bg-card p-4 space-y-3">
           <div className="flex items-center justify-between gap-3 flex-wrap">
             <div className="flex items-center gap-2.5">
-              <div className={cn("w-9 h-9 rounded-xl grid place-items-center", st?.enabled ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400" : "bg-muted text-muted-foreground")}>
+              <div className={cn("w-9 h-9 rounded-xl grid place-items-center", st?.enabled ? "bg-success/15 text-success dark:text-success" : "bg-muted text-muted-foreground")}>
                 <Share2 className="w-4.5 h-4.5" />
               </div>
               <div className="leading-tight">
@@ -127,7 +127,7 @@ export function GuestShareTab() {
             </div>
             <div className="flex items-center gap-2">
               {st?.enabled && (
-                <Badge className="rounded-full text-[9.5px] bg-emerald-500 hover:bg-emerald-500 gap-1">
+                <Badge className="rounded-full text-[9.5px] bg-success hover:bg-success gap-1">
                   <Timer className="w-3 h-3" /> {remainText}
                 </Badge>
               )}
@@ -137,7 +137,7 @@ export function GuestShareTab() {
                 </Button>
               )}
               {st?.enabled ? (
-                <Button size="sm" variant="outline" className="rounded-xl h-8 gap-1.5 text-[11px] text-red-500 hover:text-red-600" disabled={busy} onClick={() => void act("disable")}>
+                <Button size="sm" variant="outline" className="rounded-xl h-8 gap-1.5 text-[11px] text-destructive hover:text-destructive" disabled={busy} onClick={() => void act("disable")}>
                   <Trash2 className="w-3.5 h-3.5" /> {t("إغلاق المشاركة")}
                 </Button>
               ) : (
@@ -151,17 +151,17 @@ export function GuestShareTab() {
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="text-[11px] text-muted-foreground">{t("الوضع")}:</span>
                 <div className="flex rounded-xl border overflow-hidden">
-                  <button onClick={() => setMode("drop")} className={cn("px-3 h-8 text-[11px]", mode === "drop" ? "bg-emerald-500 text-white" : "bg-background hover:bg-muted text-muted-foreground")}>
+                  <button onClick={() => setMode("drop")} className={cn("px-3 h-8 text-[11px]", mode === "drop" ? "bg-success text-white" : "bg-background hover:bg-muted text-muted-foreground")}>
                     {t("استقبال من ضيف")}
                   </button>
-                  <button onClick={() => setMode("send")} className={cn("px-3 h-8 text-[11px]", mode === "send" ? "bg-emerald-500 text-white" : "bg-background hover:bg-muted text-muted-foreground")}>
+                  <button onClick={() => setMode("send")} className={cn("px-3 h-8 text-[11px]", mode === "send" ? "bg-success text-white" : "bg-background hover:bg-muted text-muted-foreground")}>
                     {t("إرسال ملفات")}
                   </button>
                 </div>
                 <span className="text-[11px] text-muted-foreground ms-2">{t("الصلاحية")}:</span>
                 <div className="flex rounded-xl border overflow-hidden">
                   {TTL_OPTIONS.map((o) => (
-                    <button key={o.value} onClick={() => setTtl(o.value)} className={cn("px-2.5 h-8 text-[10.5px]", ttl === o.value ? "bg-emerald-500 text-white" : "bg-background hover:bg-muted text-muted-foreground")}>
+                    <button key={o.value} onClick={() => setTtl(o.value)} className={cn("px-2.5 h-8 text-[10.5px]", ttl === o.value ? "bg-success text-white" : "bg-background hover:bg-muted text-muted-foreground")}>
                       {o.label} {t("د")}
                     </button>
                   ))}
@@ -206,7 +206,7 @@ export function GuestShareTab() {
               <Badge variant="secondary" className="rounded-full text-[9.5px]">{st?.inbox?.length ?? 0}</Badge>
             </div>
             {(st?.inbox?.length ?? 0) > 0 && (
-              <Button variant="ghost" size="sm" className="h-7 rounded-lg gap-1 text-[10.5px] text-red-500 hover:text-red-600" onClick={() => void act("inbox-clear")}>
+              <Button variant="ghost" size="sm" className="h-7 rounded-lg gap-1 text-[10.5px] text-destructive hover:text-destructive" onClick={() => void act("inbox-clear")}>
                 <Trash2 className="w-3.5 h-3.5" /> {t("تفريغ الصندوق")}
               </Button>
             )}
@@ -237,7 +237,7 @@ export function GuestShareTab() {
       <aside className="space-y-3">
         <div className="rounded-2xl border bg-card p-4 space-y-2.5">
           <div className="flex items-center gap-2">
-            <Link2 className="w-4 h-4 text-emerald-500" />
+            <Link2 className="w-4 h-4 text-success" />
             <span className="text-[13px] font-bold">{t("رمز المشاركة")}</span>
           </div>
           {url ? (

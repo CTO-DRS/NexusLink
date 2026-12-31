@@ -108,7 +108,7 @@ export function PresenterMode() {
           <div className="absolute inset-0 grid place-items-center pointer-events-none">
             <p className="text-[10.5px] text-muted-foreground font-semibold">اسحب لتوجيه النقطة الحمراء على الشريحة</p>
           </div>
-          <span className="absolute left-1/2 top-1/2 w-3 h-3 rounded-full bg-red-500 nexus-laser pointer-events-none" aria-hidden />
+          <span className="absolute left-1/2 top-1/2 w-3 h-3 rounded-full bg-destructive nexus-laser pointer-events-none" aria-hidden />
         </div>
       )}
 

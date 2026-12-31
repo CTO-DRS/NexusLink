@@ -87,7 +87,7 @@ export function GuardView() {
         </div>
         <div className="flex items-center gap-1.5">
           {(ringing || lost.active) && (
-            <Badge className={cn("rounded-full text-[10px] gap-1 animate-pulse", ringing ? "bg-red-500 hover:bg-red-500" : "bg-amber-500 hover:bg-amber-500")}>
+            <Badge className={cn("rounded-full text-[10px] gap-1 animate-pulse", ringing ? "bg-destructive hover:bg-destructive" : "bg-warning hover:bg-warning")}>
               {ringing ? "الهاتف يرن الآن" : "وضع الفقدان مفعّل"}
             </Badge>
           )}
@@ -98,11 +98,11 @@ export function GuardView() {
       </div>
 
       {/* اختبار النجاح */}
-      <div className={cn("rounded-2xl border bg-card p-4", allDone && "border-emerald-500/60 bg-emerald-500/5")}>
+      <div className={cn("rounded-2xl border bg-card p-4", allDone && "border-success/60 bg-success/5")}>
         <div className="flex items-center gap-2 mb-2.5">
-          {allDone ? <CheckCircle2 className="w-4 h-4 text-emerald-500" /> : <LockKeyhole className="w-4 h-4 text-muted-foreground" />}
+          {allDone ? <CheckCircle2 className="w-4 h-4 text-success" /> : <LockKeyhole className="w-4 h-4 text-muted-foreground" />}
           <span className="text-[13px] font-bold">اختبار النجاح — إدارة كاملة وحماية تلقائية</span>
-          <Badge variant={allDone ? "default" : "outline"} className={cn("rounded-full text-[10px] ms-auto", allDone && "bg-emerald-500 hover:bg-emerald-500")}>
+          <Badge variant={allDone ? "default" : "outline"} className={cn("rounded-full text-[10px] ms-auto", allDone && "bg-success hover:bg-success")}>
             {done}/{CHECKS.length}
           </Badge>
         </div>
@@ -111,7 +111,7 @@ export function GuardView() {
             const ok = !!checks[c.key]
             return (
               <div key={c.key} className={cn("flex items-center gap-2 text-[11.5px]", !ok && "text-muted-foreground")}>
-                {ok ? <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" /> : <Circle className="w-3.5 h-3.5 text-muted-foreground/40 shrink-0" />}
+                {ok ? <CheckCircle2 className="w-3.5 h-3.5 text-success shrink-0" /> : <Circle className="w-3.5 h-3.5 text-muted-foreground/40 shrink-0" />}
                 <span className={cn(ok && "font-medium")}>{c.label}</span>
                 {c.star && <span className="text-[9px]">⭐</span>}
               </div>
@@ -119,7 +119,7 @@ export function GuardView() {
           })}
         </div>
         {allDone && (
-          <p className="text-[11.5px] text-emerald-600 dark:text-emerald-400 mt-2 font-semibold">
+          <p className="text-[11.5px] text-success dark:text-success mt-2 font-semibold">
             مكتمل! ابتعدت بهاتفك فقُفل الكمبيوتر تلقائياً، وعدت فانفتح — الحماية تعمل.
           </p>
         )}
@@ -188,7 +188,7 @@ export function GuardView() {
         <DialogContent className="max-w-sm text-center">
           <DialogHeader>
             <DialogTitle className="flex items-center justify-center gap-2 text-[16px]">
-              <PartyPopper className="w-5 h-5 text-amber-500" /> اختبار النجاح مكتمل 7/7
+              <PartyPopper className="w-5 h-5 text-warning" /> اختبار النجاح مكتمل 7/7
             </DialogTitle>
             <DialogDescription className="text-center text-[12px] leading-relaxed">
               ابتعدت بهاتفك فقُفل الكمبيوتر تلقائياً، وعادت فانفتح —

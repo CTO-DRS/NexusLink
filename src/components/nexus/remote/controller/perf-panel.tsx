@@ -14,7 +14,7 @@ function ms(v: number | null): string {
 
 function thresholdCls(v: number | null | undefined): string {
   if (v == null) return "text-muted-foreground"
-  return v < PERF_TARGET_MS ? "text-emerald-500" : v < PERF_TARGET_MS * 2 ? "text-amber-500" : "text-red-500"
+  return v < PERF_TARGET_MS ? "text-success" : v < PERF_TARGET_MS * 2 ? "text-warning" : "text-destructive"
 }
 
 /** الصف الداخلي للوحة الموسّعة — سلسلة واحدة */
@@ -53,8 +53,8 @@ export function PerfBadge({ compact = false }: { compact?: boolean }) {
           c.p95 == null
             ? "border-border text-muted-foreground"
             : stats.pass
-              ? "border-emerald-500/40 bg-emerald-500/10"
-              : "border-amber-500/40 bg-amber-500/10"
+              ? "border-success/40 bg-success/10"
+              : "border-warning/40 bg-warning/10"
         }`}
       >
         <Activity className="w-2.5 h-2.5" />
@@ -75,7 +75,7 @@ export function PerfBadge({ compact = false }: { compact?: boolean }) {
           <SeriesRow label="نبض القناة" s={stats.ping} />
           <p className="mt-1.5 text-[8.5px] leading-relaxed text-muted-foreground border-t pt-1.5">
             العتبة التعاقدية: استجابة تحكم p95 &lt; {PERF_TARGET_MS}ms داخل الشبكة المحلية (M1.3) —{" "}
-            <span className={`font-bold ${stats.pass ? "text-emerald-500" : "text-amber-500"}`}>
+            <span className={`font-bold ${stats.pass ? "text-success" : "text-warning"}`}>
               {stats.pass ? "مستوفاة ✓" : c.p95 == null ? "بانتظار عينات" : "تجاوزت"}
             </span>
             {" "}— القياس ذهاب-إياب حقيقي عبر البوابة والمرحّل حتى تطبيق الجسر (عقد §29).

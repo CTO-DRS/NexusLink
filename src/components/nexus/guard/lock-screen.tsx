@@ -61,7 +61,7 @@ function LockInner({ reason, prox }: { reason: string; prox: ProxInfo }) {
   const phoneBack = prox.state === "near" && prox.enabled
 
   return (
-    <div className="fixed inset-0 z-[200] bg-gradient-to-br from-zinc-950 via-zinc-900 to-teal-950/60 flex flex-col items-center justify-center select-none" role="dialog" aria-label="شاشة قفل الكمبيوتر">
+    <div className="fixed inset-0 z-[200] bg-gradient-to-br from-zinc-950 via-zinc-900 to-primary/60 flex flex-col items-center justify-center select-none" role="dialog" aria-label="شاشة قفل الكمبيوتر">
       {/* الساعة */}
       <div className="text-center mb-8">
         <div className="text-[64px] font-black text-white leading-none tracking-tight" dir="ltr">
@@ -74,13 +74,13 @@ function LockInner({ reason, prox }: { reason: string; prox: ProxInfo }) {
 
       {/* سبب القفل */}
       <div className="rounded-2xl bg-white/5 border border-white/10 px-5 py-3.5 text-center max-w-sm mb-6 backdrop-blur">
-        <div className="flex items-center justify-center gap-2 text-amber-400 mb-1.5">
+        <div className="flex items-center justify-center gap-2 text-warning mb-1.5">
           <Lock className="w-4 h-4" />
           <span className="text-[12px] font-bold">NEXUS-PC مقفل</span>
         </div>
         <p className="text-white/70 text-[11.5px] leading-relaxed">{reasonText}</p>
         {phoneBack && prox.autoUnlock && (
-          <p className="text-emerald-400 text-[11px] mt-1.5 flex items-center justify-center gap-1.5">
+          <p className="text-success text-[11px] mt-1.5 flex items-center justify-center gap-1.5">
             <SignalHigh className="w-3.5 h-3.5 animate-pulse" /> عادت منارة الهاتف — جارٍ الفتح التلقائي…
           </p>
         )}
@@ -94,7 +94,7 @@ function LockInner({ reason, prox }: { reason: string; prox: ProxInfo }) {
               key={i}
               className={cn(
                 "w-3.5 h-3.5 rounded-full border-2 transition-all",
-                err ? "border-red-400 bg-red-400/60" : entry.length > i ? "border-teal-400 bg-teal-400" : "border-white/30"
+                err ? "border-destructive bg-destructive/60" : entry.length > i ? "border-primary bg-primary" : "border-white/30"
               )}
             />
           ))}

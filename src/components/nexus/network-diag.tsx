@@ -89,7 +89,7 @@ export function NetworkDiag() {
           </>
         )}
         {onlyVirtual && (
-          <p className="text-xs text-amber-600">العنوان الوحيد المتاح من VPN أو محول افتراضي — وصّل الكمبيوتر بالواي فاي نفسه الذي عليه الهاتف.</p>
+          <p className="text-xs text-warning">العنوان الوحيد المتاح من VPN أو محول افتراضي — وصّل الكمبيوتر بالواي فاي نفسه الذي عليه الهاتف.</p>
         )}
         <p className="text-xs text-muted-foreground">تأكد أن الهاتف على الواي فاي نفسه (لا بيانات الجوال ولا شبكة الضيوف).</p>
       </div>
@@ -101,7 +101,7 @@ function Row({ label, value, bad }: { label: string; value: string; bad?: boolea
   return (
     <div className="flex items-center justify-between gap-3">
       <span className="text-muted-foreground">{label}</span>
-      <span className={bad ? "text-amber-600 font-medium text-end" : "text-emerald-600 font-medium text-end"}>{value}</span>
+      <span className={bad ? "text-warning font-medium text-end" : "text-success font-medium text-end"}>{value}</span>
     </div>
   )
 }

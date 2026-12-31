@@ -20,16 +20,16 @@ export function GuardCard({ title, icon: Icon, extra, children, className, tone 
   return (
     <Card className={cn(
       "border shadow-sm",
-      tone === "danger" && "border-red-500/40 bg-red-500/[0.04]",
-      tone === "warn" && "border-amber-500/40 bg-amber-500/[0.04]",
-      tone === "ok" && "border-emerald-500/40 bg-emerald-500/[0.04]",
+      tone === "danger" && "border-destructive/40 bg-destructive/[0.04]",
+      tone === "warn" && "border-warning/40 bg-warning/[0.04]",
+      tone === "ok" && "border-success/40 bg-success/[0.04]",
       className
     )}>
       <CardContent className="p-4 sm:p-5 space-y-3.5">
         <div className="flex items-center gap-2">
           <div className={cn(
             "w-8 h-8 rounded-xl grid place-items-center shrink-0",
-            tone === "danger" ? "bg-red-500/15 text-red-500" : tone === "warn" ? "bg-amber-500/15 text-amber-500" : tone === "ok" ? "bg-emerald-500/15 text-emerald-500" : "bg-primary/10 text-primary"
+            tone === "danger" ? "bg-destructive/15 text-destructive" : tone === "warn" ? "bg-warning/15 text-warning" : tone === "ok" ? "bg-success/15 text-success" : "bg-primary/10 text-primary"
           )}>
             <Icon className="w-4 h-4" />
           </div>
@@ -90,7 +90,7 @@ export function RatioRing({ value, size = 96, stroke = 9, color, label, sub }: {
 export function RssiMeter({ rssi, size = "md" }: { rssi: number | null; size?: "sm" | "md" }) {
   // -30 قوي جداً .. -90 ضعيف جداً
   const bars = rssi == null ? 0 : rssi > -50 ? 4 : rssi > -62 ? 3 : rssi > -74 ? 2 : rssi > -85 ? 1 : 0
-  const color = bars >= 3 ? "bg-emerald-500" : bars === 2 ? "bg-amber-500" : "bg-red-500"
+  const color = bars >= 3 ? "bg-success" : bars === 2 ? "bg-warning" : "bg-destructive"
   const h = size === "md" ? ["h-2.5", "h-4", "h-5.5", "h-7"] : ["h-1.5", "h-2.5", "h-3.5", "h-4.5"]
   return (
     <div className="flex items-end gap-0.5" title={rssi == null ? "لا منارة" : `${Math.round(rssi)} dBm`}>
@@ -108,14 +108,14 @@ export function RssiMeter({ rssi, size = "md" }: { rssi: number | null; size?: "
 
 /** شارة حالة القرب */
 export function ProxStateBadge({ state, leftMs }: { state: string; leftMs: number | null }) {
-  if (state === "locked") return <Badge className="bg-red-500 hover:bg-red-500 rounded-full gap-1 text-[10px]">مقفل</Badge>
+  if (state === "locked") return <Badge className="bg-destructive hover:bg-destructive rounded-full gap-1 text-[10px]">مقفل</Badge>
   if (state === "grace") return (
-    <Badge className="bg-amber-500 hover:bg-amber-500 rounded-full gap-1 text-[10px] animate-pulse">
+    <Badge className="bg-warning hover:bg-warning rounded-full gap-1 text-[10px] animate-pulse">
       عد تنازلي {leftMs != null ? `${Math.ceil(leftMs / 1000)}ث` : ""}
     </Badge>
   )
   if (state === "disabled") return <Badge variant="outline" className="rounded-full text-[10px]">متوقف</Badge>
-  return <Badge variant="outline" className="rounded-full gap-1 text-[10px] border-emerald-500/50 text-emerald-600 dark:text-emerald-400">قريب</Badge>
+  return <Badge variant="outline" className="rounded-full gap-1 text-[10px] border-success/50 text-success dark:text-success">قريب</Badge>
 }
 
 /** سجل أحداث الحماية */
@@ -129,7 +129,7 @@ export function LogList({ logs, max = 40 }: { logs: GuardLog[]; max?: number }) 
         <div key={l.id} className="flex items-start gap-2 text-[11.5px] py-1 border-b last:border-0 border-border/40">
           <span className={cn(
             "mt-1 w-1.5 h-1.5 rounded-full shrink-0",
-            l.kind === "ok" ? "bg-emerald-500" : l.kind === "warn" ? "bg-red-500" : l.kind === "in" ? "bg-primary" : "bg-muted-foreground/50"
+            l.kind === "ok" ? "bg-success" : l.kind === "warn" ? "bg-destructive" : l.kind === "in" ? "bg-primary" : "bg-muted-foreground/50"
           )} />
           <span className="flex-1 leading-relaxed">{l.text}</span>
           <span className="text-[9px] text-muted-foreground shrink-0 font-mono">{fmtDate(l.at).split("،").pop()}</span>

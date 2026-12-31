@@ -32,12 +32,12 @@ const MODES: { id: RcMode; label: string; icon: typeof Move }[] = [
 ]
 
 const POWER_BADGE: Record<string, { text: string; cls: string }> = {
-  on: { text: "يعمل", cls: "bg-emerald-500/15 text-emerald-600 border-emerald-500/30" },
-  "shutting-down": { text: "جارٍ الإيقاف", cls: "bg-amber-500/15 text-amber-600 border-amber-500/30" },
-  off: { text: "مطفأ", cls: "bg-red-500/15 text-red-600 border-red-500/30" },
-  booting: { text: "إقلاع", cls: "bg-sky-500/15 text-sky-600 border-sky-500/30" },
-  sleeping: { text: "سكون", cls: "bg-indigo-500/15 text-indigo-500 border-indigo-500/30" },
-  hibernating: { text: "إسبات", cls: "bg-indigo-500/15 text-indigo-500 border-indigo-500/30" },
+  on: { text: "يعمل", cls: "bg-success/15 text-success border-success/30" },
+  "shutting-down": { text: "جارٍ الإيقاف", cls: "bg-warning/15 text-warning border-warning/30" },
+  off: { text: "مطفأ", cls: "bg-destructive/15 text-destructive border-destructive/30" },
+  booting: { text: "إقلاع", cls: "bg-info/15 text-info border-info/30" },
+  sleeping: { text: "سكون", cls: "bg-primary/15 text-primary border-primary/30" },
+  hibernating: { text: "إسبات", cls: "bg-primary/15 text-primary border-primary/30" },
   locked: { text: "مقفل", cls: "bg-zinc-500/15 text-zinc-500 border-zinc-500/30" },
 }
 
@@ -63,7 +63,7 @@ export function ControllerShell({ standalone = false }: { standalone?: boolean }
           <span className={`text-[9px] font-bold rounded-full border px-2 py-0.5 ${badge.cls}`}>{badge.text}</span>
         )}
         <span className="flex items-center gap-1 text-[9px] text-muted-foreground shrink-0">
-          {online ? <Wifi className="w-3 h-3 text-emerald-500" /> : <WifiOff className="w-3 h-3 text-red-400" />}
+          {online ? <Wifi className="w-3 h-3 text-success" /> : <WifiOff className="w-3 h-3 text-destructive" />}
           {latency != null && <span className="tabular-nums" dir="ltr">{latency}ms</span>}
         </span>
         {/* PERF (عقد §29) — شارة الأداء الحية: p95 تحكم + لوحة موسّعة عند اللمس */}
