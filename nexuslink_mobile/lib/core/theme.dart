@@ -7,43 +7,51 @@ class NexusColors {
   NexusColors._();
 
   // ---- Light (من :root في globals.css) ----
-  static const Color lightBackground = Color(0xFFF4FAF8);
-  static const Color lightForeground = Color(0xFF0F1D1E);
+  static const Color lightBackground = Color(0xFFF6F7FA);
+  static const Color lightForeground = Color(0xFF12161F);
   static const Color lightCard = Color(0xFFFFFFFF);
-  static const Color lightPrimary = Color(0xFF009B8F);
+  static const Color lightPrimary = Color(0xFF4163E4);
   static const Color lightPrimaryFg = Color(0xFFFCFCFC);
-  static const Color lightSecondary = Color(0xFFE8F3F0);
-  static const Color lightSecondaryFg = Color(0xFF1B3234);
-  static const Color lightMuted = Color(0xFFE8F3F0);
-  static const Color lightMutedFg = Color(0xFF566768);
-  static const Color lightAccent = Color(0xFFD7F2EC);
-  static const Color lightAccentFg = Color(0xFF144340);
-  static const Color lightDestructive = Color(0xFFDC252F);
-  static const Color lightBorder = Color(0xFFD6E1DE);
-  static const Color lightInput = Color(0xFFD6E1DE);
-  static const Color lightRing = Color(0xFF009B8F);
+  static const Color lightSecondary = Color(0xFFECEEF5);
+  static const Color lightSecondaryFg = Color(0xFF262D42);
+  static const Color lightMuted = Color(0xFFEEF0F4);
+  static const Color lightMutedFg = Color(0xFF5F636F);
+  static const Color lightAccent = Color(0xFFE2EBFF);
+  static const Color lightAccentFg = Color(0xFF203378);
+  static const Color lightDestructive = Color(0xFFDB2B33);
+  static const Color lightBorder = Color(0xFFDFE1E7);
+  static const Color lightInput = Color(0xFFDBDEE5);
+  static const Color lightRing = Color(0xFF4163E4);
 
   // ---- Dark (من .dark في globals.css) ----
-  static const Color darkBackground = Color(0xFF081114);
-  static const Color darkForeground = Color(0xFFE9F0EF);
-  static const Color darkCard = Color(0xFF101C1F);
-  static const Color darkPopover = Color(0xFF121E21);
-  static const Color darkPrimary = Color(0xFF2EB5A4);
-  static const Color darkPrimaryFg = Color(0xFF040F13);
-  static const Color darkSecondary = Color(0xFF1B292D);
-  static const Color darkSecondaryFg = Color(0xFFE9F0EF);
-  static const Color darkMuted = Color(0xFF1B292D);
-  static const Color darkMutedFg = Color(0xFF8E9B9C);
-  static const Color darkAccent = Color(0xFF1B3234);
-  static const Color darkAccentFg = Color(0xFFE9F0EF);
-  static const Color darkDestructive = Color(0xFFED5350);
-  static const Color darkBorder = Color(0x1AFFFFFF); // 10% white
-  static const Color darkInput = Color(0x24FFFFFF); // 14% white
-  static const Color darkRing = Color(0xFF2EB5A4);
+  static const Color darkBackground = Color(0xFF0A0C13);
+  static const Color darkForeground = Color(0xFFEDEEF3);
+  static const Color darkCard = Color(0xFF141720);
+  static const Color darkPopover = Color(0xFF181B25);
+  static const Color darkPrimary = Color(0xFF7197FF);
+  static const Color darkPrimaryFg = Color(0xFF080B14);
+  static const Color darkSecondary = Color(0xFF20242E);
+  static const Color darkSecondaryFg = Color(0xFFEDEEF3);
+  static const Color darkMuted = Color(0xFF20242E);
+  static const Color darkMutedFg = Color(0xFF9B9EA8);
+  static const Color darkAccent = Color(0xFF212A44);
+  static const Color darkAccentFg = Color(0xFFEDEEF3);
+  static const Color darkDestructive = Color(0xFFF05653);
+  static const Color darkBorder = Color(0x17FFFFFF); // 9% white
+  static const Color darkInput = Color(0x21FFFFFF); // 13% white
+  static const Color darkRing = Color(0xFF7197FF);
+
+  // ---- ألوان الحالة الدلالية (هوية 2027 — المرحلة 2) ----
+  static const Color lightSuccess = Color(0xFF0FA05C);
+  static const Color lightWarning = Color(0xFFE99B2A);
+  static const Color lightInfo = Color(0xFF0093C5);
+  static const Color darkSuccess = Color(0xFF43C07A);
+  static const Color darkWarning = Color(0xFFF2AF48);
+  static const Color darkInfo = Color(0xFF43B2E1);
 }
 
-/// نصف القطر الموحد: --radius: 0.75rem → 12px (المكوّنات الكبيرة).
-const double kRadius = 12;
+/// نصف القطر الموحد: --radius: 1rem → 16px (هوية 2027).
+const double kRadius = 16;
 
 class NexusTheme {
   NexusTheme._();
