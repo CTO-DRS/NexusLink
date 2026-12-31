@@ -1,12 +1,3 @@
-// NexusLink — فحص جاهزية السيرفر (للتطبيقات المضمّنة: سطح المكتب/الوكيل)
-// GET /api/health → 200 {ok, proto, ts, uptime} — بلا آثار جانبية، بلا مصادقة (نمط الجسور).
+// واجهة Next الرقيقة §53 — المعالج في القلب ويُخدم منه وحده أيضًا.
 export const dynamic = "force-dynamic"
-
-export async function GET() {
-  return Response.json({
-    ok: true,
-    proto: "Nexus/1.2",
-    ts: Date.now(),
-    uptime: process.uptime(),
-  })
-}
+export { GET } from "@/lib/nexus/api/health"

@@ -1,14 +1,3 @@
-// تشغيل جسر الحماية (idempotent) — يُستدعى من الصفحات عند الإقلاع
-import { ensureGuardBridge } from "@/lib/nexus/guard-bridge"
-
+// واجهة Next الرقيقة §53 — المعالج في القلب ويُخدم منه وحده أيضًا.
 export const dynamic = "force-dynamic"
-
-export async function GET() {
-  const status = ensureGuardBridge()
-  return Response.json({ ok: true, ...status })
-}
-
-export async function POST() {
-  const status = ensureGuardBridge()
-  return Response.json({ ok: true, ...status })
-}
+export { GET, POST } from "@/lib/nexus/api/guard/boot"

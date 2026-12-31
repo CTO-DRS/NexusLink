@@ -1,14 +1,3 @@
-// تشغيل جسر التحكم عن بُعد (idempotent) — يُستدعى من الصفحتين عند الإقلاع
-import { ensureRemoteBridge } from "@/lib/nexus/remote-bridge"
-
+// واجهة Next الرقيقة §53 — المعالج في القلب ويُخدم منه وحده أيضًا.
 export const dynamic = "force-dynamic"
-
-export async function GET() {
-  const status = ensureRemoteBridge()
-  return Response.json({ ok: true, ...status })
-}
-
-export async function POST() {
-  const status = ensureRemoteBridge()
-  return Response.json({ ok: true, ...status })
-}
+export { GET, POST } from "@/lib/nexus/api/remote/boot"
