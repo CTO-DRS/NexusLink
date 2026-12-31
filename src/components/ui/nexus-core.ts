@@ -94,3 +94,200 @@ export function mergeSlotProps(
   }
   return merged;
 }
+
+// --- Tabs keyboard model (WAI-ARIA tabs pattern, RTL-aware) ---
+
+/**
+ * Index a tab key press moves focus to, or null when the key is not a
+ * tab-navigation key. Horizontal arrows follow reading direction:
+ * in RTL ArrowLeft advances. Home/End jump to the ends.
+ */
+export function tabsNextIndex(
+  current: number,
+  count: number,
+  key: string,
+  dir: "ltr" | "rtl" = "ltr",
+  orientation: "horizontal" | "vertical" = "horizontal",
+  loop = true,
+): number | null {
+  if (count <= 0) return null;
+  if (key === "Home") return 0;
+  if (key === "End") return count - 1;
+  let delta = 0;
+  if (orientation === "vertical") {
+    if (key === "ArrowDown") delta = 1;
+    else if (key === "ArrowUp") delta = -1;
+  } else if (key === "ArrowRight") {
+    delta = dir === "rtl" ? -1 : 1;
+  } else if (key === "ArrowLeft") {
+    delta = dir === "rtl" ? 1 : -1;
+  }
+  if (delta === 0) return null;
+  const next = current + delta;
+  if (loop) return ((next % count) + count) % count;
+  return Math.min(count - 1, Math.max(0, next));
+}
+
+// --- Slider value model ---
+
+function sliderDecimals(step: number): number {
+  const text = String(step);
+  const dot = text.indexOf(".");
+  return dot === -1 ? 0 : text.length - dot - 1;
+}
+
+/** Clamp to [min,max] and snap to step, free of float dust. */
+export function sliderSnap(
+  value: number,
+  min: number,
+  max: number,
+  step = 1,
+): number {
+  const safeStep = Number.isFinite(step) && step > 0 ? step : 1;
+  const clamped = Math.min(max, Math.max(min, value));
+  const snapped = min + Math.round((clamped - min) / safeStep) * safeStep;
+  const bounded = Math.min(max, Math.max(min, snapped));
+  return Number(bounded.toFixed(Math.max(sliderDecimals(safeStep), sliderDecimals(min))));
+}
+
+export function sliderPercent(value: number, min: number, max: number): number {
+  if (!(max > min)) return 0;
+  return Math.min(100, Math.max(0, ((value - min) / (max - min)) * 100));
+}
+
+/**
+ * Value at a pointer ratio (0 at inline-start/bottom, 1 at the far
+ * end). Inverted flips the axis; RTL is folded into the ratio by the
+ * caller measuring from the inline-start edge.
+ */
+export function sliderValueFromRatio(
+  ratio: number,
+  min: number,
+  max: number,
+  step = 1,
+  inverted = false,
+): number {
+  const r = Math.min(1, Math.max(0, ratio));
+  const effective = inverted ? 1 - r : r;
+  return sliderSnap(min + effective * (max - min), min, max, step);
+}
+
+/** Keyboard value for a thumb, or null for non-slider keys. */
+export function sliderKeyboardValue(
+  value: number,
+  key: string,
+  min: number,
+  max: number,
+  step = 1,
+  dir: "ltr" | "rtl" = "ltr",
+  orientation: "horizontal" | "vertical" = "horizontal",
+): number | null {
+  const safeStep = Number.isFinite(step) && step > 0 ? step : 1;
+  let delta: number | null = null;
+  if (key === "Home") return sliderSnap(min, min, max, safeStep);
+  if (key === "End") return sliderSnap(max, min, max, safeStep);
+  else if (key === "PageUp") delta = safeStep * 10;
+  else if (key === "PageDown") delta = -safeStep * 10;
+  else if (key === "ArrowUp" || key === "ArrowRight") {
+    delta =
+      orientation === "horizontal" && key === "ArrowRight" && dir === "rtl"
+        ? -safeStep
+        : safeStep;
+  } else if (key === "ArrowDown" || key === "ArrowLeft") {
+    delta =
+      orientation === "horizontal" && key === "ArrowLeft" && dir === "rtl"
+        ? safeStep
+        : -safeStep;
+  }
+  if (delta === null) return null;
+  return sliderSnap(value + delta, min, max, safeStep);
+}
+
+// --- Tooltip placement ---
+
+export type TooltipSide = "top" | "right" | "bottom" | "left";
+
+export interface TooltipRect {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+export interface TooltipPlacement {
+  x: number;
+  y: number;
+  side: TooltipSide;
+}
+
+const OPPOSITE: Record<TooltipSide, TooltipSide> = {
+  top: "bottom",
+  bottom: "top",
+  left: "right",
+  right: "left",
+};
+
+/**
+ * Fixed-position tooltip placement: preferred side, flipped when it
+ * would leave the viewport and the opposite side fits, then clamped
+ * inside collision padding. Align is logical for top/bottom in RTL.
+ */
+export function tooltipPlacement(
+  trigger: TooltipRect,
+  content: { width: number; height: number },
+  side: TooltipSide = "top",
+  sideOffset = 0,
+  align: "start" | "center" | "end" = "center",
+  viewport: { width: number; height: number },
+  collisionPadding = 8,
+  dir: "ltr" | "rtl" = "ltr",
+): TooltipPlacement {
+  const fits = (s: TooltipSide): boolean => {
+    if (s === "top") return trigger.y - sideOffset - content.height >= collisionPadding;
+    if (s === "bottom")
+      return trigger.y + trigger.height + sideOffset + content.height <= viewport.height - collisionPadding;
+    if (s === "left") return trigger.x - sideOffset - content.width >= collisionPadding;
+    return trigger.x + trigger.width + sideOffset + content.width <= viewport.width - collisionPadding;
+  };
+  const chosen = fits(side) || !fits(OPPOSITE[side]) ? side : OPPOSITE[side];
+  const logicalAlign =
+    dir === "rtl" && (chosen === "top" || chosen === "bottom")
+      ? align === "start"
+        ? "end"
+        : align === "end"
+          ? "start"
+          : align
+      : align;
+  let x = 0;
+  let y = 0;
+  if (chosen === "top" || chosen === "bottom") {
+    y =
+      chosen === "top"
+        ? trigger.y - sideOffset - content.height
+        : trigger.y + trigger.height + sideOffset;
+    x =
+      logicalAlign === "start"
+        ? trigger.x
+        : logicalAlign === "end"
+          ? trigger.x + trigger.width - content.width
+          : trigger.x + trigger.width / 2 - content.width / 2;
+  } else {
+    x =
+      chosen === "left"
+        ? trigger.x - sideOffset - content.width
+        : trigger.x + trigger.width + sideOffset;
+    y =
+      align === "start"
+        ? trigger.y
+        : align === "end"
+          ? trigger.y + trigger.height - content.height
+          : trigger.y + trigger.height / 2 - content.height / 2;
+  }
+  const clamp = (v: number, size: number, limit: number) =>
+    Math.min(Math.max(v, collisionPadding), Math.max(collisionPadding, limit - size - collisionPadding));
+  return {
+    x: clamp(x, content.width, viewport.width),
+    y: clamp(y, content.height, viewport.height),
+    side: chosen,
+  };
+}
