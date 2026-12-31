@@ -25,6 +25,8 @@ export interface BridgePeer {
   emit(event: string, ...args: unknown[]): void
   readonly broadcast: { emit(event: string, ...args: unknown[]): void }
   on(event: string, handler: BridgeHandler): void
+  /** قطع من جهة الجسر (جهاز محظور مثلًا) — socket.io فعلي، والمباشر تنظيف كامل */
+  disconnect(): void
   /** طلب مع ack ومهلة — socket.io أصلي؛ المباشر يرفض صراحة حتى يدعمه البروتوكول خادمًا→عميلًا */
   request(event: string, data: unknown, timeoutMs: number): Promise<unknown>
 }
@@ -103,6 +105,16 @@ export class BridgeHub {
   }): DirectPeerHandle {
     const handlers = new Map<string, BridgeHandler[]>()
     let gone = false
+    const disconnectFn = () => {
+      if (gone) return
+      gone = true
+      this.remove(opts.id)
+      const list = handlers.get("disconnect") ?? []
+      for (const h of list) {
+        try { (h as () => void)() } catch { /* تنظيف أخير */ }
+      }
+      handlers.clear()
+    }
     const peer: BridgePeer = {
       id: opts.id,
       handshake: opts.handshake,
@@ -117,6 +129,7 @@ export class BridgeHub {
         handlers.set(event, list)
       },
       request: () => Promise.reject(new Error("ack-unsupported-direct")),
+      disconnect: disconnectFn,
     }
     this.add(peer)
     return {
@@ -130,16 +143,7 @@ export class BridgeHub {
           try { (h as (...a: unknown[]) => void)(...full) } catch { /* معالج تالف لا يقتل الجلسة */ }
         }
       },
-      disconnect: () => {
-        if (gone) return
-        gone = true
-        this.remove(opts.id)
-        const list = handlers.get("disconnect") ?? []
-        for (const h of list) {
-          try { (h as () => void)() } catch { /* تنظيف أخير */ }
-        }
-        handlers.clear()
-      },
+      disconnect: disconnectFn,
     }
   }
 }
@@ -152,6 +156,7 @@ export function socketIoPeer(socket: {
   emit(event: string, ...args: unknown[]): unknown
   broadcast: { emit(event: string, ...args: unknown[]): unknown }
   on(event: string, handler: BridgeHandler): unknown
+  disconnect(close?: boolean): unknown
   timeout(ms: number): {
     emit(event: string, data: unknown, cb: (err: Error | null, res: unknown) => void): unknown
   }
@@ -167,6 +172,7 @@ export function socketIoPeer(socket: {
       else socket.broadcast.emit(event, ...args)
     } },
     on: (event, handler) => { socket.on(event, handler) },
+    disconnect: () => { socket.disconnect(true) },
     request: (event, data, timeoutMs) =>
       new Promise((resolve, reject) => {
         socket.timeout(timeoutMs).emit(event, data, (err, res) => {
