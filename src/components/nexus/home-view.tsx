@@ -1,5 +1,7 @@
 "use client"
 
+import { useEffect, useState } from "react"
+
 // NexusLink — الرئيسية (إعادة الهيكلة 2026-12-31): مركز إدارة لا مجموعة بطاقات.
 // الترتيب حسب الأولوية: حالة الربط ← ما يحتاج إجراء ← الإجراءات الأساسية ← النشاط الأخير.
 // كل رقم هنا من الحالة الحية (أجهزة/نقل/إشعارات/حماية) — لا أرقام تقديرية.
@@ -30,6 +32,18 @@ export function HomeView() {
   const lostActive = useGuard((s) => s.lost.active)
   const notifs = useComms((s) => s.notifications)
   const unreadMsgs = useComms((s) => s.conversations.reduce((a, c) => a + c.unread, 0))
+  // بداية اليوم وتفضيلات الإخفاء تُقرأ بعد التركيب (لا Date/localStorage أثناء الرسم — تطابق SSR ونقاء الرسم)
+  const [boot, setBoot] = useState<{ dayStart: number; hidden: string[] } | null>(null)
+  useEffect(() => {
+    let saved: string[] = []
+    try {
+      const v = JSON.parse(localStorage.getItem("nexus-home-hidden") || "[]") as unknown
+      if (Array.isArray(v)) saved = v.filter((x): x is string => typeof x === "string")
+    } catch {}
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- قراءة لمرة واحدة بعد التركيب
+    setBoot({ dayStart: new Date().setHours(0, 0, 0, 0), hidden: saved })
+  }, [])
+  const dayStart = boot?.dayStart ?? Number.MAX_SAFE_INTEGER
 
   const phones = devices.filter((d) => d.kind === "phone" || d.kind === "tablet")
   const live = phones.find((d) => d.state === "connected")
@@ -38,6 +52,31 @@ export function HomeView() {
   const failed = transfers.filter((x) => x.status === "error")
   const newNotifs = notifs.filter((n) => n.status === "new")
   const recent = [...transfers].slice(-5).reverse()
+  // مؤشرات اليوم (البند «رابعًا» — لوحة تحكم حقيقية): من بيانات النقل والإشعارات الفعلية
+  const todayDone = transfers.filter((x) => x.status === "done" && x.startedAt >= dayStart)
+  const todayBytes = todayDone.reduce((a, x) => a + x.totalBytes, 0)
+  const metrics: { label: string; value: string; go: () => void }[] = [
+    { label: "نُقل اليوم", value: fmtSize(todayBytes), go: () => openEntry(entry("phone", "transfers")) },
+    { label: "ملفات اليوم", value: String(todayDone.length), go: () => openEntry(entry("phone", "transfers")) },
+    { label: "إشعارات جديدة", value: String(newNotifs.length + unreadMsgs), go: () => openEntry(entry("phone", "comms")) },
+    { label: "أجهزة مقترنة", value: String(devices.length), go: () => openEntry(entry("phone", "devices")) },
+  ]
+  // تخصيص الرئيسية: إظهار/إخفاء الأقسام — يُحفظ على هذا الجهاز
+  const [override, setHidden] = useState<string[] | null>(null)
+  const hidden = override ?? boot?.hidden ?? []
+  const [customizing, setCustomizing] = useState(false)
+  const toggleBlock = (id: string) => {
+    const next = hidden.includes(id) ? hidden.filter((x) => x !== id) : [...hidden, id]
+    setHidden(next)
+    try { localStorage.setItem("nexus-home-hidden", JSON.stringify(next)) } catch {}
+  }
+  const vis = (id: string) => !hidden.includes(id)
+  const BLOCKS = [
+    { id: "todo", label: "يحتاج إجراء" },
+    { id: "metrics", label: "مؤشرات اليوم" },
+    { id: "actions", label: "إجراءات سريعة" },
+    { id: "recent", label: "النشاط الأخير" },
+  ]
 
   const todo: { icon: LucideIcon; text: string; tone: Tone; go: () => void }[] = []
   if (!phones.length) todo.push({ icon: Link2, text: "اربط هاتفك لتبدأ", tone: "primary", go: () => openEntry(entry("phone", "devices")) })
@@ -90,7 +129,7 @@ export function HomeView() {
       </section>
 
       {/* يحتاج إجراء */}
-      <Panel aria-label={t("يحتاج إجراء")} title={t("يحتاج إجراء")}>
+      {vis("todo") && <Panel aria-label={t("يحتاج إجراء")} title={t("يحتاج إجراء")}>
         {todo.length === 0 ? (
           <p className="flex items-center gap-2 text-sm py-1"><CheckCircle2 className="w-4 h-4 text-success" />{t("كل شيء على ما يرام")}</p>
         ) : (
@@ -106,17 +145,29 @@ export function HomeView() {
             ))}
           </ul>
         )}
-      </Panel>
+      </Panel>}
+
+      {/* مؤشرات اليوم */}
+      {vis("metrics") && (
+        <section aria-label={t("مؤشرات اليوم")} className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          {metrics.map((m) => (
+            <button key={m.label} onClick={m.go} className="nx-press rounded-3xl border bg-card nx-shadow-soft p-4 text-start">
+              <div className="text-2xl font-bold tabular-nums" data-no-i18n>{m.value}</div>
+              <div className="text-xs text-muted-foreground mt-0.5">{t(m.label)}</div>
+            </button>
+          ))}
+        </section>
+      )}
 
       {/* الإجراءات الأساسية */}
-      <section aria-label={t("إجراءات سريعة")} className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      {vis("actions") && <section aria-label={t("إجراءات سريعة")} className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         {actions.map((a) => (
           <ActionTile key={a.label} icon={a.icon} label={t(a.label)} hint={t(a.hint)} onClick={a.go} emphasis={a.primary} />
         ))}
-      </section>
+      </section>}
 
       {/* النشاط الأخير */}
-      <Panel
+      {vis("recent") && <Panel
         aria-label={t("النشاط الأخير")}
         title={t("النشاط الأخير")}
         actions={active.length > 0 ? <StatusPill tone="warning" live>{active.length} {t("جارٍ")}</StatusPill> : undefined}
@@ -137,7 +188,28 @@ export function HomeView() {
             ))}
           </ul>
         )}
-      </Panel>
+      </Panel>}
+
+      {/* تخصيص الرئيسية */}
+      <div className="flex flex-col items-center gap-2 pt-1">
+        <button onClick={() => setCustomizing((v) => !v)} className="text-xs text-muted-foreground hover:text-foreground underline-offset-4 hover:underline">
+          {t(customizing ? "تم" : "تخصيص الرئيسية")}
+        </button>
+        {customizing && (
+          <div className="flex flex-wrap justify-center gap-2">
+            {BLOCKS.map((b) => (
+              <button
+                key={b.id}
+                onClick={() => toggleBlock(b.id)}
+                aria-pressed={vis(b.id)}
+                className={`rounded-full border px-3 py-1 text-xs transition-colors ${vis(b.id) ? "bg-primary text-primary-foreground border-transparent" : "bg-card text-muted-foreground"}`}
+              >
+                {t(b.label)}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
     </div>
   )
 }

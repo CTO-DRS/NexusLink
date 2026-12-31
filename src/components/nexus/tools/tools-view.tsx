@@ -828,7 +828,7 @@ export function ToolsView() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold">{t("الأدوات")}</h1>
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight">{t("الأدوات")}</h1>
           <p className="text-sm text-muted-foreground mt-0.5">{t("قياس الشبكة، تشخيص المشاكل، طرفية المستخدمين المتقدمين، والبناء النهائي")}</p>
         </div>
         <Button variant="outline" size="sm" onClick={() => setView("settings")} className="gap-1.5">
@@ -836,7 +836,7 @@ export function ToolsView() {
         </Button>
       </div>
 
-      <Tabs defaultValue="speed" dir="ltr">
+      <Tabs defaultValue="speed">
         <TabsList className="mb-4 flex-wrap h-auto">
           <TabsTrigger value="speed" className="gap-1.5"><Gauge className="w-3.5 h-3.5" /> {t("اختبار السرعة")}</TabsTrigger>
           <TabsTrigger value="diag" className="gap-1.5"><Stethoscope className="w-3.5 h-3.5" /> {t("التشخيص")}</TabsTrigger>

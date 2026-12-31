@@ -3,6 +3,8 @@ import { execFile } from "node:child_process"
 import os from "node:os"
 import { guardPcOnly } from "@/lib/nexus/http-guard"
 import { describeLanIpv4, pickLanIpv4 } from "@/lib/nexus/lan-ip"
+import { ensurePairToken } from "@/lib/nexus/pair-token"
+import { readEnterprisePolicy, resolveEffectivePosture } from "@/lib/enterprise-policy"
 
 export const dynamic = "force-dynamic"
 
@@ -53,10 +55,17 @@ export async function GET(req: NextRequest) {
   }
   const ifaces = os.networkInterfaces()
   const [port, win] = await Promise.all([gatewayPort(), windowsFacts()])
+  // رابط صفحة /phone للهاتف (رمز «الوسائط»): عنوان الشبكة المحلية + البوابة + رمز
+  // الاقتران (البوابة ترفض الواصل الخارجي بدونه). تحت إغلاق مؤسسي لا رابط — بصدق.
+  const lan = pickLanIpv4(ifaces)
+  const posture = resolveEffectivePosture(readEnterprisePolicy())
+  const pairRec = posture.closed ? null : ensurePairToken()
+  const phoneUrl = lan && port && pairRec ? `http://${lan}:${port}/phone?pair=${encodeURIComponent(pairRec.token)}` : null
   return NextResponse.json({
     ok: true,
     platform: process.platform,
-    qrAddress: pickLanIpv4(ifaces),
+    phoneUrl,
+    qrAddress: lan,
     addresses: describeLanIpv4(ifaces),
     gatewayPort: port,
     ...win,

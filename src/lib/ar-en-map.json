@@ -4048,5 +4048,11 @@
   "استعادة الإعدادات الافتراضية": "Restore default settings",
   "استعادة الإعدادات الافتراضية؟": "Restore default settings?",
   "يعيد حجم الخط والتباين والحركة وقارئ الشاشة والاختصارات لقيمها الأصلية. الأجهزة المقترنة والملفات لا تتأثر.": "Resets font size, contrast, motion, screen reader and shortcuts. Paired devices and files are not affected.",
-  "أُعيدت الإعدادات الافتراضية": "Default settings restored"
+  "أُعيدت الإعدادات الافتراضية": "Default settings restored",
+  "نُقل اليوم": "Moved today",
+  "ملفات اليوم": "Files today",
+  "إشعارات جديدة": "New notifications",
+  "أجهزة مقترنة": "Paired devices",
+  "مؤشرات اليوم": "Today's stats",
+  "تخصيص الرئيسية": "Customize home"
 }
