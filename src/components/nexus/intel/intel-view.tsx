@@ -249,7 +249,7 @@ export function IntelView() {
             <Sparkles className="w-4.5 h-4.5" />
           </div>
           <div>
-            <h2 className="font-bold text-[15px] leading-tight">{t("الذكاء المحلي")}</h2>
+            <h1 className="text-xl sm:text-2xl font-bold tracking-tight leading-tight">{t("الذكاء المحلي")}</h1>
             <p className="text-[11px] text-muted-foreground">{t("مساعد ورؤى على الجهاز — بلا مغادرة أي بايت")}</p>
           </div>
         </div>

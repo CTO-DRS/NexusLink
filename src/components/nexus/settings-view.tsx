@@ -11,6 +11,10 @@ import { Badge } from "@/components/ui/badge"
 import { Switch } from "@/components/ui/switch"
 import { Label } from "@/components/ui/label"
 import { Separator } from "@/components/ui/separator"
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
+  AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
 import { useNexus, SHORTCUT_META, type ShortcutAction } from "@/lib/store"
 import { useI18n, announce, LANGS, langMeta } from "@/lib/i18n"
 import {
@@ -1028,16 +1032,16 @@ export function SettingsView() {
           <CardContent className="p-5 space-y-4">
             <div className="flex items-center justify-between gap-3">
               <SectionTitle icon={Wifi} title={t("الاكتشاف التلقائي (mDNS)")} desc={t("ابحث عن الأجهزة على الشبكة المحلية")} />
-              <Switch defaultChecked aria-label={t("الاكتشاف التلقائي")} />
+              <Badge className="bg-success/12 text-success border-success/30">{t("يعمل دائمًا")}</Badge>
             </div>
             <div className="flex items-center justify-between gap-3">
               <SectionTitle icon={Radio} title={t("نبض Nexus Protocol")} desc={t("فحص الاتصال كل 5 ثوانٍ (JSON/TCP)")} />
-              <Switch defaultChecked aria-label={t("نبض البروتوكول")} />
+              <Badge className="bg-success/12 text-success border-success/30">{t("يعمل دائمًا")}</Badge>
             </div>
             <Separator />
             <div className="flex items-center justify-between gap-3">
               <SectionTitle icon={ShieldCheck} title={t("تشفير القناة")} desc={t("E2E حقيقي: X25519 + AES-256-GCM — مفعّل دائماً وغير قابل للإيقاف")} />
-              <Badge className="bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30">{t("مفعّل دائماً")}</Badge>
+              <Badge className="bg-success/12 text-success border-success/30">{t("مفعّل دائماً")}</Badge>
             </div>
           </CardContent>
         </Card>
@@ -1073,6 +1077,36 @@ export function SettingsView() {
               <Button variant="outline" size="sm" onClick={() => setView("tools")} className="gap-1.5">
                 <HardDriveDownload className="w-3.5 h-3.5" /> {t("البناء والتوزيع")}
               </Button>
+              <AlertDialog>
+                <AlertDialogTrigger asChild>
+                  <Button variant="outline" size="sm" className="gap-1.5 text-destructive">
+                    <RotateCcw className="w-3.5 h-3.5" /> {t("استعادة الإعدادات الافتراضية")}
+                  </Button>
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>{t("استعادة الإعدادات الافتراضية؟")}</AlertDialogTitle>
+                    <AlertDialogDescription>
+                      {t("يعيد حجم الخط والتباين والحركة وقارئ الشاشة والاختصارات لقيمها الأصلية. الأجهزة المقترنة والملفات لا تتأثر.")}
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel>{t("إلغاء")}</AlertDialogCancel>
+                    <AlertDialogAction
+                      onClick={() => {
+                        setFontScale(1)
+                        setContrast("normal")
+                        setMotion("full")
+                        setSrMode(false)
+                        resetShortcuts()
+                        toast.success(t("أُعيدت الإعدادات الافتراضية"))
+                      }}
+                    >
+                      {t("استعادة")}
+                    </AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
             </div>
           </CardContent>
         </Card>

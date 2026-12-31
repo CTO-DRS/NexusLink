@@ -4042,5 +4042,11 @@
   "إشعارات هاتفك ورسائله ومكالماته على الكمبيوتر — ورد مباشر منه": "Benachrichtigungen, Nachrichten und Anrufe am PC — direkt antworten",
   "المساحة والملفات المكررة والضخمة": "Speicher, doppelte und große Dateien",
   "تخزين الكمبيوتر": "PC-Speicher",
-  "مصدر الملفات": "Dateiquelle"
+  "مصدر الملفات": "Dateiquelle",
+  "التحكم بالكمبيوتر من الهاتف": "PC vom Telefon steuern",
+  "يعمل دائمًا": "Immer aktiv",
+  "استعادة الإعدادات الافتراضية": "Standardeinstellungen wiederherstellen",
+  "استعادة الإعدادات الافتراضية؟": "Standardeinstellungen wiederherstellen?",
+  "يعيد حجم الخط والتباين والحركة وقارئ الشاشة والاختصارات لقيمها الأصلية. الأجهزة المقترنة والملفات لا تتأثر.": "Setzt Schriftgröße, Kontrast, Bewegung, Screenreader und Tastenkürzel zurück. Gekoppelte Geräte und Dateien bleiben unberührt.",
+  "أُعيدت الإعدادات الافتراضية": "Standardeinstellungen wiederhergestellt"
 }

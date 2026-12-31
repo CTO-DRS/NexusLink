@@ -216,11 +216,11 @@ export function AutomationView() {
       {/* الرأس */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <div className="grid size-11 place-items-center rounded-2xl bg-violet-500/15 text-violet-500">
+          <div className="grid size-11 place-items-center rounded-2xl bg-primary/12 text-primary">
             <Workflow className="size-6" aria-hidden="true" />
           </div>
           <div>
-            <h2 className="text-lg font-bold leading-tight">{t("الروتينات")}</h2>
+            <h1 className="text-xl sm:text-2xl font-bold tracking-tight leading-tight">{t("الروتينات")}</h1>
             <p className="text-xs text-muted-foreground">{t("محرّك الأتمتة — عند حدوث X نفّذ Y فوق القنوات القائمة")}</p>
           </div>
         </div>

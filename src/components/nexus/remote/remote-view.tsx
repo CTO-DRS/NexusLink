@@ -59,11 +59,11 @@ export function RemoteView() {
       {/* الترويسة */}
       <div className="flex flex-wrap items-center gap-2">
         <div className="me-auto">
-          <h2 className="text-lg font-extrabold tracking-tight flex items-center gap-2">
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight flex items-center gap-2">
             <MousePointer2 className="w-5 h-5 text-primary" />
-            التحكم عن بُعد — الهاتف يدير الكمبيوتر
-          </h2>
-          <p className="text-[12px] text-muted-foreground mt-0.5">
+            التحكم بالكمبيوتر من الهاتف
+          </h1>
+          <p className="text-sm text-muted-foreground mt-1">
             لوحة لمس · كيبورد · ماوس هوائي · يد ألعاب · عروض · وسائط · أوامر نظام · حافظة مشتركة
           </p>
         </div>
