@@ -1,7 +1,7 @@
 "use client"
 // تبويب الحذف الآمن — تمريرات كتابة حقيقية على القرص + إزالة من inode (بلا سلة)
 import { useEffect, useState } from "react"
-import { toast } from "sonner"
+import { toast } from "@/components/ui/sonner"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog"
 import { Flame, HardDrive, ShieldCheck, AlertTriangle, CheckCircle2 } from "lucide-react"
 import { Badge } from "@/components/ui/badge"

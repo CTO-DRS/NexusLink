@@ -2,7 +2,7 @@
 // مركز الإشعارات — انعكاس فوري + رد سريع + قواعد الفلترة + وضع التركيز الموحد (§52)
 import { FocusCard } from "./focus-card"
 import { useMemo, useState } from "react"
-import { toast } from "sonner"
+import { toast } from "@/components/ui/sonner"
 import { useComms, relTime } from "@/lib/comms-store"
 import { notifAction, quickReplyToNotification, saveFilter } from "@/hooks/use-comms"
 import { appMeta } from "@/lib/nexus/comms-types"

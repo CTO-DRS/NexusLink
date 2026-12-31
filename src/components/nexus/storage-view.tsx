@@ -14,7 +14,7 @@ import {
 import {
   HardDrive, CopyX, FileWarning, PackageOpen, Loader2, Trash2, Send, Sparkles,
 } from "lucide-react"
-import { toast } from "sonner"
+import { toast } from "@/components/ui/sonner"
 import type { StorageAnalysis, DuplicateGroup, FsEntry } from "@/lib/nexus/types"
 import { PageHeader } from "@/components/nexus/kit"
 

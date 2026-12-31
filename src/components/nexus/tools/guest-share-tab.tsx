@@ -3,7 +3,7 @@
 // الهدف: مشاركة ملفات مع أي جهاز قريب عبر متصفحه حصرًا — بلا تطبيق ولا حساب
 // ولا سحابة: رمز مؤقت + QR يُمسح من الهاتف فتفتح صفحة الاستقبال محليًا.
 import { useCallback, useEffect, useState } from "react"
-import { toast } from "sonner"
+import { toast } from "@/components/ui/sonner"
 import QRCode from "qrcode"
 import { Share2, Plus, RotateCcw, Trash2, Copy, FolderDown, Timer, Link2 } from "lucide-react"
 import { Button } from "@/components/ui/button"

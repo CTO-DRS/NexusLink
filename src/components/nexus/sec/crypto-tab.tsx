@@ -1,7 +1,7 @@
 "use client"
 // تبويب التشفير E2E — مصافحة X25519 الحية + بصمة SAS + تدوير + نقل مشفر
 import { useEffect, useState } from "react"
-import { toast } from "sonner"
+import { toast } from "@/components/ui/sonner"
 import {
   KeyRound, Fingerprint, RefreshCcw, Send, FileText, ShieldCheck, Copy,
   ArrowDownUp, BadgeCheck, ScanFace, Lock,

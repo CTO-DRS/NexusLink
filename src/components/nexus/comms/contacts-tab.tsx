@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/badge"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { Search, Phone, MessageSquare, Star, PhoneIncoming, PhoneOutgoing, PhoneMissed, PhoneCall, Users, History } from "lucide-react"
-import { toast } from "sonner"
+import { toast } from "@/components/ui/sonner"
 import { dial } from "./dialer"
 
 function ContactRow({ id }: { id: string }) {

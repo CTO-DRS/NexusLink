@@ -2,7 +2,7 @@
 // أكمل من حيث توقفت — انقل الرابط/المقطع المفتوح إلى جهاز آخر بضغطة
 // + فتح أي رابط محدد على جهاز آخر
 import { useState } from "react"
-import { toast } from "sonner"
+import { toast } from "@/components/ui/sonner"
 import {
   Send, ExternalLink, Monitor, Smartphone, Tablet, Tv, Video,
   Newspaper, Link2, CheckCircle2, ArrowUpRight, Loader2,

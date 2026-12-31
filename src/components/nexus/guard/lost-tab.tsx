@@ -1,7 +1,7 @@
 "use client"
 // NexusLink — وضع الفقدان: قفل الجهاز + رسالة + مسح عن بُعد (محمي بكلمة مرور)
 import { useEffect, useState } from "react"
-import { toast } from "sonner"
+import { toast } from "@/components/ui/sonner"
 import {
   ShieldAlert, MessageSquareLock, Eraser, LockKeyhole, TriangleAlert, Undo2, Phone,
 } from "lucide-react"

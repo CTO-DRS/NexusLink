@@ -8,7 +8,7 @@ import { useEffect } from "react"
 import { useAutomation } from "@/lib/automation-store"
 import { getAutomationSocket } from "@/lib/automation-socket"
 import { useI18n } from "@/lib/i18n"
-import { toast } from "sonner"
+import { toast } from "@/components/ui/sonner"
 
 // ربط مستمعي المقبس مرة واحدة (المقبس singleton — حماية من double-mount في dev)
 let listenersBound = false

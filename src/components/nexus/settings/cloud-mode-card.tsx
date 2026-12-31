@@ -3,7 +3,7 @@
 // Enabling requires accepting an explicit disclosure; while off, no cloud request is ever made.
 import { useEffect, useState } from "react"
 import { Cloud, ShieldAlert, ExternalLink, RefreshCw, KeyRound } from "lucide-react"
-import { toast } from "sonner"
+import { toast } from "@/components/ui/sonner"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Switch } from "@/components/ui/switch"

@@ -13,7 +13,7 @@ import {
   X, ChevronRight, ChevronLeft, ZoomIn, ZoomOut, RotateCw, Download,
   Play, Pause, Volume2, VolumeX, PackageOpen, FileText, Loader2, Send, Check,
 } from "lucide-react"
-import { toast } from "sonner"
+import { toast } from "@/components/ui/sonner"
 import type { FsEntry } from "@/lib/nexus/types"
 import { pickSendTarget } from "@/lib/nexus/pick-target"
 

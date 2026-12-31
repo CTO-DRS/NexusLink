@@ -1,7 +1,7 @@
 "use client"
 // الحافظة الموحدة — نسخ في أي جهاز ← لصق في الآخر (تلقائي/يدوي)
 import { useCallback, useEffect, useRef, useState } from "react"
-import { toast } from "sonner"
+import { toast } from "@/components/ui/sonner"
 import {
   ClipboardCheck, Monitor, Smartphone, Tablet, Tv, Copy, Trash2, FileDown,
   Pilcrow, Image as ImageIcon, FileText, Keyboard, Wand2, CircleCheck,

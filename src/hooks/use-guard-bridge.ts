@@ -6,7 +6,7 @@ import { useEffect } from "react"
 import { useGuard, type ProxInfo } from "@/lib/guard-store"
 import { getGuardSocket, guardSettings, proxSim, devState } from "@/lib/guard-socket"
 import { playNotifSound, playConnectSound } from "@/lib/nexus/sounds"
-import { toast } from "sonner"
+import { toast } from "@/components/ui/sonner"
 
 const LS_PIN = "nexus-guard-pin"
 const LS_PROX = "nexus-guard-prox"

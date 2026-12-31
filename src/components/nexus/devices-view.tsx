@@ -12,7 +12,7 @@ import {
   Smartphone, Tablet, Monitor, Tv, Wifi, Usb, QrCode, Unplug, Trash2,
   Signal, BatteryMedium, ShieldCheck, RefreshCcw, ChevronLeft, UserCheck, UserX,
 } from "lucide-react"
-import { toast } from "sonner"
+import { toast } from "@/components/ui/sonner"
 import type { NexusDevice } from "@/lib/nexus/types"
 import { useEffect, useState } from "react"
 import { useNexus, fmtSize } from "@/lib/store"

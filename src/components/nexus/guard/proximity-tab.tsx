@@ -2,7 +2,7 @@
 // NexusLink — القرب التلقائي: قفل الكمبيوتر عند ابتعاد الهاتف (Bluetooth proximity)
 // منارة عبر Nexus Protocol + محاكاة قوة الإشارة للاختبار الفوري
 import { Lock, LockOpen, RadioTower, Smartphone, Signal, TimerReset, Info, Play, Footprints, Home, WifiOff } from "lucide-react"
-import { toast } from "sonner"
+import { toast } from "@/components/ui/sonner"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Slider } from "@/components/ui/slider"

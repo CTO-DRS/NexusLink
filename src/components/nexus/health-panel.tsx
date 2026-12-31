@@ -16,7 +16,7 @@ import {
   HeartPulse, RefreshCcw, Camera, WifiOff, Wifi, BatteryLow, Gauge, HardDrive,
   TriangleAlert, Activity,
 } from "lucide-react"
-import { toast } from "sonner"
+import { toast } from "@/components/ui/sonner"
 
 const DEV_COLORS = ["#0d9488", "#f59e0b", "#6366f1", "#e11d48", "#0284c7", "#84cc16", "#a855f7"]
 const WINDOWS_OPTS: { id: "1h" | "6h" | "24h"; ar: string }[] = [

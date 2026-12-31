@@ -3,7 +3,7 @@
 // مزامنة مجلد الهاتف ↔ الكمبيوتر (system-map §5): يدوية من «ملفات الهاتف» أو تلقائية
 // كل 5 دقائق ما دام التطبيق مفتوحًا. لا حذف أبدًا؛ التعارض يُبلَّغ فقط.
 import { useEffect, useSyncExternalStore } from "react"
-import { toast } from "sonner"
+import { toast } from "@/components/ui/sonner"
 
 const KEY = "nexus-autosync-dir"
 const EVT = "nexus-autosync"

@@ -1,7 +1,7 @@
 "use client"
 // نافذة المفكرة — هدف الكتابة من لوحة مفاتيح الهاتف ولصق الحافظة المشتركة
 import { NotebookPen, ClipboardPaste, Copy, Eraser } from "lucide-react"
-import { toast } from "sonner"
+import { toast } from "@/components/ui/sonner"
 import { useDesktop } from "@/lib/remote-store"
 import { pushDesktopClipboard } from "@/lib/remote-socket"
 import { Button } from "@/components/ui/button"

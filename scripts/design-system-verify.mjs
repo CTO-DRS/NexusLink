@@ -3,6 +3,12 @@
 import { readFileSync, readdirSync } from "node:fs";
 import {
   accordionIsOpen,
+  commandNextIndex,
+  commandScore,
+  dismissToast,
+  normalizeSearchText,
+  toastDurationFor,
+  upsertToast,
   accordionKeyboardIndex,
   accordionNextValue,
   ariaChecked,
@@ -238,6 +244,37 @@ check("toast foreground assertive", toastLiveAttrs("foreground")["aria-live"] ==
 check("toast background polite", toastLiveAttrs("background").role === "status");
 
 // Migrated wrappers: no Radix import, owned primitive used
+// Command search: Arabic normalization and scoring
+check("norm hamza", normalizeSearchText("الإعدادات") === "الاعدادات");
+check("norm teh", normalizeSearchText("الحماية") === "الحمايه");
+check("norm diacritics", normalizeSearchText("الأَمَان") === "الامان");
+check("norm digits", normalizeSearchText("٣ ملفات") === "3 ملفات");
+check("score empty", commandScore("", "الملفات") === 1);
+check("score exact arabic", commandScore("الاعدادات", "الإعدادات") === 1);
+check("score prefix", commandScore("ملف", "الملفات") > 0);
+check("score tokens any order", commandScore("قفل التطبيق", "التطبيق قفل") === 0.7);
+check("score keywords", commandScore("backup", "النسخ", ["backup"]) > 0);
+check("score no match", commandScore("xyz", "الملفات") === 0);
+check("command next wraps", commandNextIndex(2, 3, 1, true) === 0);
+check("command next clamps", commandNextIndex(2, 3, 1, false) === 2);
+check("command next from none", commandNextIndex(-1, 3, -1, true) === 2);
+
+// Sonner-style toast queue
+check("loading stays", toastDurationFor("loading") === Infinity);
+check("default duration", toastDurationFor("success") === 4000);
+check("explicit duration", toastDurationFor("error", 9000) === 9000);
+{
+  let q = upsertToast([], { id: "a", type: "loading", title: "…" });
+  q = upsertToast(q, { id: "a", type: "success", title: "تم" });
+  check("upsert replaces by id", q.length === 1 && q[0].type === "success");
+  q = upsertToast(q, { id: "b", type: "default" });
+  q = upsertToast(q, { id: "c", type: "default" });
+  q = upsertToast(q, { id: "d", type: "default" });
+  check("queue capped at 3", q.length === 3 && q[0].id === "b");
+  check("dismiss one", dismissToast(q, "c").length === 2);
+  check("dismiss all", dismissToast(q).length === 0);
+}
+
 const migrated = [
   "button",
   "badge",
@@ -259,6 +296,8 @@ const migrated = [
   "accordion",
   "collapsible",
   "toast",
+  "command",
+  "sonner",
 ];
 for (const name of migrated) {
   const src = readFileSync(
@@ -301,17 +340,22 @@ check(
   !Object.keys(pkg.dependencies).some((d) => d.startsWith("@radix-ui/")),
 );
 check("unused vaul removed", !("vaul" in pkg.dependencies));
-// Zero Radix imports anywhere in src (transitive copies inside cmdk
-// remain in bun.lock until command is migrated; nothing imports them)
+check("cmdk removed", !("cmdk" in pkg.dependencies));
+check("sonner removed", !("sonner" in pkg.dependencies));
+// Zero Radix/cmdk/sonner imports anywhere in src, and zero Radix
+// anywhere in bun.lock (cmdk carried the last transitive copies)
 const srcFiles = readdirSync(new URL("../src", import.meta.url), {
   recursive: true,
 }).filter((f) => /\.(tsx?|jsx?)$/.test(String(f)));
 let radixImports = 0;
 for (const f of srcFiles) {
   const text = readFileSync(new URL(`../src/${f}`, import.meta.url), "utf8");
-  if (/from\s+["']@radix-ui\//.test(text)) radixImports++;
+  if (/from\s+["'](@radix-ui\/|cmdk["']|sonner["'])/.test(text)) radixImports++;
 }
-check("zero radix imports in src", radixImports === 0);
+check("zero radix/cmdk/sonner imports in src", radixImports === 0);
+const lock = readFileSync(new URL("../bun.lock", import.meta.url), "utf8");
+check("zero radix in bun.lock", !lock.includes("@radix-ui/"));
+check("zero cmdk/sonner in bun.lock", !/"(cmdk|sonner)":/.test(lock));
 
 // A11y + RTL markers in primitives/wrappers
 const prim = readFileSync(
@@ -342,6 +386,8 @@ for (const [file, markers] of [
   ["nexus-select.tsx", ['role: "combobox"', 'role="listbox"', 'role="option"', "aria-selected", "aria-haspopup", "aria-expanded", "registerItem", "menuTypeaheadIndex", "createPortal"]],
   ["nexus-disclosure.tsx", ["aria-expanded", "aria-controls", 'role="region"', "aria-labelledby", "accordionKeyboardIndex", "accordionNextValue", "forceMount", "--nexus-accordion-content-height"]],
   ["nexus-scroll-area.tsx", ["scrollThumbGeometry", "scrollOffsetFromThumb", "setPointerCapture", "insetInlineEnd", "insetInlineStart", "scrollbarWidth", "ResizeObserver"]],
+  ["nexus-command.tsx", ['role="combobox"', 'role="listbox"', '"option"', "aria-activedescendant", "aria-selected", "commandScore", "ArrowDown", "PageDown", "data-selected"]],
+  ["nexus-sonner.tsx", ['"assertive"', '"polite"', "upsertToast", "toastSwipeDismisses", "Escape", "createPortal", "aria-live"]],
   ["nexus-toast.tsx", ['"F8"', "aria-live", "aria-atomic", "toastSwipeDismisses", "toastRemainingMs", "Escape", "data-swipe", "--nexus-toast-swipe-move-x", "data-nexus-toast-close"]],
 ]) {
   const src = readFileSync(
@@ -390,6 +436,8 @@ for (const rel of [
   "src/components/ui/nexus-disclosure.tsx",
   "src/components/ui/nexus-scroll-area.tsx",
   "src/components/ui/nexus-toast.tsx",
+  "src/components/ui/nexus-command.tsx",
+  "src/components/ui/nexus-sonner.tsx",
   "src/components/ui/nexus-core.ts",
 ]) {
   const src = readFileSync(new URL(`../${rel}`, import.meta.url), "utf8");

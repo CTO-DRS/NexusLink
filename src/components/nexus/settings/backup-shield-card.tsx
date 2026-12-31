@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Input } from "@/components/ui/input"
 import { useI18n } from "@/lib/i18n"
-import { toast } from "sonner"
+import { toast } from "@/components/ui/sonner"
 import { ShieldCheck, KeyRound, PlayCircle, RotateCcw, Trash2, CalendarClock, Lock } from "lucide-react"
 
 interface BackupFile { name: string; kind: "manual" | "scheduled"; at: number; size: number }

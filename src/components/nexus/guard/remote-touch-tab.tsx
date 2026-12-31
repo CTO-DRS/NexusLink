@@ -3,7 +3,7 @@
 // سطح مقياس الدقة: إحداثيات الويب → بكسل شاشة الهاتف الحقيقية (عقد §4.8)
 // + شريط نص (حقن ACTION_SET_TEXT) + أزرار النظام + مشغل تطبيقات (dev:app open)
 import { useCallback, useEffect, useRef, useState } from "react"
-import { toast } from "sonner"
+import { toast } from "@/components/ui/sonner"
 import {
   Bell, Check, ChevronDown, Delete, Eraser, ExternalLink, Hand, Home, Keyboard,
   LayoutGrid, LockKeyhole, MousePointerClick, RectangleHorizontal, Send, SquareStack,

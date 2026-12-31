@@ -12,7 +12,7 @@ import {
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Smartphone, Film, Play, Loader2, FolderOpen, ChevronLeft, WifiOff, FileText, Download, Upload, Eye, RefreshCw, Image as ImageIcon, Music } from "lucide-react"
-import { toast } from "sonner"
+import { toast } from "@/components/ui/sonner"
 import { fmtSize } from "@/lib/store"
 import { fetchAgentMedia, streamPhoneVideo, type AgentMedia } from "@/lib/desktop-files"
 import { syncFolder, describeSync, useAutoSyncDir, setAutoSyncDir } from "@/components/nexus/folder-sync"

@@ -1,7 +1,7 @@
 "use client"
 // تبويب اختبار Wireshark — الالتقاط الأسلاكي + فحص التسريب + تصدير pcap حقيقي
 import { useEffect, useState } from "react"
-import { toast } from "sonner"
+import { toast } from "@/components/ui/sonner"
 import {
   ScanSearch, Radio, Download, Trash2, ShieldCheck, ShieldAlert, RefreshCcw, Hexagon, Globe,
 } from "lucide-react"

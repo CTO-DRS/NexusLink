@@ -10,7 +10,7 @@ import {
   ArrowDownLeft, ArrowUpRight, Pause, Play, X, CheckCircle2,
   AlertTriangle, ShieldCheck, Loader2, Zap, ExternalLink, ArrowLeftRight,
 } from "lucide-react"
-import { toast } from "sonner"
+import { toast } from "@/components/ui/sonner"
 import { revealEntry } from "@/lib/desktop-files"
 import { PageHeader, StateView } from "@/components/nexus/kit"
 

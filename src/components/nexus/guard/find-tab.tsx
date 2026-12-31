@@ -1,7 +1,7 @@
 "use client"
 // NexusLink — أين هاتفي: رنين قوي يتجاوز الوضع الصامت + إضاءة الشاشة
 import { BellRing, BellOff, Lightbulb, Smartphone, Wifi, MapPin, VolumeX, BadgeAlert } from "lucide-react"
-import { toast } from "sonner"
+import { toast } from "@/components/ui/sonner"
 import { Badge } from "@/components/ui/badge"
 import { Switch } from "@/components/ui/switch"
 import { useGuard } from "@/lib/guard-store"

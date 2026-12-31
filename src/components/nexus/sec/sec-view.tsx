@@ -3,7 +3,7 @@
 // تشفير E2E · قفل التطبيق · صلاحيات لكل ميزة · سجل تدقيق
 // · حذف آمن · تنبيه الأجهزة غير الموثوقة · وضع التخفي · اختبار Wireshark
 import { useEffect, useState } from "react"
-import { toast } from "sonner"
+import { toast } from "@/components/ui/sonner"
 import {
   KeyRound, Wifi, LockKeyhole, ToggleLeft, ScrollText, Flame, EyeOff,
   CheckCircle2, Circle, PartyPopper, QrCode, ShieldCheck, ScanSearch, ShieldAlert,

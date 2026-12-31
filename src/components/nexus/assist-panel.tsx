@@ -10,7 +10,7 @@
 import { useCallback, useEffect, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { LifeBuoy, PhoneCall, ShieldAlert, Check, X, Unplug } from "lucide-react"
-import { toast } from "sonner"
+import { toast } from "@/components/ui/sonner"
 
 interface AssistPending {
   id: string

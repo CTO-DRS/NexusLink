@@ -1,6 +1,6 @@
 "use client"
 // تنبيه الأجهزة غير الموثوقة — حوار فوري بقرارات: حظر / مرة واحدة / توثيق
-import { toast } from "sonner"
+import { toast } from "@/components/ui/sonner"
 import { ShieldAlert, Ban, Clock, BadgeCheck } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog"

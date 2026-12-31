@@ -1,6 +1,6 @@
 "use client"
 // منطق بدء المكالمات الصادرة من الكمبيوتر
-import { toast } from "sonner"
+import { toast } from "@/components/ui/sonner"
 import { useComms } from "@/lib/comms-store"
 import { dialFromPc } from "@/lib/comms-socket"
 

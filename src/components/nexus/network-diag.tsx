@@ -3,7 +3,7 @@
 // يقرأ /api/diag/network (loopback حصرًا) ويعرض ما يكسر الاقتران عادة:
 // عنوان QR خاطئ (VPN/افتراضي)، جدار ويندوز، شبكة «عامة»، منفذ البوابة.
 import { useCallback, useEffect, useState } from "react"
-import { toast } from "sonner"
+import { toast } from "@/components/ui/sonner"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 
