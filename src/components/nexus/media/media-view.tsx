@@ -61,10 +61,18 @@ export function MediaView() {
   const done = CHECKS.filter((c) => checks[c.key as keyof typeof checks]).length
   const allDone = done === CHECKS.length
 
-  function openQr() {
-    const url = `${window.location.origin}/phone`
-    setQrUrl(url)
+  // بلاغ مفتوح: الرمز كان يحمل 127.0.0.1:3000/phone — عنوان لا يصل إليه الهاتف.
+  // الآن: عنوان الكمبيوتر على الشبكة المحلية + منفذ البوابة (نفس ما يستخدمه رمز الاقتران).
+  async function openQr() {
     setQrOpen(true)
+    setQrData("")
+    let url = `${window.location.origin}/phone`
+    try {
+      const r = await fetch("/api/diag/network", { cache: "no-store" })
+      const j = (await r.json()) as { ok?: boolean; phoneUrl?: string | null }
+      if (j.ok && j.phoneUrl) url = j.phoneUrl
+    } catch {}
+    setQrUrl(url)
     QRCode.toDataURL(url, { width: 220, margin: 1, color: { dark: "#0f172a", light: "#ffffff" } })
       .then(setQrData)
       .catch(() => setQrData(""))
@@ -100,7 +108,7 @@ export function MediaView() {
             <span className="min-w-4 h-4 px-1 rounded-full bg-red-500 text-[9px] font-bold text-white grid place-items-center">{alerts.length}</span>
           )}
         </Button>
-        <Button variant="outline" size="sm" className="h-8 rounded-xl gap-1.5 text-[11px]" onClick={openQr}>
+        <Button variant="outline" size="sm" className="h-8 rounded-xl gap-1.5 text-[11px]" onClick={() => void openQr()}>
           <QrCode className="w-3.5 h-3.5" /> هاتف حقيقي
         </Button>
       </div>
@@ -259,7 +267,7 @@ export function MediaView() {
             ) : (
               <div className="w-52 h-52 rounded-xl bg-muted animate-pulse" />
             )}
-            <p className="text-[11px] text-muted-foreground text-center break-all" dir="ltr">{qrUrl}</p>
+            <p className="text-[11px] text-muted-foreground text-center break-all" dir="ltr">{qrUrl.split("?")[0]}</p>
           </div>
         </DialogContent>
       </Dialog>
