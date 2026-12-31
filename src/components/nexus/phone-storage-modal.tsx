@@ -162,14 +162,15 @@ export function PhoneStorageBrowser({ open }: { open: boolean }) {
   }
 
   // معاينة دون نقل: صور ونصوص وصوت عبر وكيل نفس الأصل
-  const kindOf = (n: string): "image" | "audio" | "text" | null => {
+  const kindOf = (n: string): "image" | "audio" | "text" | "pdf" | null => {
     const x = n.toLowerCase()
     if (/\.(jpe?g|png|webp|gif)$/.test(x)) return "image"
     if (/\.(mp3|m4a|ogg|wav)$/.test(x)) return "audio"
     if (/\.(txt|md|log|csv|json)$/.test(x)) return "text"
+    if (/\.pdf$/.test(x)) return "pdf"
     return null
   }
-  const [preview, setPreview] = useState<{ e: PhoneEntry; kind: "image" | "audio" | "text"; text?: string } | null>(null)
+  const [preview, setPreview] = useState<{ e: PhoneEntry; kind: "image" | "audio" | "text" | "pdf"; text?: string } | null>(null)
   const openPreview = async (e: PhoneEntry) => {
     const kind = kindOf(e.name)
     if (!kind) return
@@ -400,6 +401,12 @@ export function PhoneStorageBrowser({ open }: { open: boolean }) {
             {preview?.kind === "image" && (
               // eslint-disable-next-line @next/next/no-img-element -- مصدر وكيل محلي ديناميكي
               <img src={previewSrc(preview.e)} alt={preview.e.name} className="max-h-[70vh] w-full object-contain rounded-xl bg-muted" />
+            )}
+            {preview?.kind === "pdf" && (
+              <div className="space-y-2">
+                <iframe src={previewSrc(preview.e)} title={preview.e.name} className="w-full h-[70vh] rounded-xl border bg-background" />
+                <a href={previewSrc(preview.e)} target="_blank" rel="noreferrer" className="text-xs text-primary underline">فتح المستند في نافذة مستقلة</a>
+              </div>
             )}
             {preview?.kind === "audio" && <audio src={previewSrc(preview.e)} controls autoPlay className="w-full" />}
             {preview?.kind === "text" && (
