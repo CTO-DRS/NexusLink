@@ -15,10 +15,11 @@ import {
 } from "../src/lib/nexus/nexuswire-core.ts"
 import { CHANNELS } from "../src/lib/nexus/unified-channel-core.ts"
 
-const NW_PORT = 31917, GUARD_PORT = 31906, UNIFIED_PORT = 31912
+const NW_PORT = 31917, GUARD_PORT = 31906, AUTO_PORT = 31908, UNIFIED_PORT = 31912
 process.env.NEXUS_NEXUSWIRE = "1"
 process.env.NEXUS_NEXUSWIRE_PORT = String(NW_PORT)
 process.env.NEXUS_CHAN_PORT_GUARD = String(GUARD_PORT)
+process.env.NEXUS_CHAN_PORT_AUTOMATION = String(AUTO_PORT)
 process.env.NEXUS_UNIFIED_PORT = String(UNIFIED_PORT)
 
 let pass = 0, fail = 0
@@ -57,6 +58,18 @@ bridge.on("connection", (s) => {
   s.on("guard:burst", () => { for (let i = 0; i < 3; i++) s.emit("guard:tick", { i }) })
 })
 await new Promise((r) => bridgeHttp.listen(GUARD_PORT, "127.0.0.1", r))
+
+// ── جسر automation وهمي ──
+let autoCount = 0
+const autoHttp = createServer()
+const autoBridge = new Server(autoHttp, { path: "/" })
+autoBridge.on("connection", (s) => {
+  s.emit("auto:hello", { gwIp: s.handshake.headers["x-gw-client-ip"] ?? null })
+  s.on("rules:list", (d, ack) => { autoCount++; if (typeof ack === "function") ack({ rules: [] }) })
+  s.on("auto:echo", (d, ack) => { autoCount++; if (typeof ack === "function") ack({ echo: d }) })
+  s.on("auto:burst", () => { for (let i = 0; i < 3; i++) s.emit("auto:tick", { i }) })
+})
+await new Promise((r) => autoHttp.listen(AUTO_PORT, "127.0.0.1", r))
 
 const { ensureNexusWire } = await import("../src/lib/nexus/nexuswire-server.ts")
 const { ensureUnifiedChannel } = await import("../src/lib/nexus/unified-channel.ts")
@@ -144,16 +157,17 @@ class Client {
   sendSealed(type, channelId, flags, seq, ack, plain) {
     this.ws.send(this.seal(type, channelId, flags, seq, ack, plain))
   }
-  async join() {
-    this.sendSealed(NW_TYPE.join, NW_CONTROL, 0, 0, 0, nwEncodeJson({ channel: "guard" }))
+  async join(channel = "guard") {
+    this.joined = false
+    this.sendSealed(NW_TYPE.join, NW_CONTROL, 0, 0, 0, nwEncodeJson({ channel }))
     await this.until(() => this.joined)
   }
-  emit(event, args, ack) {
-    const seq = this.core.nextSeq(4)
+  emit(event, args, ack, channelId = 4) {
+    const seq = this.core.nextSeq(channelId)
     if (ack) this.acks.set(seq, (res) => ack(res[0]))
-    const frame = this.seal(NW_TYPE.msg, 4, ack ? NW_FLAG_ACK_REQ : 0, seq, 0,
+    const frame = this.seal(NW_TYPE.msg, channelId, ack ? NW_FLAG_ACK_REQ : 0, seq, 0,
       nwEncodeMsg(event, args))
-    this.core.trackOutbound(4, seq, frame)
+    this.core.trackOutbound(channelId, seq, frame)
     this.ws.send(frame)
     return frame
   }
@@ -209,6 +223,38 @@ await wait(200)
 check("استئناف بإثبات خاطئ يُرفض", bad.lastError === "resume-rejected" || !bad.welcomed)
 try { bad.ws.close() } catch {}
 
+// ── automation عبر NexusWire: انضمام وack وعبث واستئناف ──
+const AUTO_ID = nwChannelByName("automation").id
+const a = new Client()
+await a.connect()
+await a.join("automation")
+check("انضمام automation عبر NexusWire", a.joined === true)
+await a.until(() => a.msgs.some((m) => m.event === "auto:hello"))
+check("حدث جسر automation يصل مشفرًا ويفك", true)
+const autoAck = await new Promise((res) => a.emit("auto:echo", [{ n: 5 }], res, AUTO_ID))
+check("ack تطبيق automation يعود من الجسر", autoAck?.echo?.n === 5)
+const autoBefore = autoCount
+const autoTampered = Buffer.from(a.seal(NW_TYPE.msg, AUTO_ID, 0, 999, 0,
+  nwEncodeMsg("auto:echo", [{ n: 9 }])))
+autoTampered[autoTampered.length - 1] ^= 0xff
+a.ws.send(autoTampered)
+await wait(250)
+check("حمولة automation معبث بها لا تصل الجسر", autoCount === autoBefore)
+a.holdAck = true
+const autoSeen = a.msgs.filter((m) => m.event === "auto:tick").length
+a.emit("auto:burst", [], undefined, AUTO_ID)
+await a.until(() => a.msgs.filter((m) => m.event === "auto:tick").length >= autoSeen + 3)
+a.ws.close()
+await wait(300)
+a.welcomed = false; a.joined = false; a.dupSeen = false
+await a.connect(true)
+await a.join("automation")
+await wait(400)
+check("استئناف automation يعيد ما لم يُؤكَّد ويسقط المكرر",
+  a.dupSeen === true &&
+  a.msgs.filter((m) => m.event === "auto:tick").length === autoSeen + 3)
+a.holdAck = false
+
 // ── قياس محلي مقارنة: 200 ack متسلسلة، NexusWire مقابل القناة الموحدة ──
 async function benchNexusWire(n) {
   const t0 = performance.now()
@@ -236,6 +282,34 @@ console.log(`قياس محلي loopback ${N} ack متسلسلة: NexusWire ‏${
   `(${(uniMs / N).toFixed(3)}ms/رسالة) — محلي فقط، لا ادعاء جهاز أو شبكة`)
 check("قياس المقارنة اكتمل بالمسارين", nwMs > 0 && uniMs > 0)
 
-c.ws.close(); bridge.close(); bridgeHttp.close()
+// قياس automation نفسه: 200 ack، NexusWire مقابل القناة الموحدة socket.io
+async function benchAutoNexusWire(n) {
+  const t0 = performance.now()
+  for (let i = 0; i < n; i++) {
+    await new Promise((res) => a.emit("auto:echo", [{ i }], res, AUTO_ID))
+  }
+  return performance.now() - t0
+}
+async function benchAutoUnified(n) {
+  const s = io(`http://127.0.0.1:${UNIFIED_PORT}`, { path: "/", transports: ["websocket"] })
+  await new Promise((res) => s.on("connect", res))
+  await new Promise((res) => s.emit("chan:join", { channel: "automation" }, res))
+  const t0 = performance.now()
+  for (let i = 0; i < n; i++) {
+    await new Promise((res) => s.emit("chan:msg",
+      { channel: "automation", event: "auto:echo", args: [{ i }] }, res))
+  }
+  const ms = performance.now() - t0
+  s.disconnect()
+  return ms
+}
+const autoNwMs = await benchAutoNexusWire(N)
+const autoUniMs = await benchAutoUnified(N)
+console.log(`قياس automation محلي loopback ${N} ack متسلسلة: NexusWire ‏${autoNwMs.toFixed(1)}ms ` +
+  `(${(autoNwMs / N).toFixed(3)}ms/رسالة) مقابل قناة موحدة socket.io ‏${autoUniMs.toFixed(1)}ms ` +
+  `(${(autoUniMs / N).toFixed(3)}ms/رسالة) — محلي فقط، لا ادعاء جهاز أو شبكة`)
+check("قياس مقارنة automation اكتمل بالمسارين", autoNwMs > 0 && autoUniMs > 0)
+
+c.ws.close(); a.ws.close(); bridge.close(); bridgeHttp.close(); autoBridge.close(); autoHttp.close()
 console.log(`\nnexuswire-verify: ${pass} ناجح، ${fail} فاشل`)
 process.exit(fail ? 1 : 0)
