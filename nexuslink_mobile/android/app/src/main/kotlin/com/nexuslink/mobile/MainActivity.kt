@@ -107,6 +107,50 @@ class MainActivity : FlutterFragmentActivity() {
         r?.success(res.contents)
     }
 
+    // بث عتادي §47 — إيقاف افتراضي، يبدأ بأمر صريح فقط بعد موافقة النظام
+    private var hwEncoder: HwStreamEncoder? = null
+    private var pendingHwArgs: Map<String, Any?>? = null
+    private var pendingHwResult: MethodChannel.Result? = null
+    private val hwProjectionLauncher = registerForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()
+    ) { res ->
+        val r = pendingHwResult; val args = pendingHwArgs
+        pendingHwResult = null; pendingHwArgs = null
+        if (res.resultCode != RESULT_OK || res.data == null || args == null) {
+            r?.success(false); return@registerForActivityResult
+        }
+        try {
+            val mgr = getSystemService(MEDIA_PROJECTION_SERVICE)
+                as android.media.projection.MediaProjectionManager
+            val projection = mgr.getMediaProjection(res.resultCode, res.data!!)
+            projection.registerCallback(
+                object : android.media.projection.MediaProjection.Callback() {
+                    override fun onStop() { hwEncoder?.stop(); hwEncoder = null }
+                }, null)
+            // خدمة أمامية قبل createVirtualDisplay (شرط أندرويد 14+)
+            ScreenShareService.start(this)
+            val enc = HwStreamEncoder(
+                projection,
+                args["host"] as? String ?: "",
+                (args["port"] as? Number)?.toInt() ?: 3013,
+                HwStreamEncoder.b64(args["sessionKey"] as? String ?: ""),
+                HwStreamEncoder.b64(args["encKey"] as? String ?: ""),
+                (args["width"] as? Number)?.toInt() ?: 1280,
+                (args["height"] as? Number)?.toInt() ?: 720,
+                (args["fps"] as? Number)?.toInt() ?: 60,
+                (args["bitrate"] as? Number)?.toInt() ?: 8_000_000,
+                args["hevc"] as? Boolean ?: false,
+                args["audio"] as? Boolean ?: false,
+            )
+            val ok = enc.start()
+            hwEncoder = if (ok) enc else null
+            if (!ok) ScreenShareService.stop(this)
+            r?.success(ok)
+        } catch (e: Exception) {
+            r?.error("hw_stream_failed", e.message, null)
+        }
+    }
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         // جدولة مراقب الصور الدوري (WorkManager — البند 6)
@@ -479,6 +523,26 @@ class MainActivity : FlutterFragmentActivity() {
                         result.error("fgs_failed", e.message, null)
                     }
                 }
+
+                "startHwStream" -> {
+                    if (hwEncoder?.isRunning == true) {
+                        result.success(true)
+                    } else {
+                        pendingHwArgs = call.arguments as? Map<String, Any?>
+                        pendingHwResult = result
+                        val mgr = getSystemService(MEDIA_PROJECTION_SERVICE)
+                            as android.media.projection.MediaProjectionManager
+                        hwProjectionLauncher.launch(mgr.createScreenCaptureIntent())
+                    }
+                }
+
+                "stopHwStream" -> {
+                    hwEncoder?.stop(); hwEncoder = null
+                    ScreenShareService.stop(this)
+                    result.success(true)
+                }
+
+                "hwStreamRunning" -> result.success(hwEncoder?.isRunning == true)
 
                 // صفحة التطبيق في الإعدادات (App Info) — بوابة «السماح بالإعدادات
                 // المقيّدة» (⋮) لأندرويد 13+ عند التثبيت خارج متجر (عقد §25).

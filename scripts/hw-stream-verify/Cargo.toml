@@ -1,0 +1,8 @@
+[package]
+name = "hw-stream-verify"
+version = "0.1.0"
+edition = "2021"
+
+[[bin]]
+name = "hw-stream-verify"
+path = "src/main.rs"
