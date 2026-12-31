@@ -79,6 +79,7 @@ export interface ProdStateT {
   network: string
   activeProfileId: string | null
   clipMode: "auto" | "manual"
+  clipBinary: boolean
   photoSync: boolean
   photoTarget: string
   notifsPaused: boolean
@@ -173,7 +174,7 @@ export const useProd = create<ProdStore>((set, get) => ({
   bridgeOnline: false,
   setBridgeOnline: (b) => set({ bridgeOnline: b }),
 
-  state: { network: "منزل-5GHz", activeProfileId: null, clipMode: "auto", photoSync: true, photoTarget: "/Pictures/FromPhone", notifsPaused: false },
+  state: { network: "منزل-5GHz", activeProfileId: null, clipMode: "auto", clipBinary: false, photoSync: true, photoTarget: "/Pictures/FromPhone", notifsPaused: false },
   setState: (s) => set({ state: { ...get().state, ...s } }),
   profile: null,
   setProfile: (p) => set({ profile: p }),

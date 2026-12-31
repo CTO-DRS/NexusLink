@@ -358,6 +358,7 @@ pub fn apply_incoming(kind: &str, content: &str) -> Result<(), String> {
         "image" => {
             let b64 = content
                 .strip_prefix("data:image/png;base64,")
+                .or_else(|| content.strip_prefix("data:image/jpeg;base64,"))
                 .ok_or("dataURL صورة غير مدعوم")?;
             use base64::Engine as _;
             let bytes = base64::engine::general_purpose::STANDARD

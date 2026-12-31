@@ -46,7 +46,7 @@ export function useProdBridge() {
         if (handR.items) st().setHandoff(handR.items)
         if (profR.profiles) st().setProfiles(profR.profiles)
         if (profR.network) {
-          st().setState({ network: profR.network, activeProfileId: profR.profile?.id ?? null, notifsPaused: profR.state?.notifsPaused ?? false, clipMode: profR.state?.clipMode ?? "auto", photoSync: profR.state?.photoSync ?? true, photoTarget: profR.state?.photoTarget ?? "/Pictures/FromPhone" })
+          st().setState({ network: profR.network, activeProfileId: profR.profile?.id ?? null, notifsPaused: profR.state?.notifsPaused ?? false, clipMode: profR.state?.clipMode ?? "auto", clipBinary: profR.state?.clipBinary ?? false, photoSync: profR.state?.photoSync ?? true, photoTarget: profR.state?.photoTarget ?? "/Pictures/FromPhone" })
           st().setProfile(profR.profile ?? null)
         }
         if (photosR.photos) st().setPhotos(photosR.photos)
@@ -304,4 +304,12 @@ async function putDesktopClip(clip: Record<string, unknown>) {
       body: JSON.stringify({ clip }),
     })
   } catch { /* ignore */ }
+}
+
+export async function setClipBinary(on: boolean) {
+  useProd.getState().setState({ clipBinary: on })
+  await fetch("/api/prod/state", {
+    method: "PATCH", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ clipBinary: on }),
+  }).catch(() => null)
 }

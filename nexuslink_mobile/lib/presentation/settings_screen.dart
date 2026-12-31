@@ -231,6 +231,7 @@ class SettingsScreen extends ConsumerWidget {
           // ==== §45 مرآة الإشعارات ====
           const _NotifMirrorCard(),
           const _NotifReplyCard(),
+          const _ClipBinaryCard(),
           const SizedBox(height: 14),
 
           // ==== هوية الجهاز ====
@@ -382,3 +383,35 @@ class _NotifReplyCardState extends ConsumerState<_NotifReplyCard> {
   }
 }
 
+
+class _ClipBinaryCard extends ConsumerStatefulWidget {
+  const _ClipBinaryCard();
+  @override
+  ConsumerState<_ClipBinaryCard> createState() => _ClipBinaryCardState();
+}
+
+class _ClipBinaryCardState extends ConsumerState<_ClipBinaryCard> {
+  bool _on = false;
+  @override
+  void initState() {
+    super.initState();
+    ref.read(nativeBridgeProvider).clipBinaryConsent().then((v) {
+      if (mounted) setState(() => _on = v);
+    });
+  }
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: SwitchListTile(
+        secondary: const Icon(Icons.content_paste_rounded),
+        title: const Text('صور وملفات الحافظة'),
+        subtitle: const Text('مغلق افتراضياً. عند التفعيل تُزامَن الصور والملفات الصغيرة المنسوخة عابرة بلا حفظ، والمحتوى الحساس محجوب دائماً.'),
+        value: _on,
+        onChanged: (v) async {
+          await ref.read(nativeBridgeProvider).setClipBinaryConsent(v);
+          if (mounted) setState(() => _on = v);
+        },
+      ),
+    );
+  }
+}

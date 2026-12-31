@@ -181,6 +181,15 @@ class NativeBridge {
     return _guard<bool>(() async => (await _ch.invokeMethod<dynamic>('notifReplyConsent')) == true, false);
   }
 
+  /// موافقة صور وملفات الحافظة على الهاتف (إيقاف افتراضي).
+  Future<bool> clipBinaryConsent() async {
+    return _guard<bool>(() async => (await _ch.invokeMethod<dynamic>('clipBinaryConsent')) == true, false);
+  }
+
+  Future<void> setClipBinaryConsent(bool on) async {
+    await _guard<dynamic>(() => _ch.invokeMethod('setClipBinaryConsent', {'enabled': on}), null);
+  }
+
   Future<void> setNotifReplyConsent(bool on) async {
     await _guard<dynamic>(() => _ch.invokeMethod('setNotifReplyConsent', {'enabled': on}), null);
   }

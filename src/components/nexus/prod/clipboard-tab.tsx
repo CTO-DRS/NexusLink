@@ -14,7 +14,7 @@ import { Switch } from "@/components/ui/switch"
 import { Textarea } from "@/components/ui/textarea"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { useProd, type ProdClipItem } from "@/lib/prod-store"
-import { setClipMode, setClipMax, lastPhoneText } from "@/hooks/use-prod-bridge"
+import { setClipMode, setClipBinary, setClipMax, lastPhoneText } from "@/hooks/use-prod-bridge"
 import { tauriInvoke } from "@/lib/tauri"
 import { fmtSize } from "@/lib/store"
 import { cn } from "@/lib/utils"
@@ -280,6 +280,20 @@ export function ClipboardTab() {
               aria-label="تبديل الوضع التلقائي للحافظة"
             />
           </div>
+        </div>
+
+        <div className="rounded-2xl border bg-card p-4 flex items-center justify-between gap-3 flex-wrap">
+          <div className="leading-tight">
+            <div className="text-[13px] font-bold">صور وملفات الحافظة</div>
+            <div className="text-[10.5px] text-muted-foreground">
+              مغلقة افتراضيًا — عند فتحها تُرحَّل الصور والملفات الصغيرة عابرة بلا حفظ
+            </div>
+          </div>
+          <Switch
+            checked={state.clipBinary}
+            onCheckedChange={(v) => void setClipBinary(v)}
+            aria-label="تبديل مزامنة صور وملفات الحافظة"
+          />
         </div>
 
         {/* FA-clipboard-sync — حد الإرسال التلقائي + إرسال الحافظة الحالية */}

@@ -20,6 +20,7 @@ export async function PATCH(req: Request) {
   const data: Record<string, unknown> = {}
   if (d.clipMode === "auto" || d.clipMode === "manual") data.clipMode = d.clipMode
   if (typeof d.photoSync === "boolean") data.photoSync = d.photoSync
+  if (typeof d.clipBinary === "boolean") data.clipBinary = d.clipBinary
   const state = await db.prodState.update({ where: { id: "main" }, data })
   if (d.clipMode) {
     prodEmit("prod:log", { id: String(Date.now()), text: `وضع الحافظة الموحدة: ${d.clipMode === "auto" ? "تلقائي — النسخ بين الأجهزة بلا ضغطة" : "يدوي — من قائمة النسخ"}`, kind: "info", at: Date.now() })

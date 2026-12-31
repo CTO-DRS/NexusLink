@@ -73,6 +73,9 @@ jobs:
       - name: Unified phone E2E (agent channels, opaque security, rejoin)
         run: bun scripts/unified-phone-e2e.mjs
 
+      - name: Universal clipboard guard verify
+        run: bun scripts/clip-guard-verify.mjs
+
       - name: HW stream protocol verify (fault injection, UDP loopback)
         run: cargo run --quiet --manifest-path scripts/hw-stream-verify/Cargo.toml
 

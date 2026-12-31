@@ -11,6 +11,9 @@ import { socketCors, isLocalSocket } from "./socket-security" // SEC (M0.3 F4) +
 import { appendOp, headSeq, opsSince, ackUpto, REPLAY_LIMIT } from "./oplog" // M1.2 §28
 import { markFirstValue } from "./pair-metrics" // M1.1 §30: ختم أول قيمة على التسييل
 import { CLIP_CONTENT_MAX } from "./clip-crypto" // §58
+import { guardClip, ClipLoopGuard } from "./clip-guard" // حافظة شاملة: تصنيف/حدود/حلقة
+
+const clipLoop = new ClipLoopGuard()
 import {
   ensureClipKeyFor, loadClipKeyRing, sealClipContent, openClipContent,
 } from "./clip-at-rest-server" // §58 قفل الخزنة الساكن + §59 مفاتيح الأجهزة
@@ -140,8 +143,40 @@ export function ensureProdBridge() {
       socket.on("clip:push", async (d: {
         deviceId?: string; deviceName?: string; kind?: string
         content?: string; fileName?: string; filePath?: string; size?: number; mode?: string
-      }) => {
+        mime?: string; sensitive?: boolean; fp?: string
+      }, ack?: (r: { ok: boolean; reason?: string; transient?: boolean }) => void) => {
         try {
+          // حافظة شاملة: الحارس قبل أي حفظ أو ترحيل. الصور والملفات بموافقة
+          // مستقلة مغلقة افتراضيًا (ProdState.clipBinary)، وترحيلها عابر:
+          // بث فقط، لا قاعدة ولا سجل عمليات ولا محتوى في السجلات.
+          const state = await db.prodState.findUnique({ where: { id: "main" } }).catch(() => null)
+          const verdict = guardClip(d ?? {}, state?.clipBinary === true)
+          if (!verdict.ok) {
+            ack?.({ ok: false, reason: verdict.reason })
+            return
+          }
+          const senderId = d?.deviceId || "galaxy-s24"
+          if (clipLoop.isEcho(verdict.fp, senderId)) {
+            ack?.({ ok: false, reason: "echo" })
+            return
+          }
+          clipLoop.record(verdict.fp, senderId)
+          if (verdict.binary) {
+            const item = {
+              id: uid(), deviceId: senderId,
+              deviceName: d?.deviceName || syncDeviceName(senderId),
+              kind: verdict.kind, content: verdict.content, mime: verdict.mime,
+              fileName: d?.fileName || null, filePath: null,
+              size: verdict.size, mode: d?.mode || "manual", fp: verdict.fp,
+              transient: true, createdAt: Date.now(),
+            }
+            const netClients = broadcastClip(io2, item)
+            emitAutomationFact({ kind: "clip.received", deviceId: item.deviceId, deviceName: item.deviceName, clipKind: item.kind, at: Date.now() })
+            log(io2, `حافظة شاملة: ${verdict.kind === "image" ? "صورة" : "ملف"} عابر من ${item.deviceName} (${verdict.size}B)${netClients > 0 ? ` — محتوى ${netClients} عميل شبكة يُسلّم مشفرًا عبر قناة 3009` : ""}`, "in")
+            ack?.({ ok: true, transient: true })
+            return
+          }
+          d = { ...d, kind: verdict.kind, content: verdict.content }
           // §58 — الختم قبل ملامسة القاعدة؛ البث والذاكرة نص صريح (نمط §57)
           // §59 — بمفتاح جهاز المُرسِل (هاتف/كمبيوتر — عزل مفاتيح لكل مصدر)
           const devId = d?.deviceId || "galaxy-s24"
@@ -166,7 +201,8 @@ export function ensureProdBridge() {
           void markFirstValue(item.deviceId, "prod") // M1.1 §30: أول قيمة إنتاجية تُكمل التسييل
           // §26 — نشر الحقيقة لمحرك الروتينات (ناقل داخل العملية — بلا تغيير سلكي)
           emitAutomationFact({ kind: "clip.received", deviceId: item.deviceId, deviceName: item.deviceName, clipKind: item.kind, at: Date.now() })
-          log(io2, `حافظة موحدة: ${d?.kind === "image" ? "صورة" : d?.kind === "file" ? `ملف ${d?.fileName ?? ""}` : "نص"} من ${item.deviceName}${d?.mode === "auto" ? " (تلقائي)" : ""}${netClients > 0 ? ` — محتوى ${netClients} عميل شبكة يُسلّم مشفرًا عبر قناة 3009` : ""}`, "in")
+          log(io2, `حافظة موحدة: ${verdict.kind === "link" ? "رابط" : "نص"} من ${item.deviceName}${d?.mode === "auto" ? " (تلقائي)" : ""}${netClients > 0 ? ` — محتوى ${netClients} عميل شبكة يُسلّم مشفرًا عبر قناة 3009` : ""}`, "in")
+          ack?.({ ok: true })
         } catch { /* ignore */ }
       })
 
