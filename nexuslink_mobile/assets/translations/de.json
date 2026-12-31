@@ -933,6 +933,10 @@
     "dnd": {
       "t": "Nicht stören",
       "d": "Nicht stören vom PC schalten"
+    },
+    "allFiles": {
+      "t": "Alle Dateien",
+      "d": "Alle Dateien (Downloads, Dokumente, WhatsApp) vom PC durchsuchen"
     }
   }
 }

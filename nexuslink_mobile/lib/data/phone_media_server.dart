@@ -110,7 +110,12 @@ class PhoneMediaServer {
   }
 
   Future<void> _list(HttpRequest req, HttpResponse res) async {
-    final dirPath = req.uri.queryParameters['dir'] ?? '/storage/emulated/0/Movies';
+    final dirPath = req.uri.queryParameters['dir'] ?? '/storage/emulated/0';
+    if (dirPath.contains('..')) {
+      res.statusCode = HttpStatus.badRequest;
+      _json(res, {'ok': false, 'error': 'مسار غير صالح'});
+      return;
+    }
     final dir = Directory(dirPath);
     final entries = <Map<String, dynamic>>[];
     try {
@@ -121,7 +126,7 @@ class PhoneMediaServer {
           if (name.startsWith('.')) continue;
           final isDir = st.type == FileSystemEntityType.directory;
           final video = !isDir && _isVideo(name);
-          if (!isDir && !video) continue; // قائمة الوسائط: مجلدات + فيديو فقط
+          // كل الملفات (لا الفيديو وحده): تصفح ونقل كامل من الكمبيوتر
           entries.add({
             'name': name,
             'path': e.path,

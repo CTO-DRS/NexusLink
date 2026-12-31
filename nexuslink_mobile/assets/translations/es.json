@@ -933,6 +933,10 @@
     "dnd": {
       "t": "No molestar",
       "d": "Activar No molestar desde el PC"
+    },
+    "allFiles": {
+      "t": "Todos los archivos",
+      "d": "Explorar todos los archivos (Descargas, Documentos, WhatsApp) desde el PC"
     }
   }
 }

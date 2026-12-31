@@ -933,6 +933,10 @@
     "dnd": {
       "t": "Ne pas déranger",
       "d": "Activer Ne pas déranger depuis le PC"
+    },
+    "allFiles": {
+      "t": "Tous les fichiers",
+      "d": "Parcourir tous les fichiers (Téléchargements, Documents, WhatsApp) depuis le PC"
     }
   }
 }

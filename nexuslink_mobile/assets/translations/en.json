@@ -933,6 +933,10 @@
     "dnd": {
       "t": "Do Not Disturb",
       "d": "Toggle Do Not Disturb from the PC"
+    },
+    "allFiles": {
+      "t": "All phone files",
+      "d": "Browse every file (Downloads, Documents, WhatsApp) from the PC"
     }
   }
 }
