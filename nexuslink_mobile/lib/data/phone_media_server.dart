@@ -160,7 +160,7 @@ class PhoneMediaServer {
       return;
     }
     final dirPath = req.uri.queryParameters['dir'] ?? '/storage/emulated/0/Download';
-    var name = (req.uri.queryParameters['name'] ?? '').trim();
+    final name = (req.uri.queryParameters['name'] ?? '').trim();
     if (dirPath.contains('..') || name.isEmpty || name.contains('/') || name.contains('..') || name.startsWith('.')) {
       res.statusCode = HttpStatus.badRequest;
       _json(res, {'ok': false, 'error': 'مسار أو اسم غير صالح'});
