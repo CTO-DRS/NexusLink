@@ -1,7 +1,10 @@
 // §54 design-system verify: owned primitives core logic, migrated
 // wrappers free of Radix, removed deps, a11y/RTL markers, syntax.
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import {
+  accordionIsOpen,
+  accordionKeyboardIndex,
+  accordionNextValue,
   ariaChecked,
   checkedDataState,
   dialogDismisses,
@@ -14,6 +17,8 @@ import {
   overlayPlacement,
   progressDataState,
   progressPercent,
+  scrollOffsetFromThumb,
+  scrollThumbGeometry,
   separatorAttrs,
   submenuSide,
   sliderKeyboardValue,
@@ -21,6 +26,9 @@ import {
   sliderSnap,
   sliderValueFromRatio,
   tabsNextIndex,
+  toastLiveAttrs,
+  toastRemainingMs,
+  toastSwipeDismisses,
   tooltipPlacement,
 } from "../src/components/ui/nexus-core.ts";
 
@@ -189,6 +197,46 @@ check("overlay no-avoid keeps side clamped", ovNoAvoid.side === "bottom" && ovNo
 check("submenu side ltr", submenuSide("ltr") === "right");
 check("submenu side rtl", submenuSide("rtl") === "left");
 
+
+// Disclosure model: single/multiple/collapsible + header keyboard
+check("accordion single opens", accordionNextValue("", "a", "single") === "a");
+check("accordion single switches", accordionNextValue("a", "b", "single") === "b");
+check("accordion single stays", accordionNextValue("a", "a", "single") === "a");
+check("accordion collapsible closes", accordionNextValue("a", "a", "single", true) === "");
+check("accordion multiple adds", JSON.stringify(accordionNextValue(["a"], "b", "multiple")) === '["a","b"]');
+check("accordion multiple removes", JSON.stringify(accordionNextValue(["a", "b"], "a", "multiple")) === '["b"]');
+check("accordion is open", accordionIsOpen(["a"], "a") && !accordionIsOpen("b", "a"));
+check("accordion key down", accordionKeyboardIndex(0, 3, "ArrowDown") === 1);
+check("accordion key down clamps", accordionKeyboardIndex(2, 3, "ArrowDown") === 2);
+check("accordion key up", accordionKeyboardIndex(2, 3, "ArrowUp") === 1);
+check("accordion key home", accordionKeyboardIndex(2, 3, "Home") === 0);
+check("accordion key end", accordionKeyboardIndex(0, 3, "End") === 2);
+check("accordion key other null", accordionKeyboardIndex(0, 3, "Enter") === null);
+
+// Scroll thumb geometry: fit, size, offset, min thumb, drag inverse
+check("scroll fits no bar", scrollThumbGeometry(100, 80, 0).scrollable === false);
+const thumbMid = scrollThumbGeometry(100, 400, 150);
+check("scroll thumb size", thumbMid.sizeRatio === 0.25);
+check("scroll thumb offset mid", thumbMid.offsetRatio === 0.375);
+check("scroll thumb offset end", scrollThumbGeometry(100, 400, 300).offsetRatio === 0.75);
+check("scroll thumb min size", scrollThumbGeometry(10, 10000, 0).sizeRatio === 0.08);
+check("scroll drag to end", scrollOffsetFromThumb(1, 100, 400) === 300);
+check("scroll drag to start", scrollOffsetFromThumb(0, 100, 400) === 0);
+check("scroll drag middle", scrollOffsetFromThumb(0.5, 100, 400) === 150);
+check("scroll drag fits zero", scrollOffsetFromThumb(0.5, 100, 80) === 0);
+
+// Toast model: swipe direction/threshold/RTL, timer, live attrs
+check("toast swipe right dismisses", toastSwipeDismisses(60, 0, "right", 50) === true);
+check("toast swipe short cancels", toastSwipeDismisses(30, 0, "right", 50) === false);
+check("toast swipe left dismisses", toastSwipeDismisses(-60, 0, "left", 50) === true);
+check("toast swipe rtl flips sign", toastSwipeDismisses(-60, 0, "right", 50, "rtl") === true);
+check("toast swipe down", toastSwipeDismisses(0, 60, "down", 50) === true);
+check("toast remaining", toastRemainingMs(5000, 2000) === 3000);
+check("toast remaining floor", toastRemainingMs(5000, 9000) === 0);
+check("toast remaining infinite", toastRemainingMs(Number.POSITIVE_INFINITY, 9000) === Number.POSITIVE_INFINITY);
+check("toast foreground assertive", toastLiveAttrs("foreground")["aria-live"] === "assertive");
+check("toast background polite", toastLiveAttrs("background").role === "status");
+
 // Migrated wrappers: no Radix import, owned primitive used
 const migrated = [
   "button",
@@ -207,6 +255,10 @@ const migrated = [
   "dropdown-menu",
   "context-menu",
   "popover",
+  "scroll-area",
+  "accordion",
+  "collapsible",
+  "toast",
 ];
 for (const name of migrated) {
   const src = readFileSync(
@@ -237,16 +289,29 @@ for (const dep of [
   "@radix-ui/react-dropdown-menu",
   "@radix-ui/react-context-menu",
   "@radix-ui/react-popover",
+  "@radix-ui/react-scroll-area",
+  "@radix-ui/react-accordion",
+  "@radix-ui/react-collapsible",
+  "@radix-ui/react-toast",
 ]) {
   check(`dep removed ${dep}`, !(dep in pkg.dependencies));
 }
 check(
-  "unmigrated radix stays",
-  "@radix-ui/react-scroll-area" in pkg.dependencies &&
-    "@radix-ui/react-accordion" in pkg.dependencies &&
-    "@radix-ui/react-collapsible" in pkg.dependencies &&
-    "@radix-ui/react-toast" in pkg.dependencies,
+  "zero direct radix deps",
+  !Object.keys(pkg.dependencies).some((d) => d.startsWith("@radix-ui/")),
 );
+check("unused vaul removed", !("vaul" in pkg.dependencies));
+// Zero Radix imports anywhere in src (transitive copies inside cmdk
+// remain in bun.lock until command is migrated; nothing imports them)
+const srcFiles = readdirSync(new URL("../src", import.meta.url), {
+  recursive: true,
+}).filter((f) => /\.(tsx?|jsx?)$/.test(String(f)));
+let radixImports = 0;
+for (const f of srcFiles) {
+  const text = readFileSync(new URL(`../src/${f}`, import.meta.url), "utf8");
+  if (/from\s+["']@radix-ui\//.test(text)) radixImports++;
+}
+check("zero radix imports in src", radixImports === 0);
 
 // A11y + RTL markers in primitives/wrappers
 const prim = readFileSync(
@@ -275,6 +340,9 @@ for (const [file, markers] of [
   ["nexus-menu.tsx", ['role="menu"', "aria-haspopup", "aria-expanded", "createPortal", "submenuSide", "data-side"]],
   ["nexus-context-menu.tsx", ['role="menu"', "onContextMenu", "ContextMenu", "Shift", "createPortal", "data-side"]],
   ["nexus-select.tsx", ['role: "combobox"', 'role="listbox"', 'role="option"', "aria-selected", "aria-haspopup", "aria-expanded", "registerItem", "menuTypeaheadIndex", "createPortal"]],
+  ["nexus-disclosure.tsx", ["aria-expanded", "aria-controls", 'role="region"', "aria-labelledby", "accordionKeyboardIndex", "accordionNextValue", "forceMount", "--nexus-accordion-content-height"]],
+  ["nexus-scroll-area.tsx", ["scrollThumbGeometry", "scrollOffsetFromThumb", "setPointerCapture", "insetInlineEnd", "insetInlineStart", "scrollbarWidth", "ResizeObserver"]],
+  ["nexus-toast.tsx", ['"F8"', "aria-live", "aria-atomic", "toastSwipeDismisses", "toastRemainingMs", "Escape", "data-swipe", "--nexus-toast-swipe-move-x", "data-nexus-toast-close"]],
 ]) {
   const src = readFileSync(
     new URL(`../src/components/ui/${file}`, import.meta.url),
@@ -293,6 +361,9 @@ for (const [file, markers] of [
   ["dropdown-menu.tsx", ["ps-8", "start-2", "ms-auto", "rtl:rotate-180"]],
   ["context-menu.tsx", ["ps-8", "start-2", "ms-auto", "rtl:rotate-180"]],
   ["popover.tsx", ["--nexus-popover-content-transform-origin"]],
+  ["scroll-area.tsx", ["border-s", "thumbClassName"]],
+  ["accordion.tsx", ["text-start"]],
+  ["toast.tsx", ["sm:end-0", "pe-6", "end-1", "--nexus-toast-swipe-move-x", "rtl:data-[state=closed]:slide-out-to-left-full"]],
 ]) {
   const src = readFileSync(
     new URL(`../src/components/ui/${file}`, import.meta.url),
@@ -316,6 +387,9 @@ for (const rel of [
   "src/components/ui/nexus-menu.tsx",
   "src/components/ui/nexus-context-menu.tsx",
   "src/components/ui/nexus-select.tsx",
+  "src/components/ui/nexus-disclosure.tsx",
+  "src/components/ui/nexus-scroll-area.tsx",
+  "src/components/ui/nexus-toast.tsx",
   "src/components/ui/nexus-core.ts",
 ]) {
   const src = readFileSync(new URL(`../${rel}`, import.meta.url), "utf8");

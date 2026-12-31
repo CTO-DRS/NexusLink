@@ -4,6 +4,24 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
+/* Owned disclosure animation (§54): height from measured content. */
+@keyframes accordion-down {
+  from { height: 0; }
+  to { height: var(--nexus-accordion-content-height, auto); }
+}
+@keyframes accordion-up {
+  from { height: var(--nexus-accordion-content-height, auto); }
+  to { height: 0; }
+}
+@keyframes collapsible-down {
+  from { height: 0; }
+  to { height: var(--nexus-collapsible-content-height, auto); }
+}
+@keyframes collapsible-up {
+  from { height: var(--nexus-collapsible-content-height, auto); }
+  to { height: 0; }
+}
+
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {

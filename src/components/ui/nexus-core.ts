@@ -463,3 +463,150 @@ export function overlayPlacement(
     side,
   };
 }
+
+// --- Disclosure model (accordion + collapsible, WAI-ARIA) ---
+
+/** Next accordion value after toggling an item. */
+export function accordionNextValue(
+  current: string | string[],
+  item: string,
+  type: "single" | "multiple",
+  collapsible = false,
+): string | string[] {
+  if (type === "multiple") {
+    const list = Array.isArray(current) ? current : current ? [current] : [];
+    return list.includes(item)
+      ? list.filter((v) => v !== item)
+      : [...list, item];
+  }
+  const open = Array.isArray(current) ? current[0] ?? "" : current;
+  if (open === item) return collapsible ? "" : item;
+  return item;
+}
+
+export function accordionIsOpen(
+  current: string | string[],
+  item: string,
+): boolean {
+  return Array.isArray(current) ? current.includes(item) : current === item;
+}
+
+/**
+ * Index an accordion header key moves focus to (optional WAI-ARIA
+ * header navigation): Down/Up step without wrapping, Home/End jump.
+ * Null for other keys.
+ */
+export function accordionKeyboardIndex(
+  current: number,
+  count: number,
+  key: string,
+): number | null {
+  if (count <= 0) return null;
+  if (key === "Home") return 0;
+  if (key === "End") return count - 1;
+  if (key === "ArrowDown") return Math.min(count - 1, current + 1);
+  if (key === "ArrowUp") return Math.max(0, current - 1);
+  return null;
+}
+
+// --- Scroll-area geometry ---
+
+export interface ScrollThumb {
+  /** Thumb length as a ratio of the track (0..1). */
+  sizeRatio: number;
+  /** Thumb offset from inline-start/top as a ratio of the track. */
+  offsetRatio: number;
+  /** False when content fits the viewport: no scrollbar needed. */
+  scrollable: boolean;
+}
+
+/**
+ * Custom scrollbar thumb geometry. Ratios are logical: offset is
+ * measured from the inline-start edge, so RTL placement is the
+ * caller's insetInlineStart. A minimum thumb keeps it grabbable.
+ */
+export function scrollThumbGeometry(
+  viewportSize: number,
+  contentSize: number,
+  scrollOffset: number,
+  minThumbRatio = 0.08,
+): ScrollThumb {
+  if (!(viewportSize > 0) || !(contentSize > viewportSize)) {
+    return { sizeRatio: 1, offsetRatio: 0, scrollable: false };
+  }
+  const sizeRatio = Math.min(
+    1,
+    Math.max(minThumbRatio, viewportSize / contentSize),
+  );
+  const maxScroll = contentSize - viewportSize;
+  const progress = Math.min(1, Math.max(0, Math.abs(scrollOffset) / maxScroll));
+  return {
+    sizeRatio,
+    offsetRatio: progress * (1 - sizeRatio),
+    scrollable: true,
+  };
+}
+
+/** Scroll offset for a thumb dragged to a track ratio (0..1). */
+export function scrollOffsetFromThumb(
+  trackRatio: number,
+  viewportSize: number,
+  contentSize: number,
+  minThumbRatio = 0.08,
+): number {
+  const thumb = scrollThumbGeometry(
+    viewportSize,
+    contentSize,
+    0,
+    minThumbRatio,
+  );
+  if (!thumb.scrollable) return 0;
+  const travel = 1 - thumb.sizeRatio;
+  const progress =
+    travel > 0
+      ? Math.min(1, Math.max(0, (trackRatio - thumb.sizeRatio / 2) / travel))
+      : 0;
+  return progress * (contentSize - viewportSize);
+}
+
+// --- Toast model ---
+
+export type ToastSwipeDirection = "right" | "left" | "up" | "down";
+
+/**
+ * Whether a swipe delta dismisses: past threshold along the swipe
+ * direction. Logical directions: "right" is inline-end in LTR and
+ * inline-start in RTL, so the physical sign flips with dir.
+ */
+export function toastSwipeDismisses(
+  deltaX: number,
+  deltaY: number,
+  direction: ToastSwipeDirection = "right",
+  threshold = 50,
+  dir: "ltr" | "rtl" = "ltr",
+): boolean {
+  const inline = dir === "rtl" ? -deltaX : deltaX;
+  if (direction === "right") return inline >= threshold;
+  if (direction === "left") return inline <= -threshold;
+  if (direction === "down") return deltaY >= threshold;
+  return deltaY <= -threshold;
+}
+
+/** Remaining auto-dismiss time; Infinity duration never dismisses. */
+export function toastRemainingMs(
+  duration: number,
+  elapsedMs: number,
+): number {
+  if (!Number.isFinite(duration)) return Number.POSITIVE_INFINITY;
+  return Math.max(0, duration - Math.max(0, elapsedMs));
+}
+
+/** Live-region semantics: background toasts announce politely. */
+export function toastLiveAttrs(type: "foreground" | "background"): {
+  role: "alert" | "status";
+  "aria-live": "assertive" | "polite";
+} {
+  return type === "background"
+    ? { role: "status", "aria-live": "polite" }
+    : { role: "alert", "aria-live": "assertive" };
+}
