@@ -4,6 +4,9 @@ import { readFileSync } from "node:fs";
 import {
   ariaChecked,
   checkedDataState,
+  dialogDismisses,
+  dialogInitialFocusIndex,
+  dialogTrapIndex,
   mergeSlotProps,
   nextChecked,
   progressDataState,
@@ -128,6 +131,22 @@ check("tooltip rtl start is physical end", rtlStart.x === 340);
 const left = tooltipPlacement(trig, body, "left", 6, "center", vp);
 check("tooltip left side", left.side === "left" && left.x === 294);
 
+// Dialog trap + dismissal model
+check("trap forward", dialogTrapIndex(3, 0) === 1);
+check("trap wraps end", dialogTrapIndex(3, 2) === 0);
+check("trap shift wraps start", dialogTrapIndex(3, 0, true) === 2);
+check("trap enters first", dialogTrapIndex(3, -1) === 0);
+check("trap shift enters last", dialogTrapIndex(3, -1, true) === 2);
+check("trap empty", dialogTrapIndex(0, -1) === -1);
+check("dialog outside dismisses", dialogDismisses("outside", false) === true);
+check("alert outside refused", dialogDismisses("outside", true) === false);
+check("alert escape dismisses", dialogDismisses("escape", true) === true);
+check("close dismisses", dialogDismisses("close", true) === true);
+check("alert focuses cancel", dialogInitialFocusIndex(true, 2, 3) === 2);
+check("dialog focuses first", dialogInitialFocusIndex(false, 2, 3) === 0);
+check("alert no cancel focuses first", dialogInitialFocusIndex(true, -1, 3) === 0);
+check("no focusable focuses container", dialogInitialFocusIndex(true, -1, 0) === -1);
+
 // Migrated wrappers: no Radix import, owned primitive used
 const migrated = [
   "button",
@@ -140,6 +159,8 @@ const migrated = [
   "tabs",
   "slider",
   "tooltip",
+  "dialog",
+  "alert-dialog",
 ];
 for (const name of migrated) {
   const src = readFileSync(
@@ -164,13 +185,15 @@ for (const dep of [
   "@radix-ui/react-tabs",
   "@radix-ui/react-slider",
   "@radix-ui/react-tooltip",
+  "@radix-ui/react-dialog",
+  "@radix-ui/react-alert-dialog",
 ]) {
   check(`dep removed ${dep}`, !(dep in pkg.dependencies));
 }
 check(
   "unmigrated radix stays",
-  "@radix-ui/react-dialog" in pkg.dependencies &&
-    "@radix-ui/react-select" in pkg.dependencies,
+  "@radix-ui/react-select" in pkg.dependencies &&
+    "@radix-ui/react-popover" in pkg.dependencies,
 );
 
 // A11y + RTL markers in primitives/wrappers
@@ -193,6 +216,7 @@ for (const [file, markers] of [
   ["nexus-tabs.tsx", ['role="tablist"', 'role="tab"', 'role="tabpanel"', "aria-selected", "aria-controls", "tabIndex: tabbable ? 0 : -1"]],
   ["nexus-slider.tsx", ['role="slider"', "aria-valuenow", "aria-valuemin", "aria-valuemax", "setPointerCapture", "insetInlineStart"]],
   ["nexus-tooltip.tsx", ['role="tooltip"', "aria-describedby", "createPortal", "Escape", "data-side"]],
+  ["nexus-dialog.tsx", ['"alertdialog"', '"dialog"', "aria-modal", "aria-labelledby", "aria-describedby", "aria-haspopup", "aria-expanded", "createPortal", "Escape", "dialogTrapIndex", "data-nexus-dialog-cancel", 'document.body.style.overflow = "hidden"', '"aria-hidden"']],
 ]) {
   const src = readFileSync(
     new URL(`../src/components/ui/${file}`, import.meta.url),
@@ -215,6 +239,7 @@ for (const rel of [
   "src/components/ui/nexus-tabs.tsx",
   "src/components/ui/nexus-slider.tsx",
   "src/components/ui/nexus-tooltip.tsx",
+  "src/components/ui/nexus-dialog.tsx",
   "src/components/ui/nexus-core.ts",
 ]) {
   const src = readFileSync(new URL(`../${rel}`, import.meta.url), "utf8");

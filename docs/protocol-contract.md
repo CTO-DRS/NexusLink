@@ -2758,3 +2758,16 @@ E2E حي (scripts/sign-core-e2e.mjs) ‏32 فحصًا مرتين متتاليت�
   توليد bun.lock. الباقي Radix: dialog وalert-dialog
   وselect وقوائم وpopover وscroll-area وaccordion
   وcollapsible وtoast.
+- شريحة dialog وalert-dialog: بدائية خاصة واحدة
+  `nexus-dialog.tsx` تخدم الاثنين بنفس الواجهة والفئات —
+  حصر تركيز Tab يلفّ من الطرفين (نموذج نقي في النواة)،
+  Escape يغلق، تركيز أولي على أول عنصر قابل (وعلى زر
+  الإلغاء في alert-dialog)، عودة التركيز للمشغّل عند
+  الإغلاق، قفل تمرير الجسم وإخفاء الخلفية aria-hidden
+  في الوضع modal، وalert-dialog يرفض الإغلاق من الخارج
+  فلا بد من اختيار إجراء. aria-modal وaria-labelledby
+  وaria-describedby تربط المحتوى بعنوانه ووصفه، والمشغّل
+  aria-haspopup/expanded/controls. خرجت حزمتا react-dialog
+  وreact-alert-dialog من الاعتماديات وأعيد توليد
+  bun.lock. الباقي Radix: select وقوائم وpopover
+  وscroll-area وaccordion وcollapsible وtoast.
