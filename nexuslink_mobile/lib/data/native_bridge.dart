@@ -206,6 +206,23 @@ class NativeBridge {
 
   /// فتح صفحة التطبيق في إعدادات النظام (App Info) — البوابة الأولى لمركز
   /// رفع القيود: من فيها قائمة ⋮ ← «السماح بالإعدادات المقيّدة» (أندرويد 13+).
+  /// إعداد ما بعد الاقتران — حالة كل إذن يحتاجه «الهاتف داخل الكمبيوتر».
+  Future<Map<String, bool>> setupStatus() async {
+    return _guard<Map<String, bool>>(() async {
+      final r = await _ch.invokeMethod<dynamic>('setupStatus');
+      if (r is! Map) return const {};
+      return r.map((k, v) => MapEntry(k.toString(), v == true));
+    }, const {});
+  }
+
+  Future<void> openSetupPage(String which) async {
+    await _guard<dynamic>(() => _ch.invokeMethod('openSetupPage', {'which': which}), null);
+  }
+
+  Future<void> requestRuntimePerms() async {
+    await _guard<dynamic>(() => _ch.invokeMethod('requestRuntimePerms'), null);
+  }
+
   Future<void> openAppDetails() async {
     await _guard<dynamic>(() => _ch.invokeMethod('openAppDetails'), null);
   }
