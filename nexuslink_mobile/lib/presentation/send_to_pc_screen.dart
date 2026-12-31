@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../data/clipboard_guard.dart';
 import '../data/nexus_api.dart';
 import '../state/providers.dart';
 
@@ -99,8 +100,8 @@ class _SendToPcScreenState extends ConsumerState<SendToPcScreen> {
   }
 
   Future<void> _pasteFromClipboard() async {
-    final data = await Clipboard.getData('text/plain');
-    final t = data?.text?.trim() ?? '';
+    // قراءة محروسة: الموسوم حساساً لا يُلصَق هنا ولا يُرسَل للكمبيوتر.
+    final t = (await ClipboardGuard.readTextIfNotSensitive())?.trim() ?? '';
     if (t.isEmpty) {
       _toast('handoff.clipboardEmpty'.tr(), error: true);
       return;

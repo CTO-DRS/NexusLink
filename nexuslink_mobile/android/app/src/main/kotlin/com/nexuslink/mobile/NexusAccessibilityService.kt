@@ -131,14 +131,12 @@ class NexusAccessibilityService : AccessibilityService() {
     private fun clipPollTick() {
         if (!clipWatchOn) return
         try {
-            val cm = getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
-            val clip = cm.primaryClip
-            if (clip != null && clip.itemCount > 0) {
-                val text = clip.getItemAt(0).coerceToText(this)?.toString().orEmpty()
-                if (text.isNotEmpty() && text != clipLastSeen) {
-                    clipLastSeen = text
-                    AgentForegroundService.pushClipTextFromAccessibility(text)
-                }
+            // الوصف قبل المحتوى: الموسوم حساساً (كلمة مرور من مدير كلمات
+            // مرور) لا يُقرأ أصلاً، فلا يُرسَل ولا يُحفَظ ولا يُسجَّل.
+            val text = ClipboardSensitivity.readTextIfNotSensitive(this)
+            if (text != null && text != clipLastSeen) {
+                clipLastSeen = text
+                AgentForegroundService.pushClipTextFromAccessibility(text)
             }
         } catch (_: Exception) {
         }
