@@ -8,14 +8,23 @@
 //  · صلاحيات لكل ميزة (PermRule) + سجل تدقيق (AuditEvent) في SQLite
 //  · تنسيق الحذف الآمن الحقيقي + حالة التخفي + قفل الهاتف عن بُعد
 import { createServer } from "http"
-import { Server as SocketServer, type Socket } from "socket.io"
+import { Server as SocketServer } from "socket.io"
+import { BridgeHub, registerDirectHub, socketIoPeer, type BridgePeer } from "./bridge-hub" // §52 ترحيل مباشر
 import { promises as fsp } from "fs"
 import path from "path"
-import { db } from "@/lib/db"
 import { store as deviceStore } from "./devices"
 import { secureWipe, wipableFiles } from "./secure-wipe"
 import { nexusStorageRoot } from "./data-root"
 import { socketCors, isLocalSocket, realClientIp } from "./socket-security" // SEC (M0.3 F4) + FA-13
+
+// قاعدة البيانات كسولة: إقلاع الجسر وترحيل E2E لا يجلبان Prisma؛
+// أول استعمال تدقيق/صلاحيات فقط، وغيابها لا يكسر القناة المشفرة.
+type SecDb = typeof import("@/lib/db").db
+let dbP: Promise<SecDb | null> | null = null
+function getDb(): Promise<SecDb | null> {
+  dbP ??= import("@/lib/db").then((m) => m.db).catch(() => null)
+  return dbP
+}
 
 const PORT = 3009
 export const SUITE = "X25519 · HKDF-SHA256 · AES-256-GCM · PBKDF2(150k)"
@@ -96,10 +105,12 @@ export async function audit(entry: {
   stealth?: boolean
 }) {
   try {
+    const db = await getDb()
+    if (!db) return
     const row = await db.auditEvent.create({
       data: { actor: entry.actor, deviceId: entry.deviceId ?? null, action: entry.action, detail: entry.detail, severity: entry.severity ?? "info", stealth: entry.stealth ?? false },
     })
-    ioRef?.emit("audit:new", { ...row, at: row.at.getTime() })
+    hubRef?.emit("audit:new", { ...row, at: row.at.getTime() })
   } catch (e) {
     console.error("[sec] audit failed:", e instanceof Error ? e.message : e)
   }
@@ -114,21 +125,21 @@ function tapWire(f: Omit<WireFrame, "id" | "at">) {
   const c = counters()
   c.frames++
   c.bytes += f.len
-  ioRef?.emit("sec:wire-frame", frame)
+  hubRef?.emit("sec:wire-frame", frame)
 }
 
 // ---------- التنبيهات (أجهزة غير موثوقة) ----------
-function raiseAlert(io2: SocketServer, a: { deviceId: string; name: string; kind: Alert["kind"] }) {
+function raiseAlert(H: BridgeHub, a: { deviceId: string; name: string; kind: Alert["kind"] }) {
   const alert: Alert = { id: uid(), probeId: uid(), deviceId: a.deviceId, name: a.name, kind: a.kind, at: Date.now(), resolved: null }
   alerts().unshift(alert)
   if (alerts().length > 40) alerts().pop()
-  io2.emit("sec:alert", alert)
+  H.emit("sec:alert", alert)
   void audit({ actor: a.name, deviceId: a.deviceId, action: "alert", detail: a.kind === "blocked-device" ? "جهاز محظور حاول الاتصال مجدداً" : "محاولة اتصال من جهاز غير موثوق", severity: "critical" })
   return alert
 }
 
 // ---------- إقلاع الجسر (idempotent ضد hot-reload) ----------
-let ioRef: SocketServer | null = null
+let hubRef: BridgeHub | null = null
 
 export function ensureSecurityBridge() {
   if (g[BOOT_KEY]) return securityBridgeStatus()
@@ -143,13 +154,15 @@ export function ensureSecurityBridge() {
       pingInterval: 25000,
       maxHttpBufferSize: 3e6,
     })
-    ioRef = io2
+    const H = new BridgeHub()
+    hubRef = H
+    registerDirectHub("security", H) // NexusWire §52 مباشر؛ حمولات E2E مغلفة لا تُفك هنا
 
     // تحميل قائمة الحظر من SecState
-    void db.secState.findUnique({ where: { id: "main" } }).then((s) => {
+    void getDb().then((db) => db?.secState.findUnique({ where: { id: "main" } }).then((s) => {
       if (s?.blocked) { try { blocked().push(...JSON.parse(s.blocked)) } catch { /* ignore */ } }
       if (!s) void db.secState.create({ data: { id: "main" } }).catch(() => { /* ignore */ })
-    })
+    })).catch(() => { /* ignore */ })
 
     // SEC (FA-13): بوابة أوامر الكمبيوتر — الأوامر المدمِّرة/حساسة الحالة تُصدر
     // من الجهاز نفسه حصرًا (واجهة الويب المحلية عبر البوابة أو مباشرة). سوكِت
@@ -157,7 +170,7 @@ export function ensureSecurityBridge() {
     // يوثّق نفسه (sec:trust-decision) أو يمسح ملفات الكمبيوتر (wipe:run) أو
     // يُصدر أوامر القفل/المسح للهاتف (sec:lock/lost/wipe-cmd).
     let rejLast = 0
-    const pcOnly = (socket: Socket, ev: string): boolean => {
+    const pcOnly = (socket: BridgePeer, ev: string): boolean => {
       if (isLocalSocket(socket.handshake)) return true
       socket.emit("sec:rejected", { reason: "local-only", ev, at: Date.now() })
       const now = Date.now()
@@ -168,7 +181,7 @@ export function ensureSecurityBridge() {
       return false
     }
 
-    io2.on("connection", (socket) => {
+    H.onConnection((socket) => {
       // ==== الترحيب + فحص الثقة ====
       socket.emit("sec:hello", { port: PORT, suite: SUITE, peers: securityBridgeStatus().peers, stealth: !!g.__nexusSecStealth, counters: counters() })
 
@@ -185,13 +198,13 @@ export function ensureSecurityBridge() {
         clients().set(socket.id, client)
 
         if (isBlocked) {
-          raiseAlert(io2, { deviceId, name: client.name, kind: "blocked-device" })
+          raiseAlert(H, { deviceId, name: client.name, kind: "blocked-device" })
           socket.emit("sec:rejected", { reason: "blocked", deviceId })
-          socket.disconnect(true)
+          socket.disconnect()
           return
         }
         if (!client.trusted) {
-          const alert = raiseAlert(io2, { deviceId, name: client.name, kind: "unknown-device" })
+          const alert = raiseAlert(H, { deviceId, name: client.name, kind: "unknown-device" })
           socket.emit("sec:pending-trust", { alertId: alert.id, probeId: alert.probeId })
           // لا نقطع الاتصال — لكن القناة لن تعمل قبل قرار المستخدم
           return
@@ -204,10 +217,10 @@ export function ensureSecurityBridge() {
         for (const [, c] of clients()) {
           if (c.sid !== socket.id && c.trusted && (c.pub || c.eph)) {
             socket.emit("kex:peer", { deviceId: c.deviceId, name: c.name, role: c.role, pub: c.pub, eph: c.eph, sid: c.sid })
-            io2.to(c.sid).emit("kex:peer", peerKeyPayload(socket))
+            H.get(c.sid)?.emit("kex:peer", peerKeyPayload(socket))
           }
         }
-        io2.emit("sec:peers", securityBridgeStatus().peers)
+        H.emit("sec:peers", securityBridgeStatus().peers)
         await audit({ actor: client.name, deviceId, action: "kex", detail: `اتصال موثوق + نشر مفاتيح X25519 (بصمة الهوية جاهزة للتحقق)`, severity: "info" })
       })
 
@@ -220,7 +233,7 @@ export function ensureSecurityBridge() {
         c.eph = d?.eph ?? c.eph
         for (const [, o] of clients()) {
           if (o.sid !== socket.id && o.trusted) {
-            io2.to(o.sid).emit("kex:peer", { ...peerKeyPayload(socket), epoch: d?.epoch ?? 0 })
+            H.get(o.sid)?.emit("kex:peer", { ...peerKeyPayload(socket), epoch: d?.epoch ?? 0 })
           }
         }
         const c2 = counters(); c2.rotations++
@@ -235,13 +248,13 @@ export function ensureSecurityBridge() {
       socket.on("sec:frame", (d: { to?: string; from?: string; kind?: string; iv?: string; ct?: string; seq?: number; stealth?: boolean }) => {
         const sender = clients().get(socket.id)
         if (!sender || !sender.trusted) return // الأجهزة غير الموثوقة لا تمرر شيئاً
-        let target: Socket | null = null
+        let target: BridgePeer | null = null
         if (d?.to) {
           // FA-10 fix: تجاوز الإدخالات القديمة (sid ميت بعد انهيار عميل بلا disconnect) —
           // أول إدخال حي فقط للجهاز الهدف، وإلا كان آخر عميل حي يأكل nack بلا سبب.
           for (const [sid, c] of [...clients()]) {
             if (c.deviceId === d.to) {
-              const sock = io2?.sockets?.sockets.get(c.sid)
+              const sock = H.get(c.sid)
               if (sock) { target = sock; break }
               clients().delete(sid) // إدخال ميت — يُنظَّف فورًا
             }
@@ -266,7 +279,7 @@ export function ensureSecurityBridge() {
       })
       socket.on("sec:capture-clear", () => {
         if (!pcOnly(socket, "sec:capture-clear")) return // FA-13
-        wire().length = 0; io2?.emit("sec:capture-cleared")
+        wire().length = 0; H.emit("sec:capture-cleared")
       })
 
       // ==== تنبيه محاكاة جهاز غريب ====
@@ -275,7 +288,7 @@ export function ensureSecurityBridge() {
         const name = String(d?.name || `جهاز غير معروف (${["Redmi-X3", "Huawei-P40", "oppo-reno"][Math.floor(Math.random() * 3)]})`)
         const deviceId = "stranger-" + uid().slice(0, 6)
         const isBlocked = blocked().some((b) => b.name === name)
-        raiseAlert(io2, { deviceId, name, kind: isBlocked ? "blocked-device" : "probe" })
+        raiseAlert(H, { deviceId, name, kind: isBlocked ? "blocked-device" : "probe" })
       })
 
       socket.on("sec:trust-decision", async (d: { alertId?: string; deviceId?: string; name?: string; decision?: "block" | "once" | "trust" }) => {
@@ -307,37 +320,42 @@ export function ensureSecurityBridge() {
         } else {
           await audit({ actor: "الكمبيوتر", action: "trust", detail: `رُفض الاتصال مرة واحدة من «${name}»`, severity: "warn" })
         }
-        io2.emit("sec:alert-resolved", { alertId: d?.alertId, decision: d?.decision, deviceId, name })
-        io2.emit("sec:peers", securityBridgeStatus().peers)
+        H.emit("sec:alert-resolved", { alertId: d?.alertId, decision: d?.decision, deviceId, name })
+        H.emit("sec:peers", securityBridgeStatus().peers)
       })
 
       // ==== الصلاحيات (لكل ميزة مفتاح) ====
       socket.on("sec:perm-set", async (d: { feature?: string; deviceId?: string; enabled?: boolean }) => {
         if (!pcOnly(socket, "sec:perm-set")) return // FA-13
         if (!d?.feature || !d?.deviceId) return
+        const db = await getDb()
+        if (!db) return
         const rule = await db.permRule.upsert({
           where: { feature_deviceId: { feature: d.feature, deviceId: d.deviceId } },
           create: { feature: d.feature, deviceId: d.deviceId, enabled: !!d.enabled },
           update: { enabled: !!d.enabled },
         })
-        io2.emit("perm:changed", rule)
+        H.emit("perm:changed", rule)
         await audit({ actor: "الكمبيوتر", action: "settings", detail: `صلاحية «${d.feature}» لـ ${d.deviceId}: ${d.enabled ? "مسموح" : "موقوف"}`, severity: "info" })
       })
       socket.on("sec:perm-get", async () => {
-        const rules = await db.permRule.findMany()
+        const db = await getDb()
+        const rules = db ? await db.permRule.findMany() : []
         socket.emit("perm:rules", rules)
       })
 
       // ==== سجل التدقيق ====
       socket.on("audit:get", async (d: { limit?: number }) => {
         if (!pcOnly(socket, "audit:get")) return // FA-13 — سجل التدقيق للكمبيوتر
-        const rows = await db.auditEvent.findMany({ orderBy: { at: "desc" }, take: Math.min(d?.limit ?? 200, 400) })
+        const db = await getDb()
+        const rows = db ? await db.auditEvent.findMany({ orderBy: { at: "desc" }, take: Math.min(d?.limit ?? 200, 400) }) : []
         socket.emit("audit:list", rows.map((r) => ({ ...r, at: r.at.getTime() })))
       })
       socket.on("audit:clear", async () => {
         if (!pcOnly(socket, "audit:clear")) return // FA-13
-        await db.auditEvent.deleteMany({})
-        io2?.emit("audit:cleared")
+        const db = await getDb()
+        if (db) await db.auditEvent.deleteMany({})
+        H.emit("audit:cleared")
         await audit({ actor: "الكمبيوتر", action: "settings", detail: "تم تفريغ سجل التدقيق (بعد تحقق PIN)", severity: "warn" })
       })
 
@@ -355,16 +373,16 @@ export function ensureSecurityBridge() {
         try {
           const res = await secureWipe({
             deviceId, vPath, passes,
-            onProgress: (p) => io2.emit("wipe:progress", { ...p, file: path.basename(vPath) }),
+            onProgress: (p) => H.emit("wipe:progress", { ...p, file: path.basename(vPath) }),
           })
-          io2.emit("wipe:done", { ...res, stealth: !!d.stealth })
+          H.emit("wipe:done", { ...res, stealth: !!d.stealth })
           await audit({
             actor: "الكمبيوتر", deviceId, action: "wipe",
             detail: `حذف آمن: «${res.file}» (${(res.size / 1024).toFixed(1)}KB) — ${passes} تمريرات ثم إزالة من inode — تم التحقق: ${res.verifyGone ? "الملف لم يعد موجوداً" : "فشل التحقق"}`,
             severity: "warn", stealth: !!d.stealth,
           })
         } catch (e) {
-          io2.emit("wipe:done", { ok: false, file: path.basename(d.vPath), error: String(e instanceof Error ? e.message : e) })
+          H.emit("wipe:done", { ok: false, file: path.basename(d.vPath), error: String(e instanceof Error ? e.message : e) })
         }
       })
 
@@ -372,15 +390,15 @@ export function ensureSecurityBridge() {
       socket.on("sec:stealth-set", (d: { on?: boolean }) => {
         if (!pcOnly(socket, "sec:stealth-set")) return // FA-13
         g.__nexusSecStealth = !!d?.on
-        io2.emit("sec:stealth", { on: !!d?.on })
-        void db.secState.upsert({ where: { id: "main" }, create: { id: "main", stealthMode: !!d?.on }, update: { stealthMode: !!d?.on } }).catch(() => { /* ignore */ })
+        H.emit("sec:stealth", { on: !!d?.on })
+        void getDb().then((db) => db?.secState.upsert({ where: { id: "main" }, create: { id: "main", stealthMode: !!d?.on }, update: { stealthMode: !!d?.on } })).catch(() => { /* ignore */ })
       })
-      socket.on("sec:lock-state", (d: Record<string, unknown>) => io2.emit("sec:lock-state", d)) // من الهاتف: حالة القفل
+      socket.on("sec:lock-state", (d: Record<string, unknown>) => H.emit("sec:lock-state", d)) // من الهاتف: حالة القفل
       socket.on("sec:lock-cmd", (d: Record<string, unknown>) => {
         // من الكمبيوتر: أمر قفل الهاتف — يمر عبر القناة المشفرة في العميل، والترحيل هنا
         if (!pcOnly(socket, "sec:lock-cmd")) return // FA-13
         tapWire({ channel: "e2e", from: "pc-office", to: "galaxy-s24", kind: "lock-cmd", len: JSON.stringify(d).length, hex: Buffer.from(JSON.stringify(d), "utf8").subarray(0, 96).toString("hex"), b64: Buffer.from(JSON.stringify(d), "utf8").toString("base64"), encrypted: false })
-        for (const [, c] of clients()) if (c.role === "phone") io2.to(c.sid).emit("sec:lock-cmd", d)
+        for (const [, c] of clients()) if (c.role === "phone") H.get(c.sid)?.emit("sec:lock-cmd", d)
       })
 
       // ==== FA-10: وضع الفقدان الكامل + المسح الآمن لملفات الهاتف ====
@@ -388,22 +406,28 @@ export function ensureSecurityBridge() {
       socket.on("sec:lost-cmd", (d: Record<string, unknown>) => {
         if (!pcOnly(socket, "sec:lost-cmd")) return // FA-13
         tapWire({ channel: "e2e", from: "pc-office", to: "galaxy-s24", kind: "lost-cmd", len: JSON.stringify(d).length, hex: Buffer.from(JSON.stringify(d), "utf8").subarray(0, 96).toString("hex"), b64: Buffer.from(JSON.stringify(d), "utf8").toString("base64"), encrypted: false })
-        for (const [, c] of clients()) if (c.role === "phone") io2.to(c.sid).emit("sec:lost-cmd", d)
+        for (const [, c] of clients()) if (c.role === "phone") H.get(c.sid)?.emit("sec:lost-cmd", d)
       })
       // sec:wipe-cmd {passes?} — الكمبيوتر يأمر الهاتف بمسح الملفات المستلمة حذفًا آمنًا
       socket.on("sec:wipe-cmd", (d: Record<string, unknown>) => {
         if (!pcOnly(socket, "sec:wipe-cmd")) return // FA-13
         tapWire({ channel: "e2e", from: "pc-office", to: "galaxy-s24", kind: "wipe-cmd", len: JSON.stringify(d).length, hex: Buffer.from(JSON.stringify(d), "utf8").subarray(0, 96).toString("hex"), b64: Buffer.from(JSON.stringify(d), "utf8").toString("base64"), encrypted: false })
-        for (const [, c] of clients()) if (c.role === "phone") io2.to(c.sid).emit("sec:wipe-cmd", d)
+        for (const [, c] of clients()) if (c.role === "phone") H.get(c.sid)?.emit("sec:wipe-cmd", d)
       })
       // sec:wipe-state {deviceId, ok, count, bytes, error?} — من الهاتف: نتيجة المسح (يُبث للويب)
-      socket.on("sec:wipe-state", (d: Record<string, unknown>) => io2.emit("sec:wipe-state", d))
+      socket.on("sec:wipe-state", (d: Record<string, unknown>) => H.emit("sec:wipe-state", d))
 
       socket.on("disconnect", () => {
         const c = clients().get(socket.id)
         clients().delete(socket.id)
-        if (c) io2.emit("sec:peers", securityBridgeStatus().peers)
+        if (c) H.emit("sec:peers", securityBridgeStatus().peers)
       })
+    })
+
+    io2.on("connection", (socket) => {
+      const peer = socketIoPeer(socket, H) // بث socket.io يصل المباشرين أيضًا
+      socket.on("disconnect", () => H.remove(peer.id))
+      H.add(peer)
     })
 
     httpServer.listen(PORT, process.env.BRIDGE_HOST || "127.0.0.1", () => console.log(`[sec-bridge] قناة الأمان المشفرة تعمل على ${PORT}`))
@@ -414,13 +438,15 @@ export function ensureSecurityBridge() {
   return securityBridgeStatus()
 }
 
-function peerKeyPayload(socket: Socket) {
+function peerKeyPayload(socket: BridgePeer) {
   const c = clients().get(socket.id)
   return c ? { deviceId: c.deviceId, name: c.name, role: c.role, pub: c.pub, eph: c.eph, sid: c.sid } : null
 }
 
 async function persistBlocked() {
   try {
+    const db = await getDb()
+    if (!db) return
     await db.secState.upsert({
       where: { id: "main" },
       create: { id: "main", blocked: JSON.stringify(blocked()) },

@@ -2648,7 +2648,8 @@ E2E حي (scripts/sign-core-e2e.mjs) ‏32 فحصًا مرتين متتاليت�
   `nexuslink.nexuswire.comms=1`،
   `nexuslink.nexuswire.prod=1`،
   `nexuslink.nexuswire.media=1`،
-  `nexuslink.nexuswire.remote=1`). socket.io والقناة الموحدة
+  `nexuslink.nexuswire.remote=1`،
+  `nexuslink.nexuswire.security=1`). socket.io والقناة الموحدة
   يعملان حرفيًا؛ الرجوع حذف المفتاح المحلي.
 - **أمان**: مصافحة X25519 مؤقت، كل إطار بعد welcome مشفر
   AES-256-GCM وAAD الترويسة، عبث ثلاث مرات يغلق ويصفّر.
@@ -2656,9 +2657,10 @@ E2E حي (scripts/sign-core-e2e.mjs) ‏32 فحصًا مرتين متتاليت�
   يُؤكَّد بseq نفسه. حدود حجم ومعدل §46 وحجب سياسة الجسور
   كما هي؛ متصفح بلا X25519 يرفض صراحة لا نص صريح.
 - **هجرة**: guard ثم automation ثم comms ثم prod ثم media ثم
-  remote في الواجهة، ثم security أخيرًا، والهاتف بعد إثبات جهازين. حذف
+  remote ثم security أخيرًا في الواجهة — القنوات السبع كلها —
+  والهاتف بعد إثبات جهازين. حذف
   socket.io لا يُعلن حتى آخر قناة.
-- **ترحيل مباشر**: guard وautomation وcomms وprod وmedia وremote في سجل معالجات الجسور
+- **ترحيل مباشر**: guard وautomation وcomms وprod وmedia وremote وsecurity في سجل معالجات الجسور
   (`bridge-hub.ts`) بلا قفزة socket.io داخلية من NexusWire؛
   handshake المباشر بعنوان العميل الحقيقي فثقة pcOnly وحجب
   السياسة وحدود §46 وack والاستئناف كما هي، وغير المسجل يبقى
@@ -2675,6 +2677,10 @@ E2E حي (scripts/sign-core-e2e.mjs) ‏32 فحصًا مرتين متتاليت�
   مجموعة peer ids في المركز لا غرفة socket.io، والتوجيه
   لجلسة بعينها وللجمهور والبث يصل peers النقلين، وبوابات
   الثقة §13 وF1/F8/F9 على handshake الحقيقي في النقلين.
+  security داخل العملية أيضًا (3009) ومركزه مسجل مباشرة؛
+  حمولات E2E مغلفة لا تُفك في الترحيل، وبوابات الثقة وpcOnly
+  FA-13 على handshake الحقيقي، وقاعدة البيانات كسولة فإقلاع
+  الجسر وترحيل E2E بلا Prisma.
 - **أداء**: ack النقل محمول على إطار `$ack` عند طلب ack تطبيق
   وack العميل مجمّع محمول على أول msg، فكّ بلا نسخ، ترويسة بلا
   حمولة وهمية، TCP_NODELAY. قياس loopback ‏200 ack متسلسلة

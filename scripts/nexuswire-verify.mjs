@@ -1,6 +1,6 @@
 #!/usr/bin/env bun
 // §52 NexusWire — تحقق محلي: نواة نقية + خادم حقيقي + معالجات مباشرة وهمية
-// guard/automation/comms/prod/media/remote مسجلة في سجل المعالجات فلا قفزة socket.io داخلية؛
+// guard/automation/comms/prod/media/remote/security مسجلة في سجل المعالجات فلا قفزة socket.io داخلية؛
 // جسرا socket.io الوهميان يخدمان القناة الموحدة للمقارنة فقط.
 // مصافحة X25519 وتشفير وعبث وتكرار واستئناف وحدود، وقياس محلي
 // مقارنة بالقناة الموحدة socket.io (loopback، لا ادعاء جهاز).
@@ -18,7 +18,7 @@ import {
 import { CHANNELS } from "../src/lib/nexus/unified-channel-core.ts"
 import { BridgeHub, registerDirectHub } from "../src/lib/nexus/bridge-hub.ts"
 
-const NW_PORT = 31917, GUARD_PORT = 31906, AUTO_PORT = 31908, COMMS_PORT = 31903, PROD_PORT = 31907, MEDIA_PORT = 31905, REMOTE_PORT = 31904, UNIFIED_PORT = 31912
+const NW_PORT = 31917, GUARD_PORT = 31906, AUTO_PORT = 31908, COMMS_PORT = 31903, PROD_PORT = 31907, MEDIA_PORT = 31905, REMOTE_PORT = 31904, SECURITY_PORT = 31909, UNIFIED_PORT = 31912
 process.env.NEXUS_NEXUSWIRE = "1"
 process.env.NEXUS_NEXUSWIRE_PORT = String(NW_PORT)
 process.env.NEXUS_CHAN_PORT_GUARD = String(GUARD_PORT)
@@ -27,6 +27,8 @@ process.env.NEXUS_CHAN_PORT_COMMS = String(COMMS_PORT)
 process.env.NEXUS_CHAN_PORT_PROD = String(PROD_PORT)
 process.env.NEXUS_CHAN_PORT_MEDIA = String(MEDIA_PORT)
 process.env.NEXUS_CHAN_PORT_REMOTE = String(REMOTE_PORT)
+process.env.NEXUS_CHAN_PORT_SECURITY = String(SECURITY_PORT)
+process.env.NEXUSLINK_DEMO = "1" // أجهزة موثوقة بذرة للتحقق فقط
 process.env.NEXUS_LIVE_PORT = "31910"
 process.env.NEXUS_UNIFIED_PORT = String(UNIFIED_PORT)
 
@@ -194,6 +196,21 @@ remoteBridge.on("connection", (s) => {
 await new Promise((r) => remoteHttp.listen(REMOTE_PORT, "127.0.0.1", r))
 const { ensureRemoteBridge } = await import("../src/lib/nexus/remote-bridge.ts")
 ensureRemoteBridge()
+
+// ── جسر security وهمي للقناة الموحدة + معالجات security الحقيقية مباشرة ──
+// ensureSecurityBridge يسجل مركزه في BridgeHub؛ منفذه socket.io ‏3009
+// يبقى عاملًا، وحمولات E2E تمر مغلفة لا تُفك في الترحيل.
+let secSocketIoConns = 0
+const secHttp = createServer()
+const secBridge = new Server(secHttp, { path: "/" })
+secBridge.on("connection", (s) => {
+  secSocketIoConns++
+  s.emit("sec:hello", { at: Date.now() })
+  s.on("sec:capture-get", () => s.emit("sec:capture", { frames: [] }))
+})
+await new Promise((r) => secHttp.listen(SECURITY_PORT, "127.0.0.1", r))
+const { ensureSecurityBridge } = await import("../src/lib/nexus/security-bridge.ts")
+ensureSecurityBridge()
 
 const { ensureNexusWire } = await import("../src/lib/nexus/nexuswire-server.ts")
 const { ensureUnifiedChannel } = await import("../src/lib/nexus/unified-channel.ts")
@@ -704,6 +721,80 @@ console.log(`قياس remote محلي loopback ${N} ping متسلسلة: NexusWi
   `(${(remoteNwMs / N).toFixed(3)}ms/رسالة) مقابل قناة موحدة socket.io ‏${remoteUniMs.toFixed(1)}ms ` +
   `(${(remoteUniMs / N).toFixed(3)}ms/رسالة) — محلي فقط، لا ادعاء جهاز أو شبكة`)
 check("قياس مقارنة remote اكتمل بالمسارين", remoteNwMs > 0 && remoteUniMs > 0)
+
+// ── security عبر NexusWire: معالجات حقيقية، E2E مغلف، ثقة، عبث ومفتاح خاطئ ──
+const SEC_ID = nwChannelByName("security").id
+const sc = new Client(); await sc.connect(); await sc.join("security")
+check("انضمام security عبر NexusWire وsec:hello من المركز المباشر",
+  sc.joined === true && sc.msgs.some((m) => m.event === "sec:hello"))
+const sp = new Client(); await sp.connect(); await sp.join("security")
+sc.emit("sec:announce", [{ role: "desktop", deviceId: "pc-office", name: "PC-OFFICE", pub: "pub-pc", eph: "eph-pc" }], undefined, SEC_ID)
+sp.emit("sec:announce", [{ role: "phone", deviceId: "galaxy-s24", name: "Galaxy-S24", pub: "pub-ph", eph: "eph-ph" }], undefined, SEC_ID)
+await sp.until(() => sp.msgs.some((m) => m.event === "kex:peer" && m.args[0]?.deviceId === "pc-office"))
+check("مصافحة kex بين موثوقين عبر المباشر", true)
+const opaqueCt = Buffer.from("e2e-ciphertext-opaque").toString("base64")
+sc.emit("sec:frame", [{ to: "galaxy-s24", from: "pc-office", kind: "data", iv: "aXY=", ct: opaqueCt, seq: 1 }], undefined, SEC_ID)
+await sp.until(() => sp.msgs.some((m) => m.event === "sec:frame"))
+check("إطار E2E يصل الهدف مغلفًا حرفيًا بلا فك في الترحيل",
+  sp.msgs.find((m) => m.event === "sec:frame")?.args[0]?.ct === opaqueCt)
+const su = new Client(); await su.connect(); await su.join("security")
+su.emit("sec:announce", [{ role: "phone", deviceId: "stranger-x", name: "Stranger", pub: "p", eph: "e" }], undefined, SEC_ID)
+await su.until(() => su.msgs.some((m) => m.event === "sec:pending-trust"))
+const framesBefore = sp.msgs.filter((m) => m.event === "sec:frame").length
+su.emit("sec:frame", [{ to: "galaxy-s24", from: "stranger-x", kind: "data", iv: "aXY=", ct: opaqueCt, seq: 2 }], undefined, SEC_ID)
+await wait(250)
+check("غير موثوق: pending-trust وإطاره لا يُرحّل",
+  sp.msgs.filter((m) => m.event === "sec:frame").length === framesBefore)
+const scTampered = Buffer.from(sc.seal(NW_TYPE.msg, SEC_ID, 0, 9998, 0,
+  nwEncodeMsg("sec:frame", [{ to: "galaxy-s24", from: "pc-office", kind: "data", iv: "aXY=", ct: opaqueCt, seq: 3 }])))
+scTampered[scTampered.length - 1] ^= 0xff
+sc.ws.send(scTampered)
+const realKey = sc.key; sc.key = randomBytes(32)
+const wrongKey = sc.seal(NW_TYPE.msg, SEC_ID, 0, 9999, 0,
+  nwEncodeMsg("sec:frame", [{ to: "galaxy-s24", from: "pc-office", kind: "data", iv: "aXY=", ct: opaqueCt, seq: 4 }]))
+sc.key = realKey
+sc.ws.send(wrongKey)
+await wait(300)
+check("عبث ومفتاح خاطئ في NexusWire لا يصلان معالجات security",
+  sp.msgs.filter((m) => m.event === "sec:frame").length === framesBefore)
+check("security مباشر: لا اتصال socket.io داخلي قبل قياس القناة الموحدة",
+  secSocketIoConns === 0)
+
+// قياس security: 200 sec:capture-get متسلسلة بانتظار sec:capture
+async function benchSecNexusWire(n) {
+  let seen = sc.msgs.filter((m) => m.event === "sec:capture").length
+  const t0 = performance.now()
+  for (let i = 0; i < n; i++) {
+    sc.emit("sec:capture-get", [{}], undefined, SEC_ID)
+    await sc.until(() => sc.msgs.filter((m) => m.event === "sec:capture").length > seen)
+    seen++
+  }
+  return performance.now() - t0
+}
+async function benchSecUnified(n) {
+  const s = io(`http://127.0.0.1:${UNIFIED_PORT}`, { path: "/", transports: ["websocket"] })
+  await new Promise((res) => s.on("connect", res))
+  await new Promise((res) => s.emit("chan:join", { channel: "security" }, res))
+  let seen = 0, wake = null
+  s.on("chan:msg", (m) => { if (m.event === "sec:capture") { seen++; wake?.() } })
+  const t0 = performance.now()
+  for (let i = 0; i < n; i++) {
+    const before = seen
+    s.emit("chan:msg", { channel: "security", event: "sec:capture-get", args: [{}] })
+    while (seen <= before) await new Promise((res) => { wake = res })
+  }
+  const ms = performance.now() - t0
+  s.disconnect()
+  return ms
+}
+const secNwMs = await benchSecNexusWire(N)
+const secUniMs = await benchSecUnified(N)
+console.log(`قياس security محلي loopback ${N} capture-get متسلسلة: NexusWire ‏${secNwMs.toFixed(1)}ms ` +
+  `(${(secNwMs / N).toFixed(3)}ms/رسالة) مقابل قناة موحدة socket.io ‏${secUniMs.toFixed(1)}ms ` +
+  `(${(secUniMs / N).toFixed(3)}ms/رسالة) — محلي فقط، لا ادعاء جهاز أو شبكة`)
+check("قياس مقارنة security اكتمل بالمسارين", secNwMs > 0 && secUniMs > 0)
+
+sc.ws.close(); sp.ws.close(); su.ws.close(); secBridge.close(); secHttp.close()
 
 rm.ws.close(); remoteBridge.close(); remoteHttp.close()
 md.ws.close(); mediaBridge.close(); mediaHttp.close()
