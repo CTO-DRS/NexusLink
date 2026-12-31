@@ -5,13 +5,13 @@
 // · التصفية من خدمة وسائط الهاتف مباشرة (LAN): GET /list?token=&dir=
 // · التشغيل: تنزيل تقدمي مؤقت في الطبقة الأصلية (Rust) ثم فتح بالمشغل الافتراضي
 //   عند العتبة (2MB أو 1.5ث) — بدون تنزيل كامل قبل المشاهدة.
-import { useCallback, useEffect, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription,
 } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
-import { Smartphone, Film, Play, Loader2, FolderOpen, ChevronLeft, WifiOff, FileText, Download } from "lucide-react"
+import { Smartphone, Film, Play, Loader2, FolderOpen, ChevronLeft, WifiOff, FileText, Download, Upload, Eye, Image as ImageIcon, Music } from "lucide-react"
 import { toast } from "sonner"
 import { fmtSize } from "@/lib/store"
 import { fetchAgentMedia, streamPhoneVideo, type AgentMedia } from "@/lib/desktop-files"
@@ -113,6 +113,58 @@ export function PhoneStorageBrowser({ open }: { open: boolean }) {
     }
   }
 
+  // المرحلة 4: رفع من الكمبيوتر إلى المجلد المفتوح في الهاتف (زر أو سحب وإفلات)
+  const fileInput = useRef<HTMLInputElement | null>(null)
+  const [uploading, setUploading] = useState<{ name: string; done: number; total: number } | null>(null)
+  const [dragOver, setDragOver] = useState(false)
+  const upload = async (files: FileList | File[]) => {
+    const list = Array.from(files)
+    for (let i = 0; i < list.length; i++) {
+      const f = list[i]
+      setUploading({ name: f.name, done: i, total: list.length })
+      try {
+        const r = await fetch(`/api/phone-media/upload?dir=${encodeURIComponent(dir)}&name=${encodeURIComponent(f.name)}`, {
+          method: "POST",
+          body: f,
+          headers: { "content-type": "application/octet-stream" },
+        })
+        const j = (await r.json().catch(() => ({}))) as { ok?: boolean; saved?: string; error?: string }
+        if (j.ok) toast.success(`أُرسل إلى الهاتف: ${f.name}`, { description: j.saved })
+        else toast.error(`تعذر إرسال ${f.name}`, { description: j.error })
+      } catch {
+        toast.error(`تعذر إرسال ${f.name}`)
+      }
+    }
+    setUploading(null)
+    void load()
+  }
+
+  // معاينة دون نقل: صور ونصوص وصوت عبر وكيل نفس الأصل
+  const kindOf = (n: string): "image" | "audio" | "text" | null => {
+    const x = n.toLowerCase()
+    if (/\.(jpe?g|png|webp|gif)$/.test(x)) return "image"
+    if (/\.(mp3|m4a|ogg|wav)$/.test(x)) return "audio"
+    if (/\.(txt|md|log|csv|json)$/.test(x)) return "text"
+    return null
+  }
+  const [preview, setPreview] = useState<{ e: PhoneEntry; kind: "image" | "audio" | "text"; text?: string } | null>(null)
+  const openPreview = async (e: PhoneEntry) => {
+    const kind = kindOf(e.name)
+    if (!kind) return
+    if (kind === "text") {
+      try {
+        const r = await fetch(`/api/phone-media/preview?path=${encodeURIComponent(e.path)}`)
+        const t = await r.text()
+        setPreview({ e, kind, text: t.slice(0, 200_000) })
+      } catch {
+        toast.error(`تعذرت معاينة ${e.name}`)
+      }
+      return
+    }
+    setPreview({ e, kind })
+  }
+  const previewSrc = (e: PhoneEntry) => `/api/phone-media/preview?path=${encodeURIComponent(e.path)}`
+
   const crumbs = dir.split("/").filter(Boolean)
 
   return (
@@ -153,7 +205,26 @@ export function PhoneStorageBrowser({ open }: { open: boolean }) {
               ))}
             </div>
 
+            <input
+              ref={fileInput}
+              type="file"
+              multiple
+              hidden
+              onChange={(ev) => {
+                if (ev.target.files?.length) void upload(ev.target.files)
+                ev.target.value = ""
+              }}
+            />
             <div className="flex items-center gap-1 text-xs text-muted-foreground flex-wrap">
+              <Button
+                size="sm"
+                className="h-8 gap-1.5 me-2"
+                disabled={!!uploading}
+                onClick={() => fileInput.current?.click()}
+              >
+                {uploading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Upload className="w-3.5 h-3.5" />}
+                {uploading ? `إرسال ${uploading.done + 1}/${uploading.total}` : "إرسال ملفات إلى هذا المجلد"}
+              </Button>
               <button onClick={() => setDir(ROOTS[0].path)} className="hover:text-foreground">الجذر</button>
               {crumbs.map((c, i) => (
                 <span key={i} className="flex items-center gap-1">
@@ -163,7 +234,21 @@ export function PhoneStorageBrowser({ open }: { open: boolean }) {
               ))}
             </div>
 
-            <div className="rounded-2xl border bg-card p-2 min-h-[260px] relative">
+            <div
+              className={`rounded-2xl border bg-card p-2 min-h-[260px] relative transition-colors ${dragOver ? "border-primary bg-primary/5" : ""}`}
+              onDragOver={(ev) => { ev.preventDefault(); setDragOver(true) }}
+              onDragLeave={() => setDragOver(false)}
+              onDrop={(ev) => {
+                ev.preventDefault()
+                setDragOver(false)
+                if (ev.dataTransfer.files?.length) void upload(ev.dataTransfer.files)
+              }}
+            >
+              {dragOver && (
+                <div className="absolute inset-0 z-20 grid place-items-center rounded-2xl text-sm font-semibold text-primary pointer-events-none">
+                  أفلت الملفات لإرسالها إلى هذا المجلد في الهاتف
+                </div>
+              )}
               {busy && (
                 <div className="absolute inset-0 z-10 grid place-items-center bg-card/70 rounded-2xl">
                   <Loader2 className="w-5 h-5 animate-spin text-primary" />
@@ -193,6 +278,10 @@ export function PhoneStorageBrowser({ open }: { open: boolean }) {
                     >
                       {e.video ? (
                         <Film className="w-4 h-4 text-primary shrink-0" />
+                      ) : kindOf(e.name) === "image" ? (
+                        <ImageIcon className="w-4 h-4 text-primary shrink-0" />
+                      ) : kindOf(e.name) === "audio" ? (
+                        <Music className="w-4 h-4 text-primary shrink-0" />
                       ) : (
                         <FileText className="w-4 h-4 opacity-70 shrink-0" />
                       )}
@@ -200,6 +289,18 @@ export function PhoneStorageBrowser({ open }: { open: boolean }) {
                       <span className="text-[11px] text-muted-foreground tabular-nums shrink-0">
                         {fmtSize(e.size)}
                       </span>
+                      {kindOf(e.name) && (
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          className="h-7 w-7 p-0 shrink-0"
+                          onClick={() => void openPreview(e)}
+                          aria-label={`معاينة ${e.name}`}
+                          title="معاينة"
+                        >
+                          <Eye className="w-3.5 h-3.5" />
+                        </Button>
+                      )}
                       <Button
                         size="sm"
                         variant="outline"
@@ -242,6 +343,30 @@ export function PhoneStorageBrowser({ open }: { open: boolean }) {
             </p>
           </>
         )}
+
+        <Dialog open={!!preview} onOpenChange={(v) => { if (!v) setPreview(null) }}>
+          <DialogContent className="sm:max-w-3xl">
+            <DialogHeader>
+              <DialogTitle className="truncate">{preview?.e.name}</DialogTitle>
+              <DialogDescription>معاينة من الهاتف دون نقل — {preview ? fmtSize(preview.e.size) : ""}</DialogDescription>
+            </DialogHeader>
+            {preview?.kind === "image" && (
+              // eslint-disable-next-line @next/next/no-img-element -- مصدر وكيل محلي ديناميكي
+              <img src={previewSrc(preview.e)} alt={preview.e.name} className="max-h-[70vh] w-full object-contain rounded-xl bg-muted" />
+            )}
+            {preview?.kind === "audio" && <audio src={previewSrc(preview.e)} controls autoPlay className="w-full" />}
+            {preview?.kind === "text" && (
+              <pre className="max-h-[60vh] overflow-auto rounded-xl bg-muted p-3 text-xs whitespace-pre-wrap" dir="auto">{preview.text}</pre>
+            )}
+            {preview && (
+              <div className="flex justify-end">
+                <Button size="sm" variant="outline" className="gap-1.5" onClick={() => void save(preview.e)}>
+                  <Download className="w-3.5 h-3.5" /> نقل إلى الكمبيوتر
+                </Button>
+              </div>
+            )}
+          </DialogContent>
+        </Dialog>
     </div>
   )
 }
