@@ -20,7 +20,7 @@ import dynamic from "next/dynamic"
 import { PairPanel } from "@/components/nexus/pair-panel"
 import { AssistBanner, AssistCodeBlock } from "@/components/nexus/assist-panel"
 import { NetworkDiag } from "@/components/nexus/network-diag"
-import { PageHeader } from "@/components/nexus/kit"
+import { PageHeader, StateView } from "@/components/nexus/kit"
 
 // تكليف 49 (M1 PERF): HealthPanel يسحب recharts (~374KB) — كسول + مؤجّل حتى بعد
 // حدث load: الهيكل يُرى فورًا، وجلب/تجميع recharts لا ينافس أول رسم.
@@ -259,10 +259,13 @@ export function DevicesView() {
       {/* G2: حالة فارغة صادقة — بلا بيانات عرض (NEXUSLINK_DEMO) تبدأ القائمة فارغة */}
       {devices.length === 0 && (
         <Card>
-          <CardContent className="py-10 text-center space-y-1.5">
-            <div className="font-semibold">لا أجهزة مقترنة بعد</div>
-            <p className="text-sm text-muted-foreground">امسح رمز QR من تطبيق NexusLink على هاتفك لإضافة أول جهاز</p>
-          </CardContent>
+          <StateView
+            kind="empty"
+            icon={Smartphone}
+            title="لا أجهزة مقترنة بعد"
+            hint="امسح رمز QR من تطبيق NexusLink على هاتفك لإضافة أول جهاز"
+            action={<PairDialog />}
+          />
         </Card>
       )}
 

@@ -131,7 +131,7 @@ export function GalleryTab() {
                         معروضة
                       </span>
                     )}
-                    <span className="absolute bottom-0 inset-x-0 bg-black/55 px-1.5 py-0.5 text-[8px] text-white truncate text-start opacity-0 group-hover:opacity-100 transition-opacity">
+                    <span className="absolute bottom-0 inset-x-0 bg-black/55 px-1.5 py-0.5 text-[8px] text-white truncate text-start sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
                       {p.name} · {fmtSize(p.size)}
                     </span>
                   </button>
