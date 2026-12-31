@@ -128,3 +128,53 @@ jobs:
       # إزالة الإرفاق هنا: سباق 404 على الأصول بين هذا السير وrelease.yml عند
       # الوسوم (سابقًا: ‏vcam exe كان يُرفع من وظيفتين متزامنتين) — وهذا
       # السير يبقى CI حزم artifacts فقط حتى على الوسوم.
+
+  # تثبيت حقيقي على ويندوز + محاكاة اقتران الهاتف (scripts/install-smoke.mjs):
+  # يثبّت NSIS بصمت، يشغّل التطبيق، ويتحقق من البوابة والـQR وقاعدة الجدار
+  # ومسار الهاتف من عنوان الشبكة. يعمل بعد نجاح بناء ويندوز ولو تعطّل ماك.
+  win-install-smoke:
+    needs: desktop
+    if: ${{ always() }}
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v7
+        with:
+          name: desktop-windows
+          path: bundle
+      - name: Silent install (NSIS)
+        shell: pwsh
+        run: |
+          $setup = Get-ChildItem bundle -Recurse -Filter "*-setup.exe" | Select-Object -First 1
+          if (-not $setup) { throw "no NSIS setup in artifact" }
+          Write-Host "installing $($setup.Name)"
+          $p = Start-Process -FilePath $setup.FullName -ArgumentList "/S" -PassThru
+          if (-not $p.WaitForExit(300000)) {
+            Write-Host "::warning::installer still running after 5 min — child processes:"
+            Get-CimInstance Win32_Process | Where-Object { $_.CreationDate -gt (Get-Date).AddMinutes(-6) } | Select-Object ProcessId,ParentProcessId,Name,CommandLine | Format-List
+            throw "installer hung (a step waits for user input)"
+          }
+          Write-Host "installer exit code $($p.ExitCode)"
+          # الملف التنفيذي باسم حزمة cargo (nexuslink-desktop.exe) في %LOCALAPPDATA%\NexusLink
+          $exe = Get-ChildItem "$env:LOCALAPPDATA\NexusLink" -Filter "*.exe" -ErrorAction SilentlyContinue | Where-Object { $_.Name -notmatch "uninstall|node" } | Select-Object -First 1
+          if (-not $exe) { Get-ChildItem "$env:LOCALAPPDATA\NexusLink" -ErrorAction SilentlyContinue | Format-Table Name,Length; throw "app exe not found after install" }
+          Write-Host "installed at $($exe.FullName)"
+          "NEXUS_EXE=$($exe.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Append
+      - name: Firewall rule present
+        shell: pwsh
+        run: |
+          $r = Get-NetFirewallRule -DisplayName "NexusLink (LAN)" -ErrorAction SilentlyContinue
+          if (-not $r) { throw "firewall rule 'NexusLink (LAN)' missing" }
+          Write-Host "firewall rule ok: $($r.Enabled) $($r.Direction) $($r.Action)"
+      - name: Launch app
+        shell: pwsh
+        run: Start-Process -FilePath $env:NEXUS_EXE
+      - name: Phone pairing smoke
+        run: node scripts/install-smoke.mjs --timeout 240
+      - name: App logs on failure
+        if: failure()
+        shell: pwsh
+        run: |
+          Get-ChildItem "$env:APPDATA\sa.drs.nexuslink","$env:LOCALAPPDATA\sa.drs.nexuslink" -Recurse -ErrorAction SilentlyContinue | Select-Object FullName,Length | Format-Table -AutoSize
+          Get-Process | Where-Object { $_.ProcessName -match "node|NexusLink" } | Format-Table ProcessName,Id
