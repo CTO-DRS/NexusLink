@@ -9,6 +9,7 @@
 // منفذ 3008 · نفس نمط guard-bridge (مدمج، idempotent).
 
 import { createServer } from "http"
+import { BridgeHub, registerDirectHub, socketIoPeer } from "./bridge-hub"
 import { Server as SocketServer } from "socket.io"
 import dgram from "dgram"
 import { store, ensureServicePulse } from "./devices"
@@ -32,7 +33,7 @@ const g = globalThis as unknown as { __nexusAutoBooted?: boolean }
 const BOOT_KEY = "__nexusAutoBooted"
 
 // ---------- الحالة (القواعد مرسوخة في SQLite §26.ز — السجل في الذاكرة) ----------
-let io: SocketServer | null = null
+let hub: BridgeHub | null = null
 let rules: AutoRule[] = []
 let runLog: AutoRunEntry[] = []
 let bootedAt = 0
@@ -108,7 +109,7 @@ function buildState(): AutoStatePayload {
 }
 
 function broadcastState() {
-  try { io?.emit("auto:state", buildState()) } catch { /* ignore */ }
+  try { hub?.emit("auto:state", buildState()) } catch { /* ignore */ }
 }
 
 function pushLog(entry: Omit<AutoRunEntry, "id">) {
@@ -200,7 +201,7 @@ async function fireRule(rule: AutoRule, detail: string, manual: boolean, reason?
       fireLog.unshift(fireEntry)
       if (fireLog.length > 200) fireLog.length = 200
       void persistFire(fireEntry)
-      try { io?.emit("auto:fired", { ruleId: live.id, ruleName: live.name, at: now, ok: false, detail: full, manual }) } catch { /* ignore */ }
+      try { hub?.emit("auto:fired", { ruleId: live.id, ruleName: live.name, at: now, ok: false, detail: full, manual }) } catch { /* ignore */ }
       broadcastState()
       return
     }
@@ -231,7 +232,7 @@ async function fireRule(rule: AutoRule, detail: string, manual: boolean, reason?
   const payload: AutoFiredPayload = {
     ruleId: live.id, ruleName: live.name, at: now, ok: res.ok, detail: full, manual,
   }
-  try { io?.emit("auto:fired", payload) } catch { /* ignore */ }
+  try { hub?.emit("auto:fired", payload) } catch { /* ignore */ }
   broadcastState()
 }
 
@@ -571,7 +572,9 @@ export function ensureAutomationBridge() {
       pingTimeout: 60000,
       pingInterval: 25000,
     })
-    io = io2
+    const H = new BridgeHub()
+    hub = H
+    registerDirectHub("automation", H) // NexusWire مباشر بلا قفزة socket.io داخلية
 
     // SEC (FA-13): إدارة الروتينات من الجهاز نفسه حصرًا — الروتين ينفّذ أفعالًا
     // حقيقية على الكمبيوتر (إيقاظ WoL، حقن حافظة، إشعارات)؛ سوكِت شبكي لا
@@ -588,7 +591,7 @@ export function ensureAutomationBridge() {
       return false
     }
 
-    io2.on("connection", (socket) => {
+    H.onConnection((socket) => {
       socket.emit("auto:hello", { at: Date.now() })
       socket.emit("auto:state", buildState())
 
@@ -718,6 +721,11 @@ export function ensureAutomationBridge() {
         void markFiresSeenDb(now2)
         broadcastState()
       })
+    })
+
+    io2.on("connection", (raw) => {
+      raw.on("disconnect", () => H.remove(raw.id))
+      H.add(socketIoPeer(raw))
     })
 
     httpServer.on("error", () => {

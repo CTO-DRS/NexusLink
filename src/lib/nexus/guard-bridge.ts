@@ -4,6 +4,7 @@
 // الرن/الفقدان/المسح/المنبهات/الإعدادات السريعة بين الكمبيوتر والهاتف.
 // منفذ 3006 · نفس نمط remote-bridge (مدمج، idempotent).
 import { isGuest } from "./device-roles"
+import { BridgeHub, registerDirectHub, socketIoPeer } from "./bridge-hub"
 import { createServer } from "http"
 import { Server as SocketServer } from "socket.io"
 import { applyAgentTx } from "./transfer-engine"
@@ -97,14 +98,14 @@ let phoneGuardOnline = false
 
 const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36)
 
-function log(io2: SocketServer, text: string, kind: "in" | "ok" | "info" | "warn" = "info") {
+function log(io2: BridgeHub, text: string, kind: "in" | "ok" | "info" | "warn" = "info") {
   io2.emit("dev:log", { id: uid(), text, kind, at: Date.now() })
 }
 
 // guard ضد الإقلاع المزدوج عند hot-reload
 const g = globalThis as unknown as {
   __nexusGuardBooted?: boolean
-  __nexusGuardIo?: SocketServer | null
+  __nexusGuardIo?: BridgeHub | null
   __nexusGuardAgent?: { socketId: string | null; deviceId: string | null; media: AgentMediaInfo | null }
   // الجولة 5 (عقد §24) — سجل كل وكلاء الهواتف الحقيقيين (مفتاح = socketId).
   // agentReg الأصلي يبقى كما هو (الوكيل الأساسي للويب — توافق كامل)، وهنا
@@ -156,10 +157,10 @@ function p2pSessions(): Map<string, { targetDeviceId: string; controllerSocketId
 }
 
 /** سوكِت وكيل بمعرف جهاز معيّن (للتوجيه المستهدف) — أو null. */
-function agentSocketByDeviceId(ioX: SocketServer, deviceId: string) {
+function agentSocketByDeviceId(ioX: BridgeHub, deviceId: string) {
   for (const [sid, a] of agentsReg()) {
     if (a.deviceId === deviceId) {
-      const s = ioX.sockets?.sockets?.get(sid)
+      const s = ioX.get(sid)
       if (s) return s
     }
   }
@@ -172,7 +173,7 @@ function agentDeviceIdOf(socketId: string): string | null {
 }
 
 /** بث قائمة الوكلاء الحية (بعد كل تسجيل/مغادرة) — للهاتف أ ليختار هدفه. */
-function broadcastAgents(ioX: SocketServer) {
+function broadcastAgents(ioX: BridgeHub) {
   const byId = new Map<string, { deviceId: string; name: string; at: number }>()
   for (const a of agentsReg().values()) {
     const prev = byId.get(a.deviceId)
@@ -186,13 +187,13 @@ function broadcastAgents(ioX: SocketServer) {
 }
 
 /** إخلاء جلسات هاتف→هاتف عند انقطاع أحد الطرفين — قطع فوري من الطرفين (عقد §24.أمن). */
-function teardownP2pForDisconnect(ioX: SocketServer, socketId: string) {
+function teardownP2pForDisconnect(ioX: BridgeHub, socketId: string) {
   const sess = p2pSessions()
   // الطرف المُتحكَّم به انقطع → أخبر المتحكم فورًا
   for (const [controllerId, s] of [...sess.entries()]) {
     if (s.targetSocketId !== socketId) continue
     sess.delete(controllerId)
-    const c = ioX.sockets?.sockets?.get(s.controllerSocketId)
+    const c = ioX.get(s.controllerSocketId)
     try {
       c?.emit("dev:ctl-state", { active: false, reason: "target-disconnected", controller: controllerId, at: Date.now() })
     } catch { /* السوكِت مات معه — لا شيء */ }
@@ -202,7 +203,7 @@ function teardownP2pForDisconnect(ioX: SocketServer, socketId: string) {
   for (const [controllerId, s] of [...sess.entries()]) {
     if (s.controllerSocketId !== socketId) continue
     sess.delete(controllerId)
-    const t = ioX.sockets?.sockets?.get(s.targetSocketId)
+    const t = ioX.get(s.targetSocketId)
     try {
       t?.emit("dev:ctl-stop", { reason: "controller-disconnected", at: Date.now() })
     } catch { /* الهدف انقطع أيضًا */ }
@@ -216,8 +217,8 @@ function cleanIp(raw: string | null | undefined): string {
   return a && a !== "::" ? a : "127.0.0.1"
 }
 
-function currentIo(): SocketServer | null {
-  return io ?? g.__nexusGuardIo ?? null
+function currentIo(): BridgeHub | null {
+  return hub ?? g.__nexusGuardIo ?? null
 }
 
 /** بث عام على جسر الحماية (لعملاء الويب). */
@@ -237,7 +238,7 @@ export function guardEmitToAgent(event: string, data: unknown): boolean {
   const ioX = currentIo()
   const reg = agentReg()
   if (!ioX || !reg.socketId) return false
-  const s = ioX.sockets?.sockets?.get(reg.socketId)
+  const s = ioX.get(reg.socketId)
   if (!s) return false
   try {
     s.emit(event, data)
@@ -257,14 +258,12 @@ export function guardRequestAgent(
   const ioX = currentIo()
   const reg = agentReg()
   if (!ioX || !reg.socketId) return Promise.reject(new Error("agent-offline"))
-  const s = ioX.sockets?.sockets?.get(reg.socketId)
+  const s = ioX.get(reg.socketId)
   if (!s) return Promise.reject(new Error("agent-offline"))
   const ms = Math.min(30_000, Math.max(100, timeoutMs || 8000))
-  return new Promise((resolve, reject) => {
-    s.timeout(ms).emit(event, data, (err: Error | null, res: unknown) => {
-      if (err) reject(new Error("agent-timeout"))
-      else resolve(res)
-    })
+  return s.request(event, data, ms).catch((e: Error) => {
+    if (e?.message === "ack-unsupported-direct") throw e
+    throw new Error("agent-timeout")
   })
 }
 
@@ -273,7 +272,7 @@ export function isAgentOnline(): boolean {
   const ioX = currentIo()
   const reg = agentReg()
   if (!ioX || !reg.socketId) return false
-  return !!ioX.sockets?.sockets?.has(reg.socketId)
+  return ioX.has(reg.socketId)
 }
 
 /**
@@ -290,7 +289,7 @@ export function emitKillToDevice(deviceId: string): boolean {
       ? reg.socketId
       : [...agentsReg().entries()].find(([, a]) => a.deviceId === deviceId)?.[0]
   if (!target) return false
-  const s = ioX.sockets?.sockets?.get(target)
+  const s = ioX.get(target)
   if (!s) return false
   try {
     s.emit("dev:kill", { deviceId, at: Date.now(), via: "server" })
@@ -324,8 +323,10 @@ export function ensureGuardBridge() {
       pingTimeout: 60000,
       pingInterval: 25000,
     })
-    io = io2
-    g.__nexusGuardIo = io2
+    const H = new BridgeHub()
+    hub = H
+    g.__nexusGuardIo = H
+    registerDirectHub("guard", H) // NexusWire مباشر بلا قفزة socket.io داخلية
 
     // SEC (FA-13): بوابة أوامر الكمبيوتر — الرن/الفقدان/المسح/الإعدادات وأوامر
     // القرب تُصدر من واجهة الكمبيوتر على الجهاز نفسه حصرًا. سوكِت شبكي يُرفض
@@ -338,12 +339,12 @@ export function ensureGuardBridge() {
       const now = Date.now()
       if (now - rejLast > 3000) {
         rejLast = now
-        log(io2, `SEC: رفض أمر كمبيوتر (${ev}) من عميل شبكي ${realClientIp(socket.handshake)} — من الجهاز نفسه حصرًا`, "warn")
+        log(H, `SEC: رفض أمر كمبيوتر (${ev}) من عميل شبكي ${realClientIp(socket.handshake)} — من الجهاز نفسه حصرًا`, "warn")
       }
       return false
     }
 
-    io2.on("connection", (socket) => {
+    H.onConnection((socket) => {
       socket.emit("guard:hello", {
         prox: { ...prox, state: proxState, rssi: presence?.rssi ?? null, source: presence?.source ?? null },
         phoneGuardOnline,
@@ -363,7 +364,7 @@ export function ensureGuardBridge() {
               socket.emit("dev:kill", { deviceId: String(d.deviceId), at: Date.now(), via: "reconnect", refired: true })
             } catch { /* السوكِت يموت معه */ }
             void noteRefired(String(d.deviceId))
-            log(io2, `هاتف مقتول عاد للاتصال — القتل أُعيد فورًا بلا مصافحة (${String(d.deviceId).slice(0, 24)})`, "warn")
+            log(H, `هاتف مقتول عاد للاتصال — القتل أُعيد فورًا بلا مصافحة (${String(d.deviceId).slice(0, 24)})`, "warn")
             return
           }
           phoneGuardOnline = true
@@ -381,7 +382,7 @@ export function ensureGuardBridge() {
           // التوجيه المستهدف هاتف→هاتف، وقائمة الوكلاء تبث للاختيار في الواجهات.
           if (d?.deviceId) {
             agentsReg().set(socket.id, { deviceId: String(d.deviceId), name: String(d?.name ?? "هاتف"), at: Date.now() })
-            broadcastAgents(io2)
+            broadcastAgents(H)
           }
           // FA-files (عقد §14) — تسجيل نقطة وسائط الهاتف: IP من عنوان الـ TCP الفعلي
           // للسوكِت (الهاتف على نفس الشبكة المحلية حسب مقصد المنصة) + منفذ/رمز من الوكيل.
@@ -398,9 +399,9 @@ export function ensureGuardBridge() {
               }
             }
           }
-          io2.emit("dev:log", { id: uid(), text: `هاتف الحماية متصل: ${d?.name ?? "هاتف Nexus"} — منارة القرب تعمل`, kind: "ok", at: Date.now() })
+          H.emit("dev:log", { id: uid(), text: `هاتف الحماية متصل: ${d?.name ?? "هاتف Nexus"} — منارة القرب تعمل`, kind: "ok", at: Date.now() })
           // ضيف = ملفات فقط: الواجهة لا تفتح شاشة الهاتف تلقائيًا له
-          io2.emit("guard:phone-online", { online: true, guest: isGuest(reg.deviceId) })
+          H.emit("guard:phone-online", { online: true, guest: isGuest(reg.deviceId) })
         },
       )
       // FA-files — تحديث نقطة الوسائط بعد التسجيل (إعادة تشغيل خدمة الوسائط على الهاتف)
@@ -421,7 +422,7 @@ export function ensureGuardBridge() {
       socket.on("disconnect", () => {
         // الجولة 5 (§24) — قطع فوري من الطرفين: انقطاع أي طرف هاتف→هاتف
         // يُنهي الجلسة للأطراف الأخرى فورًا (لا جلسة يتيمة أبدًا).
-        if (agentsReg().delete(socket.id)) teardownP2pForDisconnect(io2, socket.id)
+        if (agentsReg().delete(socket.id)) teardownP2pForDisconnect(H, socket.id)
         // FA-files — نقطة وسائط الوكيل تموت مع سوكِت مالكها فورًا مهما بقي من
         // عملاء آخرين (مشاهدون/هواتف): بقاءها كان يترك نقطة بث ميتة معلنة في
         // status.desktop.agentMedia لهاتف انقطع فعليًا (كشفتها حزمة E2E).
@@ -429,18 +430,17 @@ export function ensureGuardBridge() {
         if (regOwner.socketId === socket.id) {
           regOwner.socketId = null
           regOwner.media = null
-          io2?.emit("guard:phone-online", { online: false })
+          H.emit("guard:phone-online", { online: false })
         }
         // إن انقطع آخر عميل هاتف نعلم الكمبيوتر (يُلتقط غياب المنارة لاحقاً)
         setTimeout(() => {
-          const socks = io2?.sockets?.sockets
-          if (socks && socks.size > 0) {
-            if (agentsReg().size > 0) broadcastAgents(io2)
+          if (H.size > 0) {
+            if (agentsReg().size > 0) broadcastAgents(H)
             return
           }
           phoneGuardOnline = false
-          io2?.emit("guard:phone-online", { online: false })
-          if (agentsReg().size > 0) broadcastAgents(io2)
+          H.emit("guard:phone-online", { online: false })
+          if (agentsReg().size > 0) broadcastAgents(H)
         }, 1500)
       })
 
@@ -476,8 +476,8 @@ export function ensureGuardBridge() {
         if (!pcOnly(socket, "prox:manual-lock")) return // FA-13
         proxState = "locked"
         graceSince = 0
-        log(io2, "قفل يدوي من لوحة الحماية", "info")
-        io2.emit("pc:lock", { reason: "manual", at: Date.now() })
+        log(H, "قفل يدوي من لوحة الحماية", "info")
+        H.emit("pc:lock", { reason: "manual", at: Date.now() })
       })
       socket.on("prox:manual-unlock", () => {
         if (!pcOnly(socket, "prox:manual-unlock")) return // FA-13
@@ -487,8 +487,8 @@ export function ensureGuardBridge() {
           proxState = "near"
         }
         graceSince = 0
-        log(io2, "فُتح القفل بكلمة المرور", "ok")
-        io2.emit("pc:unlock", { reason: "manual" })
+        log(H, "فُتح القفل بكلمة المرور", "ok")
+        H.emit("pc:unlock", { reason: "manual" })
       })
 
       // ==== إعدادات القرب ====
@@ -502,8 +502,8 @@ export function ensureGuardBridge() {
           proxState = "disabled"
           graceSince = 0
         } else if (proxState === "disabled") proxState = "near"
-        log(io2, `إعدادات الحماية حُدّثت: ${prox.enabled ? "مراقبة القرب مفعّلة" : "متوقفة"} · عتبة ${prox.thresholdRssi}dBm · مهلة ${prox.graceSec}ث`, "info")
-        io2.emit("guard:settings", { ...prox })
+        log(H, `إعدادات الحماية حُدّثت: ${prox.enabled ? "مراقبة القرب مفعّلة" : "متوقفة"} · عتبة ${prox.thresholdRssi}dBm · مهلة ${prox.graceSec}ث`, "info")
+        H.emit("guard:settings", { ...prox })
       })
 
       // ==== أوامر الكمبيوتر → الهاتف (ترحيل للجميع) ====
@@ -513,16 +513,16 @@ export function ensureGuardBridge() {
           // FA-13: أوامر الكمبيوتر→الهاتف (وبينها المسح عن بُعد dev:wipe)
           // من واجهة الجهاز نفسه حصرًا — سوكِت شبكي لا يصدرها إطلاقًا.
           if (!pcOnly(socket, ev)) return
-          if (ev === "dev:ring") log(io2, "أمر: رنين قوي على الهاتف — تجاوز الوضع الصامت", "in")
-          else if (ev === "dev:ring-stop") log(io2, "أمر: إيقاف الرنين", "info")
-          else if (ev === "dev:light") log(io2, `أمر: ${data?.on ? "إضاءة الشاشة/الفلاش" : "إطفاء الإضاءة"} على الهاتف`, "in")
-          else if (ev === "dev:lost" && data?.on) log(io2, `أمر: تفعيل وضع الفقدان — «${String(data?.message ?? "").slice(0, 40)}»`, "warn")
-          else if (ev === "dev:lost-off") log(io2, "أمر: إلغاء وضع الفقدان — الهاتف فُتح", "ok")
-          else if (ev === "dev:wipe") log(io2, "أمر: مسح عن بُعد لبيانات الهاتف!", "warn")
-          else if (ev === "dev:alarm" && data?.action === "add") log(io2, `أمر: منبه جديد ${String(data?.time ?? "")} — ${String(data?.label ?? "")}`, "in")
-          else if (ev === "dev:alarm" && data?.action === "toggle") log(io2, `أمر: ${data?.enabled ? "تفعيل" : "تعطيل"} المنبه ${String(data?.time ?? "")}`, "in")
-          else if (ev === "dev:qs") log(io2, `أمر إعدادات سريعة: ${String(data?.key ?? "")} = ${String(data?.value ?? "")}`, "in")
-          io2.emit(ev, data)
+          if (ev === "dev:ring") log(H, "أمر: رنين قوي على الهاتف — تجاوز الوضع الصامت", "in")
+          else if (ev === "dev:ring-stop") log(H, "أمر: إيقاف الرنين", "info")
+          else if (ev === "dev:light") log(H, `أمر: ${data?.on ? "إضاءة الشاشة/الفلاش" : "إطفاء الإضاءة"} على الهاتف`, "in")
+          else if (ev === "dev:lost" && data?.on) log(H, `أمر: تفعيل وضع الفقدان — «${String(data?.message ?? "").slice(0, 40)}»`, "warn")
+          else if (ev === "dev:lost-off") log(H, "أمر: إلغاء وضع الفقدان — الهاتف فُتح", "ok")
+          else if (ev === "dev:wipe") log(H, "أمر: مسح عن بُعد لبيانات الهاتف!", "warn")
+          else if (ev === "dev:alarm" && data?.action === "add") log(H, `أمر: منبه جديد ${String(data?.time ?? "")} — ${String(data?.label ?? "")}`, "in")
+          else if (ev === "dev:alarm" && data?.action === "toggle") log(H, `أمر: ${data?.enabled ? "تفعيل" : "تعطيل"} المنبه ${String(data?.time ?? "")}`, "in")
+          else if (ev === "dev:qs") log(H, `أمر إعدادات سريعة: ${String(data?.key ?? "")} = ${String(data?.value ?? "")}`, "in")
+          H.emit(ev, data)
         })
       }
 
@@ -541,8 +541,8 @@ export function ensureGuardBridge() {
           at: Date.now(),
         }
         ;(globalThis as unknown as { __nexusGuardScreen?: AgentScreenInfo }).__nexusGuardScreen = info
-        io2.emit("guard:screen", info)
-        log(io2, `أبعاد شاشة الهاتف: ${w}×${h} (كثافة ${info.density})`, "info")
+        H.emit("guard:screen", info)
+        log(H, `أبعاد شاشة الهاتف: ${w}×${h} (كثافة ${info.density})`, "info")
       })
 
       // ==== FA-7: جلسة التحكم — توجيه مباشر للوكيل مع حاجز الثقة ====
@@ -554,18 +554,18 @@ export function ensureGuardBridge() {
         const ctlSender = agentDeviceIdOf(socket.id)
         if (ctlSender) {
           if (ctlSender !== from) {
-            log(io2, `SEC: رفض تحكم — الوكيل ${ctlSender} انتحل هوية ${from || "مجهول"}`, "warn")
+            log(H, `SEC: رفض تحكم — الوكيل ${ctlSender} انتحل هوية ${from || "مجهول"}`, "warn")
             socket.emit("dev:ctl-rejected", { reason: "identity", from, at: Date.now() })
             return
           }
         } else if (!isLocalSocket(socket.handshake)) {
           socket.emit("dev:ctl-rejected", { reason: "local-only", from, at: Date.now() })
-          log(io2, `SEC: رفض طلب تحكم من عميل شبكي ${realClientIp(socket.handshake)} — واجهة الجهاز نفسه حصرًا`, "warn")
+          log(H, `SEC: رفض طلب تحكم من عميل شبكي ${realClientIp(socket.handshake)} — واجهة الجهاز نفسه حصرًا`, "warn")
           return
         }
         const dev = store().devices.find((x) => x.id === from)
         if (!dev || !dev.trusted) {
-          log(io2, `رفض محاولة تحكم من جهاز غير موثوق: ${from || "مجهول"}`, "warn")
+          log(H, `رفض محاولة تحكم من جهاز غير موثوق: ${from || "مجهول"}`, "warn")
           socket.emit("dev:ctl-rejected", { reason: "untrusted", from, at: Date.now() })
           return
         }
@@ -578,7 +578,7 @@ export function ensureGuardBridge() {
         // دور الضيف: ملفات فقط — لا تحكم بشاشته ولا تحكم منه
         if (isGuest(target.id) || isGuest(dev.id)) {
           socket.emit("dev:ctl-rejected", { reason: "guest", from, at: Date.now() })
-          log(io2, `رفض تحكم: جهاز ضيف (ملفات فقط) — ${isGuest(target.id) ? target.name : dev.name}`, "warn")
+          log(H, `رفض تحكم: جهاز ضيف (ملفات فقط) — ${isGuest(target.id) ? target.name : dev.name}`, "warn")
           return
         }
         const okSend = guardEmitToAgent("dev:ctl-start", {
@@ -590,7 +590,7 @@ export function ensureGuardBridge() {
           socket.emit("dev:ctl-rejected", { reason: "offline", from, at: Date.now() })
           return
         }
-        log(io2, `طلب تحكم باللمس من ${dev.name} إلى ${target.name}`, "in")
+        log(H, `طلب تحكم باللمس من ${dev.name} إلى ${target.name}`, "in")
       })
 
       socket.on("dev:ctl-stop", () => {
@@ -610,7 +610,7 @@ export function ensureGuardBridge() {
         const target = String(d?.target ?? "").trim()
         const reject = (reason: string) => {
           socket.emit("p2p:ctl-rejected", { reason, from, target, at: Date.now() })
-          log(io2, `رفض جلسة هاتف→هاتف (${reason}): ${from || "مجهول"} ← ${target || "مجهول"}`, "warn")
+          log(H, `رفض جلسة هاتف→هاتف (${reason}): ${from || "مجهول"} ← ${target || "مجهول"}`, "warn")
         }
         // ربط الهوية: من يطلب التحكم يجب أن يكون الوكيل صاحب المعرف نفسه
         if (!senderDevice || senderDevice !== from) return reject("identity")
@@ -623,7 +623,7 @@ export function ensureGuardBridge() {
         // دور الضيف: ملفات فقط — لا يتحكم ولا يُتحكم به
         if (isGuest(from) || isGuest(target)) return reject("guest")
         // الهدف حي؟
-        const tSock = agentSocketByDeviceId(io2, target)
+        const tSock = agentSocketByDeviceId(H, target)
         if (!tSock) return reject("target-offline")
         // متحكم واحد = جلسة واحدة (الواجهة ترسل p2p:ctl-stop قبل أي طلب جديد)
         if (p2pSessions().has(from)) return reject("already-controlling")
@@ -632,7 +632,7 @@ export function ensureGuardBridge() {
           if (s.targetDeviceId === target) return reject("target-busy")
         }
         tSock.emit("dev:ctl-start", { from, name: dev.name, p2p: true, at: Date.now() })
-        log(io2, `طلب تحكم هاتف→هاتف من ${dev.name} إلى ${tgt.name} — بانتظار تأكيد الهدف`, "in")
+        log(H, `طلب تحكم هاتف→هاتف من ${dev.name} إلى ${tgt.name} — بانتظار تأكيد الهدف`, "in")
       })
 
       // الهاتف أ يقطع الجلسة: قطع فوري للهدف + إشعار حالة للمتحكم (مصدر واحد)
@@ -645,15 +645,15 @@ export function ensureGuardBridge() {
           if (cid !== senderDevice) continue
           if (target && s.targetDeviceId !== target) continue
           sess.delete(cid)
-          const t = io2.sockets?.sockets?.get(s.targetSocketId)
+          const t = H.get(s.targetSocketId)
           try {
             t?.emit("dev:ctl-stop", { reason: "controller-stop", at: Date.now() })
           } catch { /* الهدف انقطع */ }
-          const c = io2.sockets?.sockets?.get(s.controllerSocketId)
+          const c = H.get(s.controllerSocketId)
           try {
             c?.emit("dev:ctl-state", { active: false, reason: "controller-stop", controller: cid, at: Date.now() })
           } catch { /* المتحكم هو المرسل نفسه */ }
-          log(io2, `أنهى الهاتف المتحكم (${cid}) جلسة هاتف→هاتف`, "info")
+          log(H, `أنهى الهاتف المتحكم (${cid}) جلسة هاتف→هاتف`, "info")
         }
       })
 
@@ -685,7 +685,7 @@ export function ensureGuardBridge() {
             socket.emit("dev:ctl-rejected", { reason: "no-session", at: Date.now() })
             return
           }
-          const t = io2.sockets?.sockets?.get(sess.targetSocketId)
+          const t = H.get(sess.targetSocketId)
           try {
             t?.emit("dev:touch", payload)
           } catch { /* الهدف انقطع — الإخلاء يحدث في disconnect */ }
@@ -705,7 +705,7 @@ export function ensureGuardBridge() {
             socket.emit("dev:ctl-rejected", { reason: "no-session", at: Date.now() })
             return
           }
-          const t = io2.sockets?.sockets?.get(sess.targetSocketId)
+          const t = H.get(sess.targetSocketId)
           try {
             t?.emit("dev:text", { text, at: Date.now() })
           } catch { /* الهدف انقطع */ }
@@ -725,7 +725,7 @@ export function ensureGuardBridge() {
             socket.emit("dev:ctl-rejected", { reason: "no-session", at: Date.now() })
             return
           }
-          const t = io2.sockets?.sockets?.get(sess.targetSocketId)
+          const t = H.get(sess.targetSocketId)
           try {
             t?.emit("dev:key", { action, at: Date.now() })
           } catch { /* الهدف انقطع */ }
@@ -739,7 +739,7 @@ export function ensureGuardBridge() {
       // ويضاف توجيه مستهدف للمتحكم الهاتفي + تسجيل/إخلاء الجلسة الموثقة.
       socket.on("dev:ctl-state", (data: Record<string, unknown>) => {
         if (agentReg().socketId !== socket.id && !agentsReg().has(socket.id)) return
-        io2.emit("dev:ctl-state", data)
+        H.emit("dev:ctl-state", data)
         const senderDevice = agentDeviceIdOf(socket.id)
         if (!senderDevice) return
         const controller = String(data?.controller ?? "").trim()
@@ -750,21 +750,21 @@ export function ensureGuardBridge() {
           if (p2pSessions().has(controller)) return // جلسة قائمة — لا ازدواج
           p2pSessions().set(controller, {
             targetDeviceId: senderDevice,
-            controllerSocketId: agentSocketByDeviceId(io2, controller)?.id ?? "",
+            controllerSocketId: agentSocketByDeviceId(H, controller)?.id ?? "",
             targetSocketId: socket.id,
             at: Date.now(),
           })
-          const c = agentSocketByDeviceId(io2, controller)
+          const c = agentSocketByDeviceId(H, controller)
           try {
             c?.emit("dev:ctl-state", { ...data, target: senderDevice, at: Date.now() })
           } catch { /* المتحكم انقطع — الإخلاء في disconnect */ }
-          log(io2, `جلسة هاتف→هاتف نشطة: ${controller} يتحكم بـ${senderDevice}`, "ok")
+          log(H, `جلسة هاتف→هاتف نشطة: ${controller} يتحكم بـ${senderDevice}`, "ok")
         } else {
           // إنهاء من الهدف أو رفض أو انقطاع: أبلغ المتحكم إن كانت جلسته هي
           const s = p2pSessions().get(controller)
           if (s && s.targetDeviceId === senderDevice) {
             p2pSessions().delete(controller)
-            const c = agentSocketByDeviceId(io2, controller)
+            const c = agentSocketByDeviceId(H, controller)
             try {
               c?.emit("dev:ctl-state", { ...data, target: senderDevice, at: Date.now() })
             } catch { /* المتحكم انقطع */ }
@@ -773,13 +773,13 @@ export function ensureGuardBridge() {
       })
       socket.on("dev:touch-ack", (data: Record<string, unknown>) => {
         if (agentReg().socketId !== socket.id && !agentsReg().has(socket.id)) return
-        io2.emit("dev:touch-ack", data)
+        H.emit("dev:touch-ack", data)
         // توجيه الإقرار للمتحكم الهاتفي (إقرارات اللمس تخصه حصرًا)
         const senderDevice = agentDeviceIdOf(socket.id)
         if (!senderDevice) return
         for (const [cid, s] of p2pSessions()) {
           if (s.targetDeviceId !== senderDevice) continue
-          const c = agentSocketByDeviceId(io2, cid)
+          const c = agentSocketByDeviceId(H, cid)
           try {
             c?.emit("dev:touch-ack", data)
           } catch { /* المتحكم انقطع */ }
@@ -794,8 +794,13 @@ export function ensureGuardBridge() {
         socket.broadcast.emit("dev:sync-request")
       })
       socket.on("dev:acked", (d: { text?: string }) => {
-        if (d?.text) log(io2, d.text, "ok")
+        if (d?.text) log(H, d.text, "ok")
       })
+    })
+
+    io2.on("connection", (raw) => {
+      raw.on("disconnect", () => H.remove(raw.id))
+      H.add(socketIoPeer(raw))
     })
 
     httpServer.on("error", () => {
@@ -804,13 +809,12 @@ export function ensureGuardBridge() {
 
     // ==== محرك القرب: نبضة كل ثانية ====
     setInterval(() => {
-      if (!io2) return
       const p = currentPresence()
       const now = Date.now()
 
       if (!prox.enabled) {
         if (proxState !== "disabled") proxState = "disabled"
-        io2.emit("prox:state", { state: proxState, rssi: p?.rssi ?? null, source: p?.source ?? null, leftMs: null, settings: prox })
+        H.emit("prox:state", { state: proxState, rssi: p?.rssi ?? null, source: p?.source ?? null, leftMs: null, settings: prox })
         return
       }
 
@@ -823,28 +827,28 @@ export function ensureGuardBridge() {
         if (!away && prox.autoUnlock) {
           proxState = "near"
           graceSince = 0
-          log(io2, "عاد الهاتف إلى نطاق القرب — فُتح الكمبيوتر تلقائياً", "ok")
-          io2.emit("pc:unlock", { reason: "proximity", at: now })
+          log(H, "عاد الهاتف إلى نطاق القرب — فُتح الكمبيوتر تلقائياً", "ok")
+          H.emit("pc:unlock", { reason: "proximity", at: now })
         }
       } else if (away) {
         if (proxState === "near") {
           proxState = "grace"
           graceSince = now
-          log(io2, weak ? `إشارة الهاتف ضعيفة (${Math.round(p!.rssi)}dBm) — عد تنازلي للقفل` : "فُقدت منارة الهاتف — عد تنازلي للقفل", "warn")
+          log(H, weak ? `إشارة الهاتف ضعيفة (${Math.round(p!.rssi)}dBm) — عد تنازلي للقفل` : "فُقدت منارة الهاتف — عد تنازلي للقفل", "warn")
         }
         const elapsed = now - graceSince
         const leftMs = Math.max(0, prox.graceSec * 1000 - elapsed)
         if (leftMs <= 0) {
           proxState = "locked"
-          log(io2, "ابتعد الهاتف عن النطاق — قُفل الكمبيوتر تلقائياً", "warn")
-          io2.emit("pc:lock", { reason: weak ? "weak-signal" : "no-beacon", rssi: p?.rssi ?? null, at: now })
+          log(H, "ابتعد الهاتف عن النطاق — قُفل الكمبيوتر تلقائياً", "warn")
+          H.emit("pc:lock", { reason: weak ? "weak-signal" : "no-beacon", rssi: p?.rssi ?? null, at: now })
         }
       } else {
         proxState = "near"
         graceSince = 0
       }
 
-      io2.emit("prox:state", {
+      H.emit("prox:state", {
         state: proxState,
         rssi: p?.rssi ?? null,
         source: p?.source ?? null,
@@ -854,7 +858,7 @@ export function ensureGuardBridge() {
     }, 1000)
 
     httpServer.listen(PORT, process.env.BRIDGE_HOST || "127.0.0.1", () => {
-      log(io2, "جسر الحماية وإدارة الأجهزة يعمل — مراقبة القرب جاهزة", "ok")
+      log(H, "جسر الحماية وإدارة الأجهزة يعمل — مراقبة القرب جاهزة", "ok")
       console.log(`[nexus] Guard Bridge on port ${PORT}`)
     })
   } catch {
@@ -863,4 +867,4 @@ export function ensureGuardBridge() {
   return guardBridgeStatus()
 }
 
-let io: SocketServer | null = null
+let hub: BridgeHub | null = null

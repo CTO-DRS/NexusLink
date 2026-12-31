@@ -1,5 +1,7 @@
 #!/usr/bin/env bun
-// §52 NexusWire — تحقق محلي: نواة نقية + خادم حقيقي + جسر guard وهمي
+// §52 NexusWire — تحقق محلي: نواة نقية + خادم حقيقي + معالجات مباشرة وهمية
+// guard/automation مسجلتان في سجل المعالجات فلا قفزة socket.io داخلية؛
+// جسرا socket.io الوهميان يخدمان القناة الموحدة للمقارنة فقط.
 // مصافحة X25519 وتشفير وعبث وتكرار واستئناف وحدود، وقياس محلي
 // مقارنة بالقناة الموحدة socket.io (loopback، لا ادعاء جهاز).
 // التشغيل: bun scripts/nexuswire-verify.mjs
@@ -14,6 +16,7 @@ import {
   nwDecodeMsg, nwEncode, nwEncodeJson, nwEncodeMsg,
 } from "../src/lib/nexus/nexuswire-core.ts"
 import { CHANNELS } from "../src/lib/nexus/unified-channel-core.ts"
+import { BridgeHub, registerDirectHub } from "../src/lib/nexus/bridge-hub.ts"
 
 const NW_PORT = 31917, GUARD_PORT = 31906, AUTO_PORT = 31908, UNIFIED_PORT = 31912
 process.env.NEXUS_NEXUSWIRE = "1"
@@ -49,10 +52,11 @@ for (let s = 2; s <= 1100; s++) core.acceptInbound(4, s)
 check("إعادة قديمة خارج النافذة تُرفض", core.acceptInbound(4, 1) === "replay-old")
 
 // ── جسر guard وهمي ──
-let bridgeCount = 0
+let bridgeCount = 0, guardSocketIoConns = 0
 const bridgeHttp = createServer()
 const bridge = new Server(bridgeHttp, { path: "/" })
 bridge.on("connection", (s) => {
+  guardSocketIoConns++
   s.emit("guard:hello", { gwIp: s.handshake.headers["x-gw-client-ip"] ?? null })
   s.on("guard:echo", (d, ack) => { bridgeCount++; if (typeof ack === "function") ack({ echo: d }) })
   s.on("guard:burst", () => { for (let i = 0; i < 3; i++) s.emit("guard:tick", { i }) })
@@ -60,16 +64,58 @@ bridge.on("connection", (s) => {
 await new Promise((r) => bridgeHttp.listen(GUARD_PORT, "127.0.0.1", r))
 
 // ── جسر automation وهمي ──
-let autoCount = 0
+let autoCount = 0, autoSocketIoConns = 0
 const autoHttp = createServer()
 const autoBridge = new Server(autoHttp, { path: "/" })
 autoBridge.on("connection", (s) => {
+  autoSocketIoConns++
   s.emit("auto:hello", { gwIp: s.handshake.headers["x-gw-client-ip"] ?? null })
   s.on("rules:list", (d, ack) => { autoCount++; if (typeof ack === "function") ack({ rules: [] }) })
   s.on("auto:echo", (d, ack) => { autoCount++; if (typeof ack === "function") ack({ echo: d }) })
   s.on("auto:burst", () => { for (let i = 0; i < 3; i++) s.emit("auto:tick", { i }) })
 })
 await new Promise((r) => autoHttp.listen(AUTO_PORT, "127.0.0.1", r))
+
+// ── معالجات مباشرة وهمية: نفس أحداث الجسرين، بلا socket.io ──
+let directGuardCount = 0, directAutoCount = 0, directDisconnects = 0
+const guardHub = new BridgeHub()
+guardHub.onConnection((peer) => {
+  peer.emit("guard:hello", { ip: peer.handshake.address ?? null })
+  peer.on("guard:echo", (d, ack) => { directGuardCount++; bridgeCount++; if (typeof ack === "function") ack({ echo: d }) })
+  peer.on("guard:burst", () => { for (let i = 0; i < 3; i++) peer.emit("guard:tick", { i }) })
+  peer.on("disconnect", () => { directDisconnects++ })
+})
+registerDirectHub("guard", guardHub)
+const autoHub = new BridgeHub()
+autoHub.onConnection((peer) => {
+  peer.emit("auto:hello", { ip: peer.handshake.address ?? null })
+  peer.on("auto:echo", (d, ack) => { directAutoCount++; autoCount++; if (typeof ack === "function") ack({ echo: d }) })
+  peer.on("auto:burst", () => { for (let i = 0; i < 3; i++) peer.emit("auto:tick", { i }) })
+  peer.on("disconnect", () => { directDisconnects++ })
+})
+registerDirectHub("automation", autoHub)
+
+// hub: بث يستثني المرسل، وانقطاع ينظف مرة واحدة، وطلب ack مباشر يرفض صراحة
+{
+  const hub = new BridgeHub()
+  const got = { a: [], b: [] }
+  let dc = 0
+  hub.onConnection((peer) => {
+    peer.on("ping", () => peer.broadcast.emit("pong", peer.id))
+    peer.on("disconnect", () => { dc++ })
+  })
+  const ha = hub.attachDirect({ id: "a", handshake: { address: "127.0.0.1" },
+    onOutbound: (e) => got.a.push(e) })
+  const hb = hub.attachDirect({ id: "b", handshake: { address: "192.168.1.9" },
+    onOutbound: (e) => got.b.push(e) })
+  ha.dispatch("ping", [])
+  check("بث hub يستثني المرسل ويصل غيره", got.a.length === 0 && got.b.join() === "pong")
+  ha.disconnect(); ha.disconnect()
+  check("انقطاع مباشر ينظف مرة واحدة ويزيل الpeer", dc === 1 && hub.size === 1 && !hub.has("a"))
+  const reqErr = await hub.get("b").request("x", {}, 100).then(() => null, (e) => e.message)
+  check("طلب ack خادم→عميل مباشر يرفض صراحة لا يعلّق", reqErr === "ack-unsupported-direct")
+  hb.disconnect()
+}
 
 const { ensureNexusWire } = await import("../src/lib/nexus/nexuswire-server.ts")
 const { ensureUnifiedChannel } = await import("../src/lib/nexus/unified-channel.ts")
@@ -195,6 +241,9 @@ await c.join()
 check("انضمام guard عبر NexusWire", c.joined === true)
 await c.until(() => c.msgs.some((m) => m.event === "guard:hello"))
 check("حدث الجسر يصل مشفرًا ويفك", true)
+check("guard مباشر: لا اتصال socket.io داخلي وhandshake بعنوان العميل الحقيقي",
+  guardSocketIoConns === 0 &&
+  c.msgs.find((m) => m.event === "guard:hello")?.args[0]?.ip === "127.0.0.1")
 
 const before = bridgeCount
 const echoFrame = c.emit("guard:echo", [{ n: 42 }], () => {})
@@ -247,6 +296,9 @@ await a.join("automation")
 check("انضمام automation عبر NexusWire", a.joined === true)
 await a.until(() => a.msgs.some((m) => m.event === "auto:hello"))
 check("حدث جسر automation يصل مشفرًا ويفك", true)
+check("automation مباشر: لا اتصال socket.io داخلي وhandshake بعنوان العميل الحقيقي",
+  autoSocketIoConns === 0 &&
+  a.msgs.find((m) => m.event === "auto:hello")?.args[0]?.ip === "127.0.0.1")
 const autoAck = await new Promise((res) => a.emit("auto:echo", [{ n: 5 }], res, AUTO_ID))
 check("ack تطبيق automation يعود من الجسر", autoAck?.echo?.n === 5)
 const autoBefore = autoCount
@@ -270,6 +322,19 @@ check("استئناف automation يعيد ما لم يُؤكَّد ويسقط ا
   a.dupSeen === true &&
   a.msgs.filter((m) => m.event === "auto:tick").length === autoSeen + 3)
 a.holdAck = false
+
+// مغادرة قناة مباشرة تنظف peerها ومعالج انقطاعها
+{
+  const l = new Client()
+  await l.connect()
+  await l.join("guard")
+  const peersBefore = guardHub.size, dcBefore = directDisconnects
+  l.sendSealed(NW_TYPE.leave, NW_CONTROL, 0, 0, 0, nwEncodeJson({ channel: "guard" }))
+  await wait(250)
+  check("leave مباشر يزيل الpeer ويشغّل تنظيف الانقطاع",
+    guardHub.size === peersBefore - 1 && directDisconnects === dcBefore + 1)
+  l.ws.close()
+}
 
 // ── قياس محلي مقارنة: 200 ack متسلسلة، NexusWire مقابل القناة الموحدة ──
 async function benchNexusWire(n) {
