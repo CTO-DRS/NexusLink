@@ -2950,7 +2950,7 @@ check("§23: العقد §23 موثق (توحيد الإصدار + ملاحظا�
       const aFacts = rdA1("src/lib/nexus/automation-facts.ts")
       const aProd = rdA1("src/lib/nexus/productivity-bridge.ts")
       const aBoot = rdA1("src/app/api/automation/boot/route.ts")
-      const aDock = rdA1("src/components/nexus/dock.tsx")
+      const aDock = rdA1("src/components/nexus/dock.tsx") + rdA1("src/lib/nav.ts") // إعادة الهيكلة: التسميات في nav.ts
       const aStoreTs = rdA1("src/lib/store.ts")
       const aApp = rdA1("src/components/nexus/nexus-app.tsx")
       const aView = rdA1("src/components/nexus/automation/automation-view.tsx")
@@ -5850,11 +5850,11 @@ check("§23: العقد §23 موثق (توحيد الإصدار + ملاحظا�
     check("INTEL/src: /api/insights — نافذة 14 يومًا متصلة + أعمدة يومية وإجماليات بلا محتوى",
       insightsRoute.includes("const DAYS = 14") && insightsRoute.includes("opsDaily") && insightsRoute.includes("topDevices") && insightsRoute.includes("p95Ms"), "route.ts")
     const storeIntel = readIntel("src/lib/store.ts")
-    const dockIntel = readIntel("src/components/nexus/dock.tsx")
+    const dockIntel = readIntel("src/components/nexus/dock.tsx") + readIntel("src/lib/nav.ts")
     const appIntel = readIntel("src/components/nexus/nexus-app.tsx")
     const topIntel = readIntel("src/components/nexus/top-bar.tsx")
     check("INTEL/src: التسجيل — عرض intel في المخزن والشريط + نافذة البحث + اختصار Ctrl+Shift+F",
-      storeIntel.includes('"intel"') && storeIntel.includes("setUnifiedSearchOpen") && dockIntel.includes('id: "intel"') &&
+      storeIntel.includes('"intel"') && storeIntel.includes("setUnifiedSearchOpen") && dockIntel.includes('view: "intel"') &&
       appIntel.includes('<IntelView />') && appIntel.includes("<UnifiedSearch />") &&
       appIntel.includes("st.setUnifiedSearchOpen(true)") && topIntel.includes("ScanSearch"), "store+dock+app+topbar")
     const intelView = readIntel("src/components/nexus/intel/intel-view.tsx")
