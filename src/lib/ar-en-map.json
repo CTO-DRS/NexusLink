@@ -4067,5 +4067,17 @@
   "مزامنة المجلد": "Sync folder",
   "تلقائي كل 5 دقائق": "Auto every 5 min",
   "اكتملت المزامنة": "Sync complete",
-  "فتح المستند في نافذة مستقلة": "Open document in a separate window"
+  "فتح المستند في نافذة مستقلة": "Open document in a separate window",
+  "ضيف": "Guest",
+  "مالك": "Owner",
+  "ملفات فقط، بلا شاشة أو رسائل أو إشعارات": "Files only: no screen, messages or notifications",
+  "هاتفك: كل الميزات": "Your phone: all features",
+  "ضيف · ملفات فقط": "Guest · files only",
+  "تحويل إلى مالك": "Make owner",
+  "تحويل إلى ضيف": "Make guest",
+  "تحويل إلى مالك (كل الميزات)": "Make owner (all features)",
+  "تحويل إلى ضيف (ملفات فقط)": "Make guest (files only)",
+  "صار ضيفًا: ملفات فقط": "Now a guest: files only",
+  "صار مالكًا: كل الميزات": "Now an owner: all features",
+  "دور الجهاز": "Device role"
 }

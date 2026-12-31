@@ -10,7 +10,7 @@ import {
 } from "@/components/ui/dialog"
 import {
   Smartphone, Tablet, Monitor, Tv, Wifi, Usb, QrCode, Unplug, Trash2,
-  Signal, BatteryMedium, ShieldCheck, RefreshCcw, ChevronLeft,
+  Signal, BatteryMedium, ShieldCheck, RefreshCcw, ChevronLeft, UserCheck, UserX,
 } from "lucide-react"
 import { toast } from "sonner"
 import type { NexusDevice } from "@/lib/nexus/types"
@@ -89,6 +89,11 @@ function DeviceCard({ d }: { d: NexusDevice }) {
             <Badge variant={online ? "default" : "secondary"} className="text-[10px]">
               {online ? "متصل" : "غير متصل"}
             </Badge>
+            {d.kind !== "desktop" && (
+              <Badge variant="outline" className={`text-[10px] ${d.role === "guest" ? "text-warning border-warning/40" : ""}`}>
+                {d.role === "guest" ? "ضيف · ملفات فقط" : "مالك"}
+              </Badge>
+            )}
             <Badge variant="outline" className="text-[10px] gap-1">
               {d.mode === "usb" ? <Usb className="w-3 h-3" /> : <Wifi className="w-3 h-3" />}
               {modeLabel(d.mode)}
@@ -130,6 +135,20 @@ function DeviceCard({ d }: { d: NexusDevice }) {
               </Button>
             )
           )}
+          {d.kind !== "desktop" && (
+            <Button
+              size="sm" variant="ghost"
+              aria-label={d.role === "guest" ? "تحويل إلى مالك" : "تحويل إلى ضيف"}
+              title={d.role === "guest" ? "تحويل إلى مالك (كل الميزات)" : "تحويل إلى ضيف (ملفات فقط)"}
+              onClick={() => {
+                const role = d.role === "guest" ? "owner" : "guest"
+                void post({ action: "set-role", id: d.id, role })
+                toast.success(role === "guest" ? "صار ضيفًا: ملفات فقط" : "صار مالكًا: كل الميزات")
+              }}
+            >
+              {d.role === "guest" ? <UserCheck className="w-4 h-4" /> : <UserX className="w-4 h-4" />}
+            </Button>
+          )}
           <Button size="sm" variant="ghost" className="text-destructive hover:text-destructive" onClick={() => { post({ action: "forget", id: d.id }); toast("تم حذف الاقتران") }}>
             <Trash2 className="w-4 h-4" />
           </Button>
@@ -148,11 +167,13 @@ function PairDialog() {
   const [assistCode, setAssistCode] = useState<string | null>(null)
   const [step, setStep] = useState<"scan" | "confirm">("scan")
   const [loading, setLoading] = useState(false)
+  // دور الجهاز القادم: مالك (كل الميزات) أو ضيف (ملفات فقط)
+  const [guest, setGuest] = useState(false)
 
-  const begin = async () => {
+  const begin = async (asGuest = guest) => {
     setLoading(true)
     try {
-      const r = await fetch("/api/devices/qr")
+      const r = await fetch(asGuest ? "/api/devices/qr?role=guest" : "/api/devices/qr")
       const j = await r.json()
       setQr(j.qr); setCode(j.code); setSecret(j.payload?.secret ?? null); setStep("scan")
       setAssistCode(j.assistCode ?? null)
@@ -173,7 +194,7 @@ function PairDialog() {
         // G-1 — رفض الاقتران (403): سر مفقود/فاسد/منتهي → إصدار رمز جديد فورًا
         const j = await res.json().catch(() => ({}))
         toast.error(j.error || "رُفض الاقتران — أُصدر رمزًا جديدًا")
-        await begin()
+        await begin(guest)
         return
       }
       const r = await fetch("/api/devices")
@@ -188,7 +209,7 @@ function PairDialog() {
   return (
     <Dialog>
       <DialogTrigger asChild>
-        <Button onClick={begin} className="gap-2 shadow-md shadow-primary/25">
+        <Button onClick={() => { setGuest(false); void begin(false) }} className="gap-2 shadow-md shadow-primary/25">
           <QrCode className="w-4 h-4" /> اقتران جهاز جديد
         </Button>
       </DialogTrigger>
@@ -201,6 +222,23 @@ function PairDialog() {
             افتح تطبيق NexusLink على الجهاز الآخر وامسح رمز الاستجابة، أو أدخل الرمز اليدوي.
           </DialogDescription>
         </DialogHeader>
+
+        {/* دور الجهاز — تغييره يصدر رمزًا جديدًا مربوطًا بالدور */}
+        <div role="radiogroup" aria-label="دور الجهاز" className="grid grid-cols-2 gap-2">
+          {([false, true] as const).map((g) => (
+            <button
+              key={String(g)}
+              role="radio"
+              aria-checked={guest === g}
+              disabled={loading}
+              onClick={() => { if (guest !== g) { setGuest(g); void begin(g) } }}
+              className={`rounded-2xl border p-3 text-start transition-colors ${guest === g ? "border-primary bg-primary/10" : "hover:bg-muted"}`}
+            >
+              <div className="text-sm font-semibold">{g ? "ضيف" : "مالك"}</div>
+              <div className="text-[11px] text-muted-foreground">{g ? "ملفات فقط، بلا شاشة أو رسائل أو إشعارات" : "هاتفك: كل الميزات"}</div>
+            </button>
+          ))}
+        </div>
 
         {qr ? (
           <div className="space-y-4">

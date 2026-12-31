@@ -3,6 +3,7 @@
 // المرحلة 8: منارة القرب (Bluetooth-proximity style) + ترحيل أوامر
 // الرن/الفقدان/المسح/المنبهات/الإعدادات السريعة بين الكمبيوتر والهاتف.
 // منفذ 3006 · نفس نمط remote-bridge (مدمج، idempotent).
+import { isGuest } from "./device-roles"
 import { createServer } from "http"
 import { Server as SocketServer } from "socket.io"
 import { applyAgentTx } from "./transfer-engine"
@@ -377,7 +378,8 @@ export function ensureGuardBridge() {
             }
           }
           io2.emit("dev:log", { id: uid(), text: `هاتف الحماية متصل: ${d?.name ?? "هاتف Nexus"} — منارة القرب تعمل`, kind: "ok", at: Date.now() })
-          io2.emit("guard:phone-online", { online: true })
+          // ضيف = ملفات فقط: الواجهة لا تفتح شاشة الهاتف تلقائيًا له
+          io2.emit("guard:phone-online", { online: true, guest: isGuest(reg.deviceId) })
         },
       )
       // FA-files — تحديث نقطة الوسائط بعد التسجيل (إعادة تشغيل خدمة الوسائط على الهاتف)
@@ -552,6 +554,12 @@ export function ensureGuardBridge() {
           socket.emit("dev:ctl-rejected", { reason: "target-untrusted", from, at: Date.now() })
           return
         }
+        // دور الضيف: ملفات فقط — لا تحكم بشاشته ولا تحكم منه
+        if (isGuest(target.id) || isGuest(dev.id)) {
+          socket.emit("dev:ctl-rejected", { reason: "guest", from, at: Date.now() })
+          log(io2, `رفض تحكم: جهاز ضيف (ملفات فقط) — ${isGuest(target.id) ? target.name : dev.name}`, "warn")
+          return
+        }
         const okSend = guardEmitToAgent("dev:ctl-start", {
           from,
           name: dev.name,
@@ -591,6 +599,8 @@ export function ensureGuardBridge() {
         if (!tgt || !tgt.trusted) return reject("target-untrusted")
         // الأمان الحاسم: لا هاتف يتحكم بنفسه إطلاقًا
         if (from === target) return reject("self")
+        // دور الضيف: ملفات فقط — لا يتحكم ولا يُتحكم به
+        if (isGuest(from) || isGuest(target)) return reject("guest")
         // الهدف حي؟
         const tSock = agentSocketByDeviceId(io2, target)
         if (!tSock) return reject("target-offline")

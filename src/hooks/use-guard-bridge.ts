@@ -104,7 +104,10 @@ export function useGuardBridge() {
     })
 
     // ==== حضور الهاتف في طبقة الحماية ====
-    socket.on("guard:phone-online", (d: { online: boolean }) => st().setPhoneOnline(d.online))
+    socket.on("guard:phone-online", (d: { online: boolean; guest?: boolean }) => {
+      st().setPhoneGuest(!!d.guest)
+      st().setPhoneOnline(d.online)
+    })
     socket.on("guard:hello", (d: { phoneGuardOnline?: boolean; screen?: import("@/lib/guard-store").PhoneScreenInfo | null }) => {
       if (typeof d?.phoneGuardOnline === "boolean") st().setPhoneOnline(d.phoneGuardOnline)
       if (d?.screen && d.screen.w > 0) st().setPhoneScreen(d.screen)

@@ -7,6 +7,7 @@ import os from "node:os"
 import { ensurePairToken } from "@/lib/nexus/pair-token"
 import { pickLanIpv4, rankLanIpv4 } from "@/lib/nexus/lan-ip"
 import { readEnterprisePolicy, resolveEffectivePosture } from "@/lib/enterprise-policy"
+import { setPendingPairRole } from "@/lib/nexus/device-roles"
 
 export const dynamic = "force-dynamic"
 
@@ -58,6 +59,8 @@ export async function GET(req: NextRequest) {
   s.pairingIssuedAt = Date.now()
   // §46.د — تدوير QR يفتح سقف محاولات رمز المساعدة من جديد (السقف لكل نافذة لا للعملية)
   s.assistAttempts = 0
+  // دور الجهاز الذي سيقترن بهذا الرمز: ضيف (ملفات فقط) أو مالك (الافتراضي)
+  setPendingPairRole(req.nextUrl.searchParams.get("role") === "guest" ? "guest" : "owner")
 
   // العنوان الفعلي كما وصل الطلب: "192.168.1.2:81" أو "192.168.1.2:3000" …
   const hostHeader = (req.headers.get("host") ?? "").trim() || "127.0.0.1:3000"

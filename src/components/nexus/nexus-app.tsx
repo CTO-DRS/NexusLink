@@ -141,6 +141,7 @@ export function NexusApp() {
   useEffect(() => {
     if (!phoneOnline || autoOpenedRef.current) return
     if (useGuard.getState().simMode) return // المحاكاة/العرض لا تخطف الواجهة
+    if (useGuard.getState().phoneGuest) return // جهاز ضيف: ملفات فقط
     autoOpenedRef.current = true
     useNexus.getState().setView("guard")
     useGuard.getState().setTab("touch")
