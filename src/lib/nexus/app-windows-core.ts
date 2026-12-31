@@ -104,3 +104,25 @@ export class AppWindowRegistry {
     return [...this.windows.values()]
   }
 }
+
+/** منفذ نافذة حر من القاعدة ضمن السقف؛ null عند الامتلاء. */
+export function allocateWindowPort(usedPorts: Iterable<number>): number | null {
+  const used = new Set(usedPorts)
+  for (let i = 0; i < APP_WINDOWS_MAX; i++) {
+    const port = APP_WINDOW_PORT_BASE + i
+    if (!used.has(port)) return port
+  }
+  return null
+}
+
+/**
+ * توجيه إطار مستقبل Rust لبطاقة نافذته وحدها: المنفذ يطابق منفذ
+ * النافذة وعلامة النافذة قائمة؛ إطار مرآة §47 على المنفذ نفسه أو
+ * إطار نافذة أخرى لا يعبر لبطاقة غيره.
+ */
+export function frameBelongsToWindow(
+  frame: { port?: number; window?: boolean },
+  win: { port: number },
+): boolean {
+  return frame.window === true && frame.port === win.port
+}

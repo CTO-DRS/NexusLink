@@ -78,6 +78,21 @@ export function deriveHwStreamKeys(sessionKey: Uint8Array): { key: Uint8Array; s
   }
 }
 
+/**
+ * مفاتيح نافذة تطبيق §48 لمنفذ بعينه — مرآة حرفية لـ
+ * SecCrypto.deriveHwStreamWindowKeys. مفتاح نافذة لا يفك إطار
+ * نافذة أخرى ولا المرآة، فالعزل بالمفتاح لا بالمنفذ وحده.
+ */
+export function deriveHwStreamWindowKeys(
+  sessionKey: Uint8Array, port: number,
+): { key: Uint8Array; sessionId: Uint8Array } {
+  const salt = utf8ToBytes("nexuslink-hw-v1")
+  return {
+    key: hkdf(sha256, sessionKey, salt, utf8ToBytes(`hw-stream-window-${port}`), 32),
+    sessionId: hkdf(sha256, sessionKey, salt, utf8ToBytes(`hw-stream-window-session-${port}`), 8),
+  }
+}
+
 // ---------- AES-256-GCM ----------
 export interface SealedFrame { iv: string; ct: string; seq: number }
 

@@ -81,11 +81,13 @@ object AppWindowManager {
         if (windows.size >= MAX_WINDOWS) return null to "window-limit"
         val launch = ctx.packageManager.getLaunchIntentForPackage(pkg)
             ?: return null to "not-launchable"
-        val keys = AgentForegroundService.liveInstance?.hwStreamKeys()
-            ?: return null to "no-sec-handshake"
         val used = windows.values.map { it.port }.toSet()
         var port = PORT_BASE
         while (port in used) port++
+        // مفتاح مشتق لمنفذ هذه النافذة وحده — عزل عن باقي النوافذ
+        // والمرآة، يطابق خانة مستقبل Rust على الكمبيوتر.
+        val keys = AgentForegroundService.liveInstance?.hwStreamWindowKeys(port)
+            ?: return null to "no-sec-handshake"
         val dm = ctx.getSystemService(Context.DISPLAY_SERVICE) as DisplayManager
         val enc = HwStreamEncoder(
             projection,

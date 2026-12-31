@@ -9,7 +9,7 @@ import { useSec, type PermRow } from "@/lib/sec-store"
 import { useGuard } from "@/lib/guard-store"
 import { enqueueClipOutbox, flushClipOutbox } from "@/lib/nexus/clip-outbox" // M1.2 §28
 import {
-  generateIdentity, ecdh, deriveSessionKey, deriveHwStreamKeys, importSessionKey, seal, open,
+  generateIdentity, ecdh, deriveSessionKey, deriveHwStreamKeys, deriveHwStreamWindowKeys, importSessionKey, seal, open,
   sasOf, fingerprintOf, toB64, fromB64, utf8ToBytes, bytesToUtf8, zeroize, sha256Hex,
   type Identity,
 } from "@/lib/nexus/e2e-crypto"
@@ -109,6 +109,16 @@ async function deriveEpoch(myEph: Identity, peerEphB64: string, peerPubB64: stri
       await core?.invoke?.("hw_stream_set_key", {
         keyB64: toB64(hw.key), sessionIdB64: toB64(hw.sessionId),
       })
+      // §48: مفتاح مشتق لكل منفذ نافذة (3013..3016) إلى خانته في
+      // مستقبل Rust، ثم تصفير كل نسخة فور تسليمها.
+      for (let port = 3013; port <= 3016; port++) {
+        const wk = deriveHwStreamWindowKeys(raw, port)
+        await core?.invoke?.("hw_stream_set_key", {
+          keyB64: toB64(wk.key), sessionIdB64: toB64(wk.sessionId),
+          port, window: true,
+        })
+        zeroize(wk.key, wk.sessionId)
+      }
     } catch { /* خارج Tauri أو مستقبل موقوف — البث يبقى بلا فك */ }
     zeroize(hw.key, hw.sessionId)
   }

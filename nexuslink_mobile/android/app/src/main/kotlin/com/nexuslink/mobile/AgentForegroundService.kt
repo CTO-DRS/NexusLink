@@ -359,6 +359,7 @@ class AgentForegroundService : Service() {
 
     /** مفاتيح بث §47 داخليًا من SecChannel — null بلا مصافحة. */
     fun hwStreamKeys(): Array<ByteArray>? = sec?.hwStreamKeys()
+    fun hwStreamWindowKeys(port: Int): Array<ByteArray>? = sec?.hwStreamWindowKeys(port)
     fun pcHost(): String = host
 
     fun secSnapshot(): Map<String, Any?> = sec?.snapshot() ?: mapOf(

@@ -11,8 +11,10 @@ import { Switch } from "@/components/ui/switch"
 import { cmdAppWindow } from "@/lib/guard-socket"
 import type { AppEntry } from "@/lib/guard-store"
 import { GuardCard } from "./guard-bits"
+import { allocateWindowPort } from "@/lib/nexus/app-windows-core"
+import { AppWindowStream } from "./app-window-stream"
 
-type Win = { id: string; pkg: string; name: string }
+type Win = { id: string; pkg: string; name: string; port: number }
 
 export function AppWindowsPanel({ apps }: { apps: AppEntry[] }) {
   const [enabled, setEnabled] = useState(false)
@@ -21,14 +23,21 @@ export function AppWindowsPanel({ apps }: { apps: AppEntry[] }) {
 
   const open = (a: AppEntry) => {
     if (!enabled || wins.some((w) => w.pkg === a.pkg) || wins.length >= 4) return
+    const port = allocateWindowPort(wins.map((w) => w.port))
+    if (port === null) return
     const id = `aw-${seq + 1}`
     setSeq(seq + 1)
-    setWins([...wins, { id, pkg: a.pkg, name: a.name }])
+    setWins([...wins, { id, pkg: a.pkg, name: a.name, port }])
     cmdAppWindow("window-open", { pkg: a.pkg, name: a.name })
   }
   const close = (w: Win) => {
     setWins(wins.filter((x) => x.id !== w.id))
     cmdAppWindow("window-close", { id: w.id })
+    // تنظيف مستقبل النافذة في Rust: إسقاط إطاراتها العابرة وتجميعها
+    const core = (window as unknown as {
+      __TAURI__?: { core?: { invoke?: (c: string, a?: Record<string, unknown>) => Promise<unknown> } }
+    }).__TAURI__?.core
+    void core?.invoke?.("hw_stream_close_window", { port: w.port }).catch(() => {})
   }
 
   return (
@@ -87,9 +96,9 @@ export function AppWindowsPanel({ apps }: { apps: AppEntry[] }) {
                   </Button>
                 </span>
               </div>
-              <p className="mt-6 text-center text-[11px] text-muted-foreground">
-                بث النافذة يصل عبر مسار §47 العتادي؛ النقر هنا يوجَّه
-                لشاشة هذا التطبيق فقط. تطبيق آمن/DRM قد يظهر أسود.
+              <AppWindowStream port={w.port} />
+              <p className="mt-2 text-center text-[11px] text-muted-foreground">
+                النقر هنا يوجَّه لشاشة هذا التطبيق فقط.
               </p>
             </div>
           ))}
