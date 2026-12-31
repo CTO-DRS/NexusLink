@@ -2642,15 +2642,16 @@ E2E حي (scripts/sign-core-e2e.mjs) ‏32 فحصًا مرتين متتاليت�
   قياسية. المواصفة الكاملة `docs/nexuswire.md`، النواة النقية
   `src/lib/nexus/nexuswire-core.ts` بلا import.
 - **إيقاف افتراضي مزدوج**: الخادم لا يستمع إلا
-  `NEXUS_NEXUSWIRE=1`، وواجهة guard لا تستعمله إلا بمفتاح محلي
-  `nexuslink.nexuswire.guard=1`. socket.io والقناة الموحدة
+  `NEXUS_NEXUSWIRE=1`، والواجهة لا تستعمله إلا بمفتاح محلي
+  لكل قناة (`nexuslink.nexuswire.guard=1`،
+  `nexuslink.nexuswire.automation=1`). socket.io والقناة الموحدة
   يعملان حرفيًا؛ الرجوع حذف المفتاح المحلي.
 - **أمان**: مصافحة X25519 مؤقت، كل إطار بعد welcome مشفر
   AES-256-GCM وAAD الترويسة، عبث ثلاث مرات يغلق ويصفّر.
   استئناف 5 دقائق بإثبات HMAC بمفتاح الجلسة وإعادة ما لم
   يُؤكَّد بseq نفسه. حدود حجم ومعدل §46 وحجب سياسة الجسور
   كما هي؛ متصفح بلا X25519 يرفض صراحة لا نص صريح.
-- **هجرة**: guard واجهة أولًا، ثم automation/comms/prod/media/
+- **هجرة**: guard ثم automation في الواجهة، ثم comms/prod/media/
   remote/security أخيرًا، والهاتف بعد إثبات جهازين. حذف
   socket.io لا يُعلن حتى آخر قناة.
 - **إثبات**: `scripts/nexuswire-verify.mjs` في quality CI —

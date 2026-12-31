@@ -56,7 +56,9 @@ security بحدود حجم ومعدل §46 نفسها حرفيًا.
 
 ## الهجرة
 
-أول قناة: guard في الواجهة. التالية بالترتيب: automation،
+أول قناة: guard في الواجهة، ثم automation بمفتاح محلي مستقل
+`nexuslink.nexuswire.automation=1` وإيقاف افتراضي؛ حذف المفتاح
+يرجع بقناة automation إلى socket.io حرفيًا. التالية بالترتيب:
 comms، prod، media، remote، security أخيرًا (E2E قائم فوقها).
 هاتف Flutter/Kotlin بعد إثبات الواجهة على جهازين. حذف socket.io
 لا يُعلن حتى آخر قناة وقياس توافق؛ كل قناة تُهجَّر خلف إيقاف

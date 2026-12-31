@@ -1,13 +1,17 @@
 "use client"
 // NexusLink — عميل القناة الموحدة لمحرك الروتينات (عقد §26 — قناة automation الموحدة)
 import { channelSocket, type ChannelSocket } from "./unified-socket"
+import { nexusWireChannelSocket, nexusWireEnabled } from "./nexuswire-socket"
 import type { AutoRule, AutoTrigger } from "./nexus/automation-types"
 
 let socket: ChannelSocket | null = null
 
 export function getAutomationSocket(): ChannelSocket {
   if (!socket) {
-    socket = channelSocket("automation")
+    // §52 NexusWire إيقاف افتراضي: مفتاح محلي صريح فقط، وإلا socket.io
+    socket = nexusWireEnabled("automation")
+      ? nexusWireChannelSocket("automation")
+      : channelSocket("automation")
     // تسهيل التشخيص والاختبار من الكونسول
     ;(window as unknown as { __nexusAutoSocket?: ChannelSocket }).__nexusAutoSocket = socket
   }

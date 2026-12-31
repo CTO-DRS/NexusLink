@@ -1,8 +1,8 @@
 "use client"
-// NexusLink — عميل NexusWire §52 للواجهة: قناة guard أولًا
+// NexusLink — عميل NexusWire §52 للواجهة: guard ثم automation
 // ============================================================
 // إيقاف افتراضي: لا يُستعمل إلا بمفتاح محلي
-// localStorage["nexuslink.nexuswire.guard"]="1" وخادم مفعّل
+// localStorage["nexuslink.nexuswire.<channel>"]="1" وخادم مفعّل
 // NEXUS_NEXUSWIRE=1؛ غير ذلك قناة socket.io الموحدة كما هي.
 // مصافحة X25519 عبر WebCrypto + HKDF + AES-256-GCM لكل إطار؛
 // متصفح بلا X25519 يرفض صراحة connect_error، لا هبوط صامت لنص صريح.
@@ -21,18 +21,24 @@ const LIFECYCLE = new Set(["connect", "disconnect", "connect_error"])
 const QUEUE_CAP = 512
 const MAX_ATTEMPTS = 30
 
-export function nexusWireGuardEnabled(): boolean {
+export type NexusWireChannel = "guard" | "automation"
+
+export function nexusWireEnabled(channel: NexusWireChannel): boolean {
   try {
-    return globalThis.localStorage?.getItem("nexuslink.nexuswire.guard") === "1"
+    return globalThis.localStorage?.getItem(`nexuslink.nexuswire.${channel}`) === "1"
   } catch {
     return false
   }
 }
 
+export function nexusWireGuardEnabled(): boolean {
+  return nexusWireEnabled("guard")
+}
+
 const b64 = (b: Uint8Array) => btoa(String.fromCharCode(...b))
 const unb64 = (s: string) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0))
 
-export function nexusWireChannelSocket(channel: "guard"): ChannelSocket {
+export function nexusWireChannelSocket(channel: NexusWireChannel): ChannelSocket {
   const def = nwChannelByName(channel)!
   const handlers = new Map<string, Set<Handler>>()
   const queue: { event: string; args: unknown[]; ack?: Ack }[] = []
