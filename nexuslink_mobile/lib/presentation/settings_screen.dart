@@ -11,6 +11,7 @@ import '../state/providers.dart';
 import '../state/transfer_providers.dart';
 import 'control_screen.dart';
 import 'phone_remote_screen.dart';
+import 'phone_to_phone_screen.dart';
 import 'unblock_center_screen.dart';
 import 'cloud_mode_card.dart';
 import 'developer_card.dart';
@@ -233,6 +234,7 @@ class SettingsScreen extends ConsumerWidget {
           const _NotifReplyCard(),
           const _ClipBinaryCard(),
           const _BleBeaconCard(),
+          const _PhoneToPhoneCard(),
           const SizedBox(height: 14),
 
           // ==== هوية الجهاز ====
@@ -445,6 +447,51 @@ class _BleBeaconCardState extends ConsumerState<_BleBeaconCard> {
           await ref.read(nativeBridgeProvider).setBleBeaconConsent(v);
           if (mounted) setState(() => _on = v);
         },
+      ),
+    );
+  }
+}
+class _PhoneToPhoneCard extends ConsumerStatefulWidget {
+  const _PhoneToPhoneCard();
+  @override
+  ConsumerState<_PhoneToPhoneCard> createState() => _PhoneToPhoneCardState();
+}
+
+class _PhoneToPhoneCardState extends ConsumerState<_PhoneToPhoneCard> {
+  bool _on = false;
+  @override
+  void initState() {
+    super.initState();
+    ref.read(nativeBridgeProvider).p2pConsent().then((v) {
+      if (mounted) setState(() => _on = v);
+    });
+  }
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: Column(
+        children: [
+          SwitchListTile(
+            secondary: const Icon(Icons.wifi_tethering_rounded),
+            title: const Text('هاتف لهاتف بلا كمبيوتر'),
+            subtitle: const Text('مغلق افتراضياً. مركز مصغر مؤقت عبر Wi-Fi Direct: ملفات وحافظة وتحكم بين هاتفين، برمز اقتران وموافقة الطرفين وتشفير جلسة.'),
+            value: _on,
+            onChanged: (v) async {
+              await ref.read(nativeBridgeProvider).setP2pConsent(v);
+              if (mounted) setState(() => _on = v);
+            },
+          ),
+          if (_on)
+            ListTile(
+              leading: const Icon(Icons.phone_android_rounded),
+              title: const Text('فتح هاتف لهاتف'),
+              trailing: const Icon(Icons.chevron_left_rounded),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute(
+                    builder: (_) => const PhoneToPhoneScreen()),
+              ),
+            ),
+        ],
       ),
     );
   }
