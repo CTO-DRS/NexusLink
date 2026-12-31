@@ -72,7 +72,7 @@ class PhoneMediaServer {
   Future<void> _handle(HttpRequest req) async {
     final res = req.response;
     res.headers.set('Access-Control-Allow-Origin', '*');
-    res.headers.set('Access-Control-Allow-Methods', 'GET, HEAD, OPTIONS');
+    res.headers.set('Access-Control-Allow-Methods', 'GET, HEAD, PUT, OPTIONS');
     res.headers.set('Access-Control-Allow-Headers', 'Range, Content-Type');
     if (req.method == 'OPTIONS') {
       res.statusCode = HttpStatus.noContent;
@@ -96,6 +96,9 @@ class PhoneMediaServer {
         return;
       case '/stream':
         await _stream(req, res);
+        return;
+      case '/upload':
+        await _upload(req, res);
         return;
       default:
         res.statusCode = HttpStatus.notFound;
@@ -145,6 +148,48 @@ class PhoneMediaServer {
     } catch (e) {
       res.statusCode = HttpStatus.badRequest;
       _json(res, {'ok': false, 'error': 'تعذر قراءة المجلد: $e'});
+    }
+  }
+
+  /// رفع من الكمبيوتر إلى مجلد في الهاتف (المرحلة 4 — النقل بالاتجاهين من «ملفات الهاتف»).
+  /// PUT /upload?dir=&name= — الاسم بلا «/» ولا «..»، والمجلد بلا «..»، ولا كتابة فوق ملف موجود.
+  Future<void> _upload(HttpRequest req, HttpResponse res) async {
+    if (req.method != 'PUT') {
+      res.statusCode = HttpStatus.methodNotAllowed;
+      _json(res, {'ok': false, 'error': 'PUT فقط'});
+      return;
+    }
+    final dirPath = req.uri.queryParameters['dir'] ?? '/storage/emulated/0/Download';
+    final name = (req.uri.queryParameters['name'] ?? '').trim();
+    if (dirPath.contains('..') || name.isEmpty || name.contains('/') || name.contains('..') || name.startsWith('.')) {
+      res.statusCode = HttpStatus.badRequest;
+      _json(res, {'ok': false, 'error': 'مسار أو اسم غير صالح'});
+      return;
+    }
+    final dir = Directory(dirPath);
+    if (!await dir.exists()) {
+      res.statusCode = HttpStatus.notFound;
+      _json(res, {'ok': false, 'error': 'المجلد غير موجود'});
+      return;
+    }
+    final dot = name.lastIndexOf('.');
+    final base = dot > 0 ? name.substring(0, dot) : name;
+    final ext = dot > 0 ? name.substring(dot) : '';
+    var target = File('$dirPath/$name');
+    for (var i = 1; await target.exists() && i < 1000; i++) {
+      target = File('$dirPath/$base ($i)$ext');
+    }
+    final tmp = File('${target.path}.part');
+    try {
+      final sink = tmp.openWrite();
+      await sink.addStream(req);
+      await sink.close();
+      await tmp.rename(target.path);
+      _json(res, {'ok': true, 'saved': target.path, 'size': await target.length()});
+    } catch (e) {
+      try { if (await tmp.exists()) await tmp.delete(); } catch (_) {}
+      res.statusCode = HttpStatus.internalServerError;
+      _json(res, {'ok': false, 'error': 'تعذر الحفظ: $e'});
     }
   }
 
@@ -202,6 +247,10 @@ class PhoneMediaServer {
       '.mp4': 'video/mp4', '.m4v': 'video/mp4', '.webm': 'video/webm',
       '.mkv': 'video/x-matroska', '.mov': 'video/quicktime', '.avi': 'video/x-msvideo',
       '.3gp': 'video/3gpp', '.ts': 'video/mp2t',
+      // معاينة الصور والمستندات دون نقل (المرحلة 4)
+      '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp',
+      '.gif': 'image/gif', '.heic': 'image/heic', '.pdf': 'application/pdf', '.txt': 'text/plain; charset=utf-8',
+      '.mp3': 'audio/mpeg', '.m4a': 'audio/mp4', '.ogg': 'audio/ogg', '.wav': 'audio/wav',
     };
     final n = p.toLowerCase();
     for (final k in map.keys) {
