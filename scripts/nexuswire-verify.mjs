@@ -1,6 +1,6 @@
 #!/usr/bin/env bun
 // §52 NexusWire — تحقق محلي: نواة نقية + خادم حقيقي + معالجات مباشرة وهمية
-// guard/automation مسجلتان في سجل المعالجات فلا قفزة socket.io داخلية؛
+// guard/automation/comms مسجلة في سجل المعالجات فلا قفزة socket.io داخلية؛
 // جسرا socket.io الوهميان يخدمان القناة الموحدة للمقارنة فقط.
 // مصافحة X25519 وتشفير وعبث وتكرار واستئناف وحدود، وقياس محلي
 // مقارنة بالقناة الموحدة socket.io (loopback، لا ادعاء جهاز).
@@ -18,11 +18,12 @@ import {
 import { CHANNELS } from "../src/lib/nexus/unified-channel-core.ts"
 import { BridgeHub, registerDirectHub } from "../src/lib/nexus/bridge-hub.ts"
 
-const NW_PORT = 31917, GUARD_PORT = 31906, AUTO_PORT = 31908, UNIFIED_PORT = 31912
+const NW_PORT = 31917, GUARD_PORT = 31906, AUTO_PORT = 31908, COMMS_PORT = 31903, UNIFIED_PORT = 31912
 process.env.NEXUS_NEXUSWIRE = "1"
 process.env.NEXUS_NEXUSWIRE_PORT = String(NW_PORT)
 process.env.NEXUS_CHAN_PORT_GUARD = String(GUARD_PORT)
 process.env.NEXUS_CHAN_PORT_AUTOMATION = String(AUTO_PORT)
+process.env.NEXUS_CHAN_PORT_COMMS = String(COMMS_PORT)
 process.env.NEXUS_UNIFIED_PORT = String(UNIFIED_PORT)
 
 let pass = 0, fail = 0
@@ -116,6 +117,25 @@ registerDirectHub("automation", autoHub)
   check("طلب ack خادم→عميل مباشر يرفض صراحة لا يعلّق", reqErr === "ack-unsupported-direct")
   hb.disconnect()
 }
+
+// ── جسر comms وهمي للقناة الموحدة + نواة comms الحقيقية مباشرة ──
+let commsSocketIoConns = 0
+const commsHttp = createServer()
+const commsBridge = new Server(commsHttp, { path: "/" })
+commsBridge.on("connection", (s) => {
+  commsSocketIoConns++
+  s.emit("bridge:hello", { demo: false })
+  s.on("phone:dnd-set", (d) => s.emit("dnd:state", { enabled: !!d?.enabled, source: "pc" }))
+})
+await new Promise((r) => commsHttp.listen(COMMS_PORT, "127.0.0.1", r))
+const { createCommsCore } = await import("../src/lib/nexus/comms-bridge-core.ts")
+const commsHub = new BridgeHub()
+const commsCore = createCommsCore({
+  demo: false, hub: commsHub,
+  persist: async () => null, fetchIsGuest: async () => false,
+})
+commsHub.onConnection((peer) => commsCore.onConnection(peer))
+registerDirectHub("comms", commsHub)
 
 const { ensureNexusWire } = await import("../src/lib/nexus/nexuswire-server.ts")
 const { ensureUnifiedChannel } = await import("../src/lib/nexus/unified-channel.ts")
@@ -336,6 +356,30 @@ a.holdAck = false
   l.ws.close()
 }
 
+// ── comms عبر NexusWire: نواة حقيقية مباشرة، pcOnly، رد مجهول ──
+const COMMS_ID = nwChannelByName("comms").id
+const cm = new Client()
+await cm.connect()
+await cm.join("comms")
+check("انضمام comms عبر NexusWire وbridge:hello من النواة الحقيقية",
+  cm.joined === true && cm.msgs.some((m) => m.event === "bridge:hello"))
+check("comms مباشر: لا اتصال socket.io داخلي قبل قياس القناة الموحدة",
+  commsSocketIoConns === 0)
+cm.emit("phone:dnd-set", [{ enabled: true }], undefined, COMMS_ID)
+await cm.until(() => cm.msgs.some((m) => m.event === "dnd:state" && m.args[0]?.enabled === true))
+check("أمر pcOnly محلي عبر comms المباشر ينفذ ويبث dnd:state", true)
+cm.emit("notif:reply", [{ token: "unknown-token-1234", text: "مرحبا" }], undefined, COMMS_ID)
+await cm.until(() => cm.msgs.some((m) => m.event === "notif:reply-result" && m.args[0]?.ok === false))
+check("رد إشعار برمز مجهول يرفض صراحة عبر comms المباشر", true)
+const dndBefore = cm.msgs.filter((m) => m.event === "dnd:state").length
+const cmTampered = Buffer.from(cm.seal(NW_TYPE.msg, COMMS_ID, 0, 999, 0,
+  nwEncodeMsg("phone:dnd-set", [{ enabled: false }])))
+cmTampered[cmTampered.length - 1] ^= 0xff
+cm.ws.send(cmTampered)
+await wait(250)
+check("حمولة comms معبث بها لا تصل النواة",
+  cm.msgs.filter((m) => m.event === "dnd:state").length === dndBefore)
+
 // ── قياس محلي مقارنة: 200 ack متسلسلة، NexusWire مقابل القناة الموحدة ──
 async function benchNexusWire(n) {
   const t0 = performance.now()
@@ -391,6 +435,39 @@ console.log(`قياس automation محلي loopback ${N} ack متسلسلة: Nexu
   `(${(autoUniMs / N).toFixed(3)}ms/رسالة) — محلي فقط، لا ادعاء جهاز أو شبكة`)
 check("قياس مقارنة automation اكتمل بالمسارين", autoNwMs > 0 && autoUniMs > 0)
 
-c.ws.close(); a.ws.close(); bridge.close(); bridgeHttp.close(); autoBridge.close(); autoHttp.close()
+// قياس comms: 200 أمر dnd متسلسل بانتظار البث، NexusWire مقابل الموحدة
+async function benchCommsNexusWire(n) {
+  const t0 = performance.now()
+  for (let i = 0; i < n; i++) {
+    const seen = cm.msgs.filter((m) => m.event === "dnd:state").length
+    cm.emit("phone:dnd-set", [{ enabled: i % 2 === 0 }], undefined, COMMS_ID)
+    await cm.until(() => cm.msgs.filter((m) => m.event === "dnd:state").length > seen)
+  }
+  return performance.now() - t0
+}
+async function benchCommsUnified(n) {
+  const s = io(`http://127.0.0.1:${UNIFIED_PORT}`, { path: "/", transports: ["websocket"] })
+  await new Promise((res) => s.on("connect", res))
+  await new Promise((res) => s.emit("chan:join", { channel: "comms" }, res))
+  let seen = 0, wake = null
+  s.on("chan:msg", (m) => { if (m.event === "dnd:state") { seen++; wake?.() } })
+  const t0 = performance.now()
+  for (let i = 0; i < n; i++) {
+    const before = seen
+    s.emit("chan:msg", { channel: "comms", event: "phone:dnd-set", args: [{ enabled: i % 2 === 0 }] })
+    while (seen <= before) await new Promise((res) => { wake = res })
+  }
+  const ms = performance.now() - t0
+  s.disconnect()
+  return ms
+}
+const commsNwMs = await benchCommsNexusWire(N)
+const commsUniMs = await benchCommsUnified(N)
+console.log(`قياس comms محلي loopback ${N} أمر متسلسل: NexusWire ‏${commsNwMs.toFixed(1)}ms ` +
+  `(${(commsNwMs / N).toFixed(3)}ms/رسالة) مقابل قناة موحدة socket.io ‏${commsUniMs.toFixed(1)}ms ` +
+  `(${(commsUniMs / N).toFixed(3)}ms/رسالة) — محلي فقط، لا ادعاء جهاز أو شبكة`)
+check("قياس مقارنة comms اكتمل بالمسارين", commsNwMs > 0 && commsUniMs > 0)
+
+cm.ws.close(); commsBridge.close(); commsHttp.close(); c.ws.close(); a.ws.close(); bridge.close(); bridgeHttp.close(); autoBridge.close(); autoHttp.close()
 console.log(`\nnexuswire-verify: ${pass} ناجح، ${fail} فاشل`)
 process.exit(fail ? 1 : 0)

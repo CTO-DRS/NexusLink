@@ -15,6 +15,8 @@ export async function register() {
     ["security", async () => (await import("@/lib/nexus/security-bridge")).ensureSecurityBridge()],
     ["unified", async () => (await import("@/lib/nexus/unified-channel")).ensureUnifiedChannel()],
     // §52 NexusWire إيقاف افتراضي — ensure يرجع فورًا بلا NEXUS_NEXUSWIRE=1
+    // comms داخل العملية إيقاف افتراضي — ensure يرجع فورًا بلا NEXUS_COMMS_INPROCESS=1
+    ["comms", async () => (await import("@/lib/nexus/comms-bridge")).ensureCommsBridge()],
     ["nexuswire", async () => (await import("@/lib/nexus/nexuswire-server")).ensureNexusWire()],
   ]
   for (const [name, boot] of boots) {
