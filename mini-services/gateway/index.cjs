@@ -108,7 +108,7 @@ const POLICY_FILE_CANDIDATES = [
       ? "/Library/Application Support/NexusLink/policy.json"
       : "/etc/nexuslink/policy.json",
 ].filter(Boolean)
-const BRIDGE_PORTS = new Set([3003, 3004, 3005, 3006, 3007, 3008, 3009, 3012]) // 3012 القناة الموحدة
+const BRIDGE_PORTS = new Set([3003, 3004, 3005, 3006, 3007, 3008, 3009, 3012, 3017]) // 3012 موحدة، 3017 NexusWire §52
 let policyCache = { mtimeMs: -1, size: -1, data: null }
 
 function resolvePolicyFile() {
@@ -457,7 +457,7 @@ function stripPair(u) {
 // العقد: جسور Nexus حصرًا (3003..3009) + REST الافتراضي 3000.
 // GATEWAY_ALLOW يسمح بالتوسيع (مثال: "3003-3009,3011") — للتجارب حصرًا.
 const ALLOW = new Set()
-for (const part of (process.env.GATEWAY_ALLOW || "3003-3009,3012").split(",")) { // 3012 القناة الموحدة
+for (const part of (process.env.GATEWAY_ALLOW || "3003-3009,3012,3017").split(",")) { // 3012 القناة الموحدة
   const m = part.trim().match(/^(\d{2,5})-(\d{2,5})$/)
   if (m) {
     for (let p = Number(m[1]); p <= Number(m[2]); p++) ALLOW.add(p)

@@ -14,6 +14,8 @@ export async function register() {
     ["automation", async () => (await import("@/lib/nexus/automation-bridge")).ensureAutomationBridge()],
     ["security", async () => (await import("@/lib/nexus/security-bridge")).ensureSecurityBridge()],
     ["unified", async () => (await import("@/lib/nexus/unified-channel")).ensureUnifiedChannel()],
+    // §52 NexusWire إيقاف افتراضي — ensure يرجع فورًا بلا NEXUS_NEXUSWIRE=1
+    ["nexuswire", async () => (await import("@/lib/nexus/nexuswire-server")).ensureNexusWire()],
   ]
   for (const [name, boot] of boots) {
     try {

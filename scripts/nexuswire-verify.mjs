@@ -1,0 +1,241 @@
+#!/usr/bin/env bun
+// §52 NexusWire — تحقق محلي: نواة نقية + خادم حقيقي + جسر guard وهمي
+// مصافحة X25519 وتشفير وعبث وتكرار واستئناف وحدود، وقياس محلي
+// مقارنة بالقناة الموحدة socket.io (loopback، لا ادعاء جهاز).
+// التشغيل: bun scripts/nexuswire-verify.mjs
+import { createServer } from "node:http"
+import { createCipheriv, createDecipheriv, createHmac, diffieHellman,
+  generateKeyPairSync, hkdfSync, randomBytes, createPublicKey } from "node:crypto"
+import { Server } from "socket.io"
+import { io } from "socket.io-client"
+import {
+  NW_TYPE, NW_FLAG_ACK_REQ, NW_FLAG_ENCRYPTED, NW_CONTROL, NW_HEADER_BYTES,
+  NW_CHANNELS, NwSessionCore, nwChannelByName, nwDecode, nwDecodeJson,
+  nwDecodeMsg, nwEncode, nwEncodeJson, nwEncodeMsg,
+} from "../src/lib/nexus/nexuswire-core.ts"
+import { CHANNELS } from "../src/lib/nexus/unified-channel-core.ts"
+
+const NW_PORT = 31917, GUARD_PORT = 31906, UNIFIED_PORT = 31912
+process.env.NEXUS_NEXUSWIRE = "1"
+process.env.NEXUS_NEXUSWIRE_PORT = String(NW_PORT)
+process.env.NEXUS_CHAN_PORT_GUARD = String(GUARD_PORT)
+process.env.NEXUS_UNIFIED_PORT = String(UNIFIED_PORT)
+
+let pass = 0, fail = 0
+const check = (name, ok) => { console.log(`${ok ? "✓" : "✗"} ${name}`); ok ? pass++ : fail++ }
+const wait = (ms) => new Promise((r) => setTimeout(r, ms))
+
+// ── نواة: مرآة حدود §46 وترميز ورفض ──
+check("قنوات NexusWire تطابق حدود §46 حرفيًا",
+  NW_CHANNELS.length === CHANNELS.length && NW_CHANNELS.every((c, i) =>
+    c.name === CHANNELS[i].name && c.maxBytes === CHANNELS[i].maxBytes &&
+    c.ratePerSec === CHANNELS[i].ratePerSec && c.burst === CHANNELS[i].burst))
+const sid = randomBytes(8)
+const frame = nwEncode({ type: NW_TYPE.msg, channelId: 4, flags: 1, seq: 7, ack: 3,
+  sessionId: sid, payload: nwEncodeMsg("guard:ping", [{ n: 1 }]) })
+const dec = nwDecode(frame)
+check("إطار يترمّز ويفك بحقول سليمة",
+  typeof dec !== "string" && dec.seq === 7 && dec.ack === 3 &&
+  nwDecodeMsg(dec.payload)?.event === "guard:ping")
+check("سحر فاسد يُرفض", nwDecode(Uint8Array.from(frame, (b, i) => i === 0 ? 0 : b)) === "bad-magic")
+check("مقطوع يُرفض", nwDecode(frame.subarray(0, frame.length - 2)) === "truncated")
+check("قناة مجهولة تُرفض", (() => { const f = Uint8Array.from(frame); f[4] = 99; return nwDecode(f) === "bad-channel" })())
+check("حدث محجوز يُرفض", (() => { try { nwEncodeMsg("chan:join", []); return false } catch { return true } })())
+const core = new NwSessionCore(sid)
+check("تكرار seq يُرفض ثاني مرة",
+  core.acceptInbound(4, 1) === "ok" && core.acceptInbound(4, 1) === "duplicate")
+for (let s = 2; s <= 1100; s++) core.acceptInbound(4, s)
+check("إعادة قديمة خارج النافذة تُرفض", core.acceptInbound(4, 1) === "replay-old")
+
+// ── جسر guard وهمي ──
+let bridgeCount = 0
+const bridgeHttp = createServer()
+const bridge = new Server(bridgeHttp, { path: "/" })
+bridge.on("connection", (s) => {
+  s.emit("guard:hello", { gwIp: s.handshake.headers["x-gw-client-ip"] ?? null })
+  s.on("guard:echo", (d, ack) => { bridgeCount++; if (typeof ack === "function") ack({ echo: d }) })
+  s.on("guard:burst", () => { for (let i = 0; i < 3; i++) s.emit("guard:tick", { i }) })
+})
+await new Promise((r) => bridgeHttp.listen(GUARD_PORT, "127.0.0.1", r))
+
+const { ensureNexusWire } = await import("../src/lib/nexus/nexuswire-server.ts")
+const { ensureUnifiedChannel } = await import("../src/lib/nexus/unified-channel.ts")
+ensureNexusWire(); ensureUnifiedChannel()
+await wait(300)
+
+// ── عميل NexusWire مستقل (مرآة المتصفح ببدائيات Node) ──
+class Client {
+  constructor() { this.msgs = []; this.waiters = []; this.acks = new Map() }
+  async connect(resume) {
+    this.pair = generateKeyPairSync("x25519")
+    this.nonce = randomBytes(16)
+    const pub = Buffer.from(this.pair.publicKey.export({ format: "jwk" }).x, "base64url")
+    this.ws = new WebSocket(`ws://127.0.0.1:${NW_PORT}/`)
+    this.ws.binaryType = "arraybuffer"
+    await new Promise((res, rej) => { this.ws.onopen = res; this.ws.onerror = rej })
+    this.ws.onmessage = (e) => this.onRaw(new Uint8Array(e.data))
+    const hello = { pub: pub.toString("base64"), nonce: this.nonce.toString("base64") }
+    if (resume) {
+      const proof = createHmac("sha256", this.key)
+        .update(`resume:${this.sessionHex}:`).update(this.nonce).digest()
+      hello.resume = { session: this.sessionHex, proof: proof.toString("base64"),
+        ack: Object.fromEntries(this.core.resumeState()) }
+    }
+    this.ws.send(nwEncode({ type: NW_TYPE.hello, channelId: NW_CONTROL, flags: 0,
+      seq: 0, ack: 0, sessionId: new Uint8Array(8), payload: nwEncodeJson(hello) }))
+    await this.until(() => this.welcomed)
+  }
+  onRaw(raw) {
+    const peek = nwDecode(raw)
+    if (typeof peek === "string") return
+    if (peek.type === NW_TYPE.welcome) {
+      const body = nwDecodeJson(peek.payload)
+      if (body.resumed) { this.welcomed = true; this.notify(); return }
+      this.sessionHex = body.session
+      const serverKey = createPublicKey({ key: { kty: "OKP", crv: "X25519",
+        x: Buffer.from(body.pub, "base64").toString("base64url") }, format: "jwk" })
+      const shared = diffieHellman({ privateKey: this.pair.privateKey, publicKey: serverKey })
+      this.key = Buffer.from(hkdfSync("sha256", shared,
+        Buffer.concat([this.nonce, Buffer.from(body.nonce, "base64")]), "nexuswire-v1", 32))
+      this.core = new NwSessionCore(Uint8Array.from(
+        this.sessionHex.match(/../g).map((h) => parseInt(h, 16))))
+      this.welcomed = true; this.notify(); return
+    }
+    if (!(peek.flags & NW_FLAG_ENCRYPTED) || !this.key) {
+      if (peek.type === NW_TYPE.error) this.lastError = nwDecodeJson(peek.payload)?.error
+      this.notify(); return
+    }
+    let plain
+    try {
+      const d = createDecipheriv("aes-256-gcm", this.key, peek.payload.subarray(0, 12))
+      d.setAAD(raw.subarray(0, NW_HEADER_BYTES))
+      d.setAuthTag(peek.payload.subarray(peek.payload.length - 16))
+      plain = Buffer.concat([d.update(peek.payload.subarray(12, peek.payload.length - 16)), d.final()])
+    } catch { this.tamperSeen = true; return }
+    const f = { ...peek, payload: plain }
+    if (f.type === NW_TYPE.joined) { this.joined = true; this.notify(); return }
+    if (f.type === NW_TYPE.ack) { this.core.onAck(f.channelId, f.ack); return }
+    if (f.type === NW_TYPE.error) { this.lastError = nwDecodeJson(plain)?.error; this.notify(); return }
+    if (f.type !== NW_TYPE.msg) return
+    if (this.core.acceptInbound(f.channelId, f.seq) !== "ok") { this.dupSeen = true; return }
+    if (!this.holdAck) { this.core.noteAckSent(f.channelId, f.seq); this.sendSealed(NW_TYPE.ack, f.channelId, 0, 0, f.seq, new Uint8Array(0)) }
+    const msg = nwDecodeMsg(plain)
+    if (msg?.event === "$ack") { this.acks.get(msg.args[0])?.(msg.args[1]); return }
+    this.msgs.push(msg); this.notify()
+  }
+  notify() { this.waiters = this.waiters.filter((w) => !w()) }
+  until(fn, ms = 4000) {
+    return new Promise((res, rej) => {
+      const t = setTimeout(() => { clearInterval(iv); rej(new Error("timeout")) }, ms)
+      const iv = setInterval(() => w(), 25)
+      const w = () => { if (fn()) { clearTimeout(t); clearInterval(iv); res(); return true } return false }
+      if (!w()) this.waiters.push(w)
+    })
+  }
+  seal(type, channelId, flags, seq, ack, plain) {
+    const iv = randomBytes(12)
+    const header = nwEncode({ type, channelId, flags: flags | NW_FLAG_ENCRYPTED, seq, ack,
+      sessionId: this.core.sessionId,
+      payload: new Uint8Array(iv.length + plain.length + 16) }).subarray(0, NW_HEADER_BYTES)
+    const c = createCipheriv("aes-256-gcm", this.key, iv)
+    c.setAAD(header)
+    return Buffer.concat([header, iv, c.update(plain), c.final(), c.getAuthTag()])
+  }
+  sendSealed(type, channelId, flags, seq, ack, plain) {
+    this.ws.send(this.seal(type, channelId, flags, seq, ack, plain))
+  }
+  async join() {
+    this.sendSealed(NW_TYPE.join, NW_CONTROL, 0, 0, 0, nwEncodeJson({ channel: "guard" }))
+    await this.until(() => this.joined)
+  }
+  emit(event, args, ack) {
+    const seq = this.core.nextSeq(4)
+    if (ack) this.acks.set(seq, (res) => ack(res[0]))
+    const frame = this.seal(NW_TYPE.msg, 4, ack ? NW_FLAG_ACK_REQ : 0, seq, 0,
+      nwEncodeMsg(event, args))
+    this.core.trackOutbound(4, seq, frame)
+    this.ws.send(frame)
+    return frame
+  }
+}
+
+const c = new Client()
+await c.connect()
+check("مصافحة X25519 وwelcome بجلسة", !!c.sessionHex && !!c.key)
+await c.join()
+check("انضمام guard عبر NexusWire", c.joined === true)
+await c.until(() => c.msgs.some((m) => m.event === "guard:hello"))
+check("حدث الجسر يصل مشفرًا ويفك", true)
+
+const before = bridgeCount
+const echoFrame = c.emit("guard:echo", [{ n: 42 }], () => {})
+await c.until(() => bridgeCount === before + 1)
+await wait(150)
+c.ws.send(echoFrame) // إعادة الإطار نفسه حرفيًا
+await wait(250)
+check("إطار معاد لا يُنفَّذ ثانيًا عند الجسر", bridgeCount === before + 1)
+
+const tampered = Buffer.from(c.seal(NW_TYPE.msg, 4, 0, 999, 0, nwEncodeMsg("guard:echo", [{ n: 9 }])))
+tampered[tampered.length - 1] ^= 0xff
+c.ws.send(tampered)
+await wait(250)
+check("حمولة معبث بها لا تصل الجسر", bridgeCount === before + 1)
+
+// ack تطبيق حقيقي
+const ackRes = await new Promise((res) => c.emit("guard:echo", [{ n: 7 }], res))
+check("ack التطبيق يعود من الجسر", ackRes?.echo?.n === 7)
+
+// استئناف: حدث بلا ack من العميل، انقطاع، عودة، إعادة إرسال بseq نفسه
+c.holdAck = true
+const seenBefore = c.msgs.filter((m) => m.event === "guard:tick").length
+c.emit("guard:burst", [])
+await c.until(() => c.msgs.filter((m) => m.event === "guard:tick").length >= seenBefore + 3)
+c.ws.close()
+await wait(300)
+c.welcomed = false; c.joined = false; c.dupSeen = false
+await c.connect(true)
+await c.join()
+await wait(400)
+check("استئناف بإثبات HMAC يعيد ما لم يُؤكَّد ويسقط المكرر",
+  c.dupSeen === true &&
+  c.msgs.filter((m) => m.event === "guard:tick").length === seenBefore + 3)
+c.holdAck = false
+
+// إثبات استئناف خاطئ يُرفض
+const bad = new Client()
+bad.key = randomBytes(32); bad.sessionHex = c.sessionHex; bad.core = c.core
+await bad.connect(true).catch(() => {})
+await wait(200)
+check("استئناف بإثبات خاطئ يُرفض", bad.lastError === "resume-rejected" || !bad.welcomed)
+try { bad.ws.close() } catch {}
+
+// ── قياس محلي مقارنة: 200 ack متسلسلة، NexusWire مقابل القناة الموحدة ──
+async function benchNexusWire(n) {
+  const t0 = performance.now()
+  for (let i = 0; i < n; i++) await new Promise((res) => c.emit("guard:echo", [{ i }], res))
+  return performance.now() - t0
+}
+async function benchUnified(n) {
+  const s = io(`http://127.0.0.1:${UNIFIED_PORT}`, { path: "/", transports: ["websocket"] })
+  await new Promise((res) => s.on("connect", res))
+  await new Promise((res) => s.emit("chan:join", { channel: "guard" }, res))
+  const t0 = performance.now()
+  for (let i = 0; i < n; i++) {
+    await new Promise((res) => s.emit("chan:msg",
+      { channel: "guard", event: "guard:echo", args: [{ i }] }, res))
+  }
+  const ms = performance.now() - t0
+  s.disconnect()
+  return ms
+}
+const N = 200 // داخل دفعة حد المعدل 240 حتى لا يقيس الرفض
+const nwMs = await benchNexusWire(N)
+const uniMs = await benchUnified(N)
+console.log(`قياس محلي loopback ${N} ack متسلسلة: NexusWire ‏${nwMs.toFixed(1)}ms ` +
+  `(${(nwMs / N).toFixed(3)}ms/رسالة) مقابل قناة موحدة socket.io ‏${uniMs.toFixed(1)}ms ` +
+  `(${(uniMs / N).toFixed(3)}ms/رسالة) — محلي فقط، لا ادعاء جهاز أو شبكة`)
+check("قياس المقارنة اكتمل بالمسارين", nwMs > 0 && uniMs > 0)
+
+c.ws.close(); bridge.close(); bridgeHttp.close()
+console.log(`\nnexuswire-verify: ${pass} ناجح، ${fail} فاشل`)
+process.exit(fail ? 1 : 0)
