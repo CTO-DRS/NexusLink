@@ -79,6 +79,9 @@ jobs:
       - name: App windows lifecycle verify
         run: bun scripts/app-windows-verify.mjs
 
+      - name: App windows display verify (port alloc, frame routing isolation)
+        run: bun scripts/app-windows-display-verify.mjs
+
       - name: HW stream protocol verify (fault injection, UDP loopback)
         run: cargo run --quiet --manifest-path scripts/hw-stream-verify/Cargo.toml
 

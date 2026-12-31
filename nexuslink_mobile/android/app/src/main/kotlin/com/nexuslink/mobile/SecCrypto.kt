@@ -134,6 +134,19 @@ object SecCrypto {
         )
     }
 
+    /**
+     * مفاتيح نافذة تطبيق §48 لمنفذ بعينه — مرآة حرفية لـ
+     * deriveHwStreamWindowKeys في الواجهة. مفتاح نافذة لا يفك إطار
+     * نافذة أخرى ولا المرآة.
+     */
+    fun deriveHwStreamWindowKeys(sessionKey: ByteArray, port: Int): Array<ByteArray> {
+        val salt = utf8("nexuslink-hw-v1")
+        return arrayOf(
+            hkdfSha256(sessionKey, salt, utf8("hw-stream-window-$port"), 32),
+            hkdfSha256(sessionKey, salt, utf8("hw-stream-window-session-$port"), 8),
+        )
+    }
+
     // ---------- AES-256-GCM ----------
 
     class SealedFrame(val iv: ByteArray, val ct: ByteArray, val seq: Int)

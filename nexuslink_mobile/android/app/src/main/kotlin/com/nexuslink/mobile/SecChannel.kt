@@ -264,6 +264,13 @@ class SecChannel(
         return SecCrypto.deriveHwStreamKeys(key)
     }
 
+    /** مفاتيح نافذة §48 لمنفذها — داخلي فقط، null بلا مصافحة. */
+    fun hwStreamWindowKeys(port: Int): Array<ByteArray>? {
+        val key = synchronized(keyring) { keyring[epoch] } ?: return null
+        if (!kexDone) return null
+        return SecCrypto.deriveHwStreamWindowKeys(key, port)
+    }
+
     fun sendFrame(kind: String, payload: JSONObject): Boolean {
         val key = synchronized(keyring) { keyring[epoch] } ?: return false
         val p = peer ?: return false

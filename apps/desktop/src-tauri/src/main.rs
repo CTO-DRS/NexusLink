@@ -192,6 +192,7 @@ fn main() {
             hw_stream::hw_stream_state,
             hw_stream::hw_stream_set_key,
             hw_stream::hw_stream_clear_key,
+            hw_stream::hw_stream_close_window,
             vdisplay::vdisplay_status,
             vdisplay::vdisplay_enable,
             vdisplay::vdisplay_disable,
