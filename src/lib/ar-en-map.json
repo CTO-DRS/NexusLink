@@ -4036,5 +4036,11 @@
   "النظام والأداء": "System & performance",
   "مزامنة المجلدات والدرع الاحتياطي المشفّر": "Folder sync and encrypted backup shield",
   "المظهر وسهولة الوصول": "Appearance & accessibility",
-  "ابحث في الإعدادات…": "Search settings…"
+  "ابحث في الإعدادات…": "Search settings…",
+  "هواتفك وأجهزتك المقترنة — اربط جهازًا جديدًا بمسح رمز QR مرة واحدة": "Your paired phones and devices — pair a new one by scanning a QR code once",
+  "كل ما أُرسل واستُقبل بين الكمبيوتر والهاتف — يُستأنف تلقائيًا ويُتحقق منه بـ SHA-256": "Everything sent and received between PC and phone — auto-resumed and SHA-256 verified",
+  "إشعارات هاتفك ورسائله ومكالماته على الكمبيوتر — ورد مباشر منه": "Your phone's notifications, messages and calls on the PC — reply right from it",
+  "المساحة والملفات المكررة والضخمة": "Space, duplicate and large files",
+  "تخزين الكمبيوتر": "PC storage",
+  "مصدر الملفات": "File source"
 }

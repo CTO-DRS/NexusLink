@@ -4036,5 +4036,11 @@
   "النظام والأداء": "Sistema y rendimiento",
   "مزامنة المجلدات والدرع الاحتياطي المشفّر": "Sincronización de carpetas y copia cifrada",
   "المظهر وسهولة الوصول": "Apariencia y accesibilidad",
-  "ابحث في الإعدادات…": "Buscar ajustes…"
+  "ابحث في الإعدادات…": "Buscar ajustes…",
+  "هواتفك وأجهزتك المقترنة — اربط جهازًا جديدًا بمسح رمز QR مرة واحدة": "Tus dispositivos vinculados — vincula uno nuevo escaneando un QR una vez",
+  "كل ما أُرسل واستُقبل بين الكمبيوتر والهاتف — يُستأنف تلقائيًا ويُتحقق منه بـ SHA-256": "Todo lo enviado entre PC y teléfono — se reanuda solo y se verifica con SHA-256",
+  "إشعارات هاتفك ورسائله ومكالماته على الكمبيوتر — ورد مباشر منه": "Notificaciones, mensajes y llamadas en el PC — responde desde ahí",
+  "المساحة والملفات المكررة والضخمة": "Espacio, duplicados y archivos grandes",
+  "تخزين الكمبيوتر": "Almacenamiento del PC",
+  "مصدر الملفات": "Origen de archivos"
 }

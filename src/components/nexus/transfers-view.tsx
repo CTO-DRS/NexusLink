@@ -8,10 +8,11 @@ import { Progress } from "@/components/ui/progress"
 import { Separator } from "@/components/ui/separator"
 import {
   ArrowDownLeft, ArrowUpRight, Pause, Play, X, CheckCircle2,
-  AlertTriangle, ShieldCheck, Loader2, Zap, ExternalLink,
+  AlertTriangle, ShieldCheck, Loader2, Zap, ExternalLink, ArrowLeftRight,
 } from "lucide-react"
 import { toast } from "sonner"
 import { revealEntry } from "@/lib/desktop-files"
+import { PageHeader } from "@/components/nexus/kit"
 
 export function TransfersView() {
   const { transfers } = useNexus()
@@ -27,12 +28,11 @@ export function TransfersView() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-xl font-bold">محرك النقل</h1>
-        <p className="text-sm text-muted-foreground mt-0.5">
-          نقل مُجزّأ (Chunked) 256KB · استئناف تلقائي من آخر قطعة · تحقق MD5 لكل دفعة
-        </p>
-      </div>
+      <PageHeader
+        icon={ArrowLeftRight}
+        title="النقل"
+        description="كل ما أُرسل واستُقبل بين الكمبيوتر والهاتف — يُستأنف تلقائيًا ويُتحقق منه بـ SHA-256"
+      />
 
       {transfers.length === 0 && (
         <Card>
