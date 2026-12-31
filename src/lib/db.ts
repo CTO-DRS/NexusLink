@@ -4,14 +4,22 @@ const globalForPrisma = globalThis as unknown as {
   prisma: PrismaClient | undefined
 }
 
-// §53 قاعدة كسولة: استيراد الوحدة لا يجلب عميل Prisma المولّد،
-// فقلب الخادم يقلع بلا Next وبلا عميل مولّد؛ أول استعمال فعلي
-// يبنيه كما كان حرفيًا (log query، نسخة عالمية واحدة).
+// §53 قاعدة كسولة: استيراد الوحدة لا يفتح القاعدة، فقلب الخادم
+// يقلع بلا Next؛ أول استعمال فعلي يفتحها (نسخة عالمية واحدة).
 function realDb(): PrismaClient {
   if (!globalForPrisma.prisma) {
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const { PrismaClient: PC } = require('@prisma/client') as typeof import('@prisma/client')
-    globalForPrisma.prisma = new PC({ log: ['query'] })
+    if (process.env.NEXUS_STORE === 'prisma') {
+      // رجوع صريح (§57): عميل Prisma ما دامت حزمه موجودة.
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      const { PrismaClient: PC } = require('@prisma/client') as typeof import('@prisma/client')
+      globalForPrisma.prisma = new PC({ log: ['query'] })
+    } else {
+      // §57 طبقة تخزين خاصة فوق SQLite المدمج — نفس ملف القاعدة
+      // ونفس سطح النداء؛ النوع PrismaClient عقد واجهة لا اعتماد.
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      const { createStoreClient } = require('./nexus/store') as typeof import('./nexus/store')
+      globalForPrisma.prisma = createStoreClient() as unknown as PrismaClient
+    }
   }
   return globalForPrisma.prisma
 }
