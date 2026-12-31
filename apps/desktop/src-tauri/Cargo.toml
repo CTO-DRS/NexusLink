@@ -10,6 +10,8 @@ rust-version = "1.77"
 # قرص افتراضي §49 — محولات اختيارية صريحة: السائق الخارجي تثبيت نظام
 vdrive-fuse = ["dep:fuser"]
 vdrive-winfsp = ["dep:winfsp"]
+# إعلان BLE §50 — ناشر WinRT على ويندوز (لينكس جسر btmgmt بلا ميزة)
+ble-adv-windows = []
 
 [build-dependencies]
 tauri-build = { version = "2", features = [] }
@@ -129,6 +131,8 @@ windows = { version = "0.58", features = [
   "Win32_System_Com",
   "Win32_System_SystemInformation",
   "Win32_UI_Input_KeyboardAndMouse",
+  "Devices_Bluetooth_Advertisement",
+  "Storage_Streams",
 ] }
 
 [profile.release]

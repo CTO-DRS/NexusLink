@@ -494,6 +494,7 @@ export function SettingsView() {
       {show("appearance") && (
         <>
         <UiModeCard />
+        <BleAdvCard />
 
         {/* الإتاحة */}
         <Card>
@@ -1896,6 +1897,77 @@ function SettingsPageHeader({ page, onBack }: { page: SettingsPageId; onBack: ()
 }
 
 /** الوضع المبسط: يخفي الشاشات المتقدمة (الذكاء، الأدوات، الهاتف الافتراضي، التخزين) من التنقل */
+// §50 — إعلان BLE من سطح المكتب لإيقاظ الهاتف المقترن من Doze.
+// موافقة مغلقة افتراضياً؛ رمز الاقتران يُدخل هنا ويعيش في ذاكرة
+// المحوّل أثناء التشغيل فقط، لا يُحفظ في الواجهة بعد البدء.
+function BleAdvCard() {
+  const { t } = useI18n()
+  const [consent, setConsent] = useState(false)
+  const [running, setRunning] = useState(false)
+  const [token, setToken] = useState("")
+  const [error, setError] = useState("")
+  useEffect(() => {
+    tauriInvoke<{ consent: boolean; running: boolean }>("ble_adv_state")
+      .then((s) => { setConsent(s.consent); setRunning(s.running) })
+      .catch(() => {})
+  }, [])
+  const toggleConsent = async (on: boolean) => {
+    try {
+      const s = await tauriInvoke<{ consent: boolean; running: boolean }>(
+        "ble_adv_consent", { on })
+      setConsent(s.consent); setRunning(s.running); setError("")
+    } catch (e) { setError(String(e)) }
+  }
+  const start = async () => {
+    try {
+      const s = await tauriInvoke<{ running: boolean }>(
+        "ble_adv_start", { pairToken: token })
+      setRunning(s.running); setToken(""); setError("")
+    } catch (e) { setError(String(e)) }
+  }
+  const stop = async () => {
+    try {
+      const s = await tauriInvoke<{ running: boolean }>("ble_adv_stop")
+      setRunning(s.running)
+    } catch (e) { setError(String(e)) }
+  }
+  return (
+    <Card>
+      <CardContent className="p-5 space-y-4">
+        <div className="flex items-center justify-between gap-3">
+          <SectionTitle
+            icon={Radio}
+            title={t("إيقاظ الهاتف عبر BLE")}
+            desc={t("يعلن سطح المكتب منارة دوّارة بلا هوية فيوقظ هاتفك المقترن من السكون العميق ويعيد اتصاله. يحتاج تفعيل إيقاظ BLE في إعدادات الهاتف أيضاً.")}
+          />
+          <Switch checked={consent} onCheckedChange={toggleConsent}
+            aria-label={t("إيقاظ الهاتف عبر BLE")} />
+        </div>
+        {consent && !running && (
+          <div className="flex gap-2">
+            <input type="password" value={token} autoComplete="off"
+              onChange={(e) => setToken(e.target.value)}
+              placeholder={t("رمز اقتران الهاتف")}
+              className="flex-1 min-w-0 rounded-md border bg-background px-3 py-2 text-sm" />
+            <Button onClick={start} disabled={token.length < 16}>
+              {t("بدء الإعلان")}
+            </Button>
+          </div>
+        )}
+        {running && (
+          <div className="flex items-center justify-between gap-3">
+            <span className="text-xs text-muted-foreground">
+              {t("الإعلان يعمل ويدور كل 15 دقيقة")}
+            </span>
+            <Button variant="outline" onClick={stop}>{t("إيقاف")}</Button>
+          </div>
+        )}
+        {error && <p className="text-xs text-destructive">{error}</p>}
+      </CardContent>
+    </Card>
+  )
+}
+
 function UiModeCard() {
   const { t } = useI18n()
   const mode = useUiMode()

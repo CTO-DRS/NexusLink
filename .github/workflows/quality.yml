@@ -90,6 +90,9 @@ jobs:
 
       - name: BLE beacon verify (rotation, stranger/replay reject, wake limits)
         run: bun scripts/ble-beacon-verify.mjs
+
+      - name: BLE advertiser verify (AD encoding, consent/backoff gate)
+        run: bun scripts/ble-adv-verify.mjs
       - name: phone-to-phone verify (§51)
         run: bun scripts/phone-to-phone-verify.mjs
 

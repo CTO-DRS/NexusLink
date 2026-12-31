@@ -7,6 +7,8 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod audit;
+mod ble_adv;
+mod ble_adv_core;
 mod clipboard;
 // FA-harden (عقد §16) — التشخيص الأصلي (بند 5)
 mod diag;
@@ -205,6 +207,10 @@ fn main() {
             vdrive::vdrive_revoke,
             vdrive::vdrive_mount,
             vdrive::vdrive_unmount,
+            ble_adv::ble_adv_state,
+            ble_adv::ble_adv_consent,
+            ble_adv::ble_adv_start,
+            ble_adv::ble_adv_stop,
         ])
         .on_window_event(|window, event| match event {
             // إغلاق → إخفاء إلى الـ Tray (قابل للتعطيل من قائمة الـ Tray)
