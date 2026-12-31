@@ -82,6 +82,9 @@ jobs:
       - name: App windows display verify (port alloc, frame routing isolation)
         run: bun scripts/app-windows-display-verify.mjs
 
+      - name: HW audio sync verify (off/mute default, stale drop, queue cap)
+        run: bun scripts/hw-audio-verify.mjs
+
       - name: HW stream protocol verify (fault injection, UDP loopback)
         run: cargo run --quiet --manifest-path scripts/hw-stream-verify/Cargo.toml
 
