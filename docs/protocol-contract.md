@@ -2794,3 +2794,24 @@ E2E حي (scripts/sign-core-e2e.mjs) ‏32 فحصًا مرتين متتاليت�
   الباقي Radix: scroll-area وaccordion وcollapsible
   وtoast. حد صريح: position=item-aligned في select
   يتصرف كـpopper، والإغلاق فوري بلا أنيميشن خروج.
+- شريحة scroll-area وaccordion وcollapsible وtoast (آخر
+  Radix المباشر): بدائيات خاصة `nexus-disclosure.tsx`
+  (accordion مفرد/متعدد قابل للطي وتنقل أسهم/Home/End بين
+  الرؤوس ومحتوى region موسوم ومخفي مغلقاً إلا forceMount،
+  وcollapsible بزر aria-expanded/controls) و
+  `nexus-scroll-area.tsx` (منفذ تمرير أصلي بشريط أصلي مخفي
+  ومقبض خاص قابل للسحب بهندسة نقية في النواة، عند نهاية
+  السطر منطقياً فينعكس في RTL، وأنواع auto/always/scroll/
+  hover) و`nexus-toast.tsx` (مؤقّت إغلاق يوقف عند hover
+  وfocus، سحب للإغلاق باتجاه منطقي ينعكس في RTL، Escape،
+  اختصار F8 للتركيز، إعلان live-region assertive/polite حسب
+  النوع). بنفس الواجهة والفئات حرفياً مع فئات منطقية RTL
+  (toast عند نهاية السطر ويخرج نحوها، ومحاذاة accordion
+  لبداية السطر) ومتغيرات --nexus ومفاتيح حركة إفصاح خاصة
+  في globals.css. خرجت آخر أربع حزم Radix من الاعتماديات
+  المباشرة ومعها vaul غير المستعملة، وأعيد توليد bun.lock؛
+  صفر استيراد @radix-ui في src وصفر اعتماد مباشر. تبقى
+  نسخ Radix عابرة داخل cmdk في bun.lock حتى هجرة command،
+  لا يستوردها كود المشروع. حد صريح: محتوى الإفصاح المغلق
+  مخفي فوراً فلا أنيميشن إغلاق، ومقبض التمرير يظهر بعد
+  أول قياس في المتصفح.
