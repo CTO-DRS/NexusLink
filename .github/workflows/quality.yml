@@ -95,6 +95,8 @@ jobs:
         run: bun scripts/ble-adv-verify.mjs
       - name: phone-to-phone verify (§51)
         run: bun scripts/phone-to-phone-verify.mjs
+      - name: NexusWire verify (§52 protocol, tamper/replay/resume, local benchmark)
+        run: bun scripts/nexuswire-verify.mjs
 
       - name: Virtual drive core verify (path escape, consent, cache cap)
         run: cargo run --quiet --manifest-path scripts/vdrive-verify/Cargo.toml

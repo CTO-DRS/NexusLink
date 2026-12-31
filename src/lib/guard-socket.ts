@@ -1,12 +1,14 @@
 "use client"
 // NexusLink — عميل القناة الموحدة لجسر الحماية (قناة guard الموحدة)
 import { channelSocket, type ChannelSocket } from "./unified-socket"
+import { nexusWireChannelSocket, nexusWireGuardEnabled } from "./nexuswire-socket"
 
 let socket: ChannelSocket | null = null
 
 export function getGuardSocket(): ChannelSocket {
   if (!socket) {
-    socket = channelSocket("guard")
+    // §52 NexusWire إيقاف افتراضي: مفتاح محلي صريح فقط، وإلا socket.io
+    socket = nexusWireGuardEnabled() ? nexusWireChannelSocket("guard") : channelSocket("guard")
     // تسهيل التشخيص والاختبار من الكونسول
     ;(window as unknown as { __nexusGuardSocket?: ChannelSocket }).__nexusGuardSocket = socket
   }
