@@ -9,6 +9,7 @@ import { useComms } from "@/lib/comms-store"
 import { useI18n } from "@/lib/i18n"
 import { SECTIONS } from "@/lib/nav"
 import { openEntry } from "@/components/nexus/dock"
+import { Panel, StatusPill, ActionTile, toneSoft, type Tone } from "@/components/nexus/kit"
 import {
   Smartphone, MonitorSmartphone, FolderOpen, Send, Camera, BellRing, ArrowDownToLine,
   ArrowUpFromLine, Link2, ShieldAlert, CheckCircle2, ChevronLeft, BatteryMedium, Wifi,
@@ -38,12 +39,12 @@ export function HomeView() {
   const newNotifs = notifs.filter((n) => n.status === "new")
   const recent = [...transfers].slice(-5).reverse()
 
-  const todo: { icon: LucideIcon; text: string; tone: string; go: () => void }[] = []
-  if (!phones.length) todo.push({ icon: Link2, text: "اربط هاتفك لتبدأ", tone: "text-primary", go: () => openEntry(entry("phone", "devices")) })
-  else if (!linked) todo.push({ icon: Wifi, text: "الهاتف غير متصل الآن — افتح التطبيق على الهاتف", tone: "text-amber-600", go: () => openEntry(entry("phone", "devices")) })
-  if (ringing || lostActive) todo.push({ icon: ShieldAlert, text: lostActive ? "وضع الفقدان مفعّل" : "الهاتف يرن الآن", tone: "text-red-600", go: () => openEntry(entry("protect", "guard")) })
-  if (failed.length) todo.push({ icon: ArrowUpFromLine, text: `${failed.length} نقل فشل`, tone: "text-red-600", go: () => openEntry(entry("phone", "transfers")) })
-  if (newNotifs.length + unreadMsgs) todo.push({ icon: BellRing, text: `${newNotifs.length + unreadMsgs} إشعار ورسالة جديدة`, tone: "text-primary", go: () => openEntry(entry("phone", "comms")) })
+  const todo: { icon: LucideIcon; text: string; tone: Tone; go: () => void }[] = []
+  if (!phones.length) todo.push({ icon: Link2, text: "اربط هاتفك لتبدأ", tone: "primary", go: () => openEntry(entry("phone", "devices")) })
+  else if (!linked) todo.push({ icon: Wifi, text: "الهاتف غير متصل الآن — افتح التطبيق على الهاتف", tone: "warning", go: () => openEntry(entry("phone", "devices")) })
+  if (ringing || lostActive) todo.push({ icon: ShieldAlert, text: lostActive ? "وضع الفقدان مفعّل" : "الهاتف يرن الآن", tone: "danger", go: () => openEntry(entry("protect", "guard")) })
+  if (failed.length) todo.push({ icon: ArrowUpFromLine, text: `${failed.length} نقل فشل`, tone: "danger", go: () => openEntry(entry("phone", "transfers")) })
+  if (newNotifs.length + unreadMsgs) todo.push({ icon: BellRing, text: `${newNotifs.length + unreadMsgs} إشعار ورسالة جديدة`, tone: "primary", go: () => openEntry(entry("phone", "comms")) })
 
   const actions: { icon: LucideIcon; label: string; hint: string; go: () => void; primary?: boolean }[] = [
     { icon: MonitorSmartphone, label: "شاشة الهاتف", hint: "اعرض الهاتف وتحكم به", go: () => openEntry(entry("phone", "screen")), primary: true },
@@ -57,14 +58,15 @@ export function HomeView() {
       {/* حالة الربط */}
       <section
         aria-label={t("حالة الربط")}
-        className={`rounded-3xl border p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center gap-4 ${
-          linked ? "bg-gradient-to-l from-emerald-500/10 to-transparent" : "bg-card"
+        className={`rounded-3xl border p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center gap-4 nx-shadow-soft ${
+          linked ? "bg-gradient-to-l from-success/12 via-card to-card" : "bg-card"
         }`}
       >
-        <div className={`w-14 h-14 rounded-2xl grid place-items-center shrink-0 ${linked ? "bg-emerald-500 text-white" : "bg-muted text-muted-foreground"}`}>
+        <div className={`w-14 h-14 rounded-2xl grid place-items-center shrink-0 ${linked ? "bg-success text-success-foreground" : "bg-muted text-muted-foreground"}`}>
           <Smartphone className="w-7 h-7" />
         </div>
         <div className="flex-1 min-w-0">
+          <div className="mb-1"><StatusPill tone={linked ? "success" : phones.length ? "warning" : "neutral"} live={linked}>{t(linked ? "متصل" : phones.length ? "غير متصل" : "غير مقترن")}</StatusPill></div>
           <h1 className="text-xl sm:text-2xl font-bold tracking-tight">
             {linked ? t(live?.name ?? "الهاتف متصل") : phones.length ? t("الهاتف غير متصل") : t("لا يوجد هاتف مقترن")}
           </h1>
@@ -81,72 +83,61 @@ export function HomeView() {
         </div>
         <button
           onClick={() => openEntry(linked ? entry("phone", "screen") : entry("phone", "devices"))}
-          className="rounded-2xl bg-primary text-primary-foreground px-5 py-3 text-sm font-semibold shadow-lg shadow-primary/25 hover:opacity-95 transition"
+          className="nx-press rounded-2xl bg-primary text-primary-foreground px-5 py-3 text-sm font-semibold"
         >
           {linked ? t("افتح شاشة الهاتف") : t("اربط هاتفًا")}
         </button>
       </section>
 
       {/* يحتاج إجراء */}
-      <section aria-label={t("يحتاج إجراء")} className="rounded-3xl border bg-card p-4">
-        <h2 className="text-sm font-semibold text-muted-foreground mb-2">{t("يحتاج إجراء")}</h2>
+      <Panel aria-label={t("يحتاج إجراء")} title={t("يحتاج إجراء")}>
         {todo.length === 0 ? (
-          <p className="flex items-center gap-2 text-sm py-2"><CheckCircle2 className="w-4 h-4 text-emerald-600" />{t("كل شيء على ما يرام")}</p>
+          <p className="flex items-center gap-2 text-sm py-1"><CheckCircle2 className="w-4 h-4 text-success" />{t("كل شيء على ما يرام")}</p>
         ) : (
-          <ul className="divide-y">
+          <ul className="space-y-1">
             {todo.map((x, i) => (
               <li key={i}>
-                <button onClick={x.go} className="w-full flex items-center gap-3 py-2.5 text-start hover:bg-accent/50 rounded-xl px-2">
-                  <x.icon className={`w-4 h-4 shrink-0 ${x.tone}`} />
-                  <span className="flex-1 text-sm">{t(x.text)}</span>
-                  <ChevronLeft className="w-4 h-4 opacity-50 rtl:rotate-0 ltr:rotate-180" />
+                <button onClick={x.go} className="w-full flex items-center gap-3 py-2 text-start hover:bg-accent/60 rounded-2xl px-2 transition-colors">
+                  <span className={`w-8 h-8 rounded-xl grid place-items-center shrink-0 ${toneSoft(x.tone)}`}><x.icon className="w-4 h-4" /></span>
+                  <span className="flex-1 text-sm font-medium">{t(x.text)}</span>
+                  <ChevronLeft className="w-4 h-4 opacity-50 ltr:rotate-180" />
                 </button>
               </li>
             ))}
           </ul>
         )}
-      </section>
+      </Panel>
 
       {/* الإجراءات الأساسية */}
       <section aria-label={t("إجراءات سريعة")} className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         {actions.map((a) => (
-          <button
-            key={a.label}
-            onClick={a.go}
-            className={`group rounded-3xl border p-4 text-start transition hover:-translate-y-0.5 hover:shadow-lg ${
-              a.primary ? "bg-foreground text-background" : "bg-card"
-            }`}
-          >
-            <a.icon className={`w-6 h-6 mb-3 ${a.primary ? "" : "text-primary"}`} />
-            <div className="font-semibold">{t(a.label)}</div>
-            <div className={`text-xs mt-0.5 ${a.primary ? "opacity-70" : "text-muted-foreground"}`}>{t(a.hint)}</div>
-          </button>
+          <ActionTile key={a.label} icon={a.icon} label={t(a.label)} hint={t(a.hint)} onClick={a.go} emphasis={a.primary} />
         ))}
       </section>
 
       {/* النشاط الأخير */}
-      <section aria-label={t("النشاط الأخير")} className="rounded-3xl border bg-card p-4">
-        <div className="flex items-center justify-between mb-2">
-          <h2 className="text-sm font-semibold text-muted-foreground">{t("النشاط الأخير")}</h2>
-          {active.length > 0 && <span className="text-xs rounded-full bg-amber-500/15 text-amber-700 px-2 py-0.5">{active.length} {t("جارٍ")}</span>}
-        </div>
+      <Panel
+        aria-label={t("النشاط الأخير")}
+        title={t("النشاط الأخير")}
+        actions={active.length > 0 ? <StatusPill tone="warning" live>{active.length} {t("جارٍ")}</StatusPill> : undefined}
+      >
         {recent.length === 0 ? (
-          <p className="text-sm text-muted-foreground py-2">{t("لا نقل بعد — أرسل ملفًا أو انقل من ملفات الهاتف")}</p>
+          <p className="text-sm text-muted-foreground py-1">{t("لا نقل بعد — أرسل ملفًا أو انقل من ملفات الهاتف")}</p>
         ) : (
           <ul className="divide-y">
             {recent.map((j) => (
               <li key={j.id} className="flex items-center gap-3 py-2 text-sm">
-                {j.direction === "in" ? <ArrowDownToLine className="w-4 h-4 text-emerald-600 shrink-0" /> : <ArrowUpFromLine className="w-4 h-4 text-primary shrink-0" />}
+                {j.direction === "in" ? <ArrowDownToLine className="w-4 h-4 text-success shrink-0" /> : <ArrowUpFromLine className="w-4 h-4 text-primary shrink-0" />}
                 <span className="truncate flex-1" title={j.fileName}>{j.fileName}</span>
                 <span className="text-xs text-muted-foreground tabular-nums">{fmtSize(j.totalBytes)}</span>
-                <span className={`text-xs ${j.status === "error" ? "text-red-600" : j.status === "done" ? "text-emerald-600" : "text-amber-600"}`}>
+                <StatusPill tone={j.status === "error" ? "danger" : j.status === "done" ? "success" : j.status === "paused" ? "neutral" : "warning"}>
                   {t(j.status === "done" ? "تم" : j.status === "error" ? "فشل" : j.status === "paused" ? "متوقف" : "جارٍ")}
-                </span>
+                </StatusPill>
               </li>
             ))}
           </ul>
         )}
-      </section>
+      </Panel>
     </div>
   )
 }
