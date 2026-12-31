@@ -5,7 +5,7 @@
 #
 # التصميم:
 #  · bun فقط (المستودع bun.lock) — بلا package-lock ولا yarn.
-#  · bun install --frozen-lockfile ثم prisma generate ثم الحاجز الثلاثي:
+#  · bun install --frozen-lockfile ثم الحاجز الثلاثي:
 #    eslint . · tsc --noEmit · next build (بناء إنتاجي كامل بstandalone).
 #  · بلا أسرار وبلا صلاحيات كتابة — قراءة حصرًا.
 
@@ -44,8 +44,6 @@ jobs:
       - name: Install mini-services dependencies
         run: cd mini-services/comms-service && bun install
 
-      - name: Generate Prisma client
-        run: bunx prisma generate
 
       - name: Lint (eslint)
         run: bun run lint

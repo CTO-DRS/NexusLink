@@ -15,7 +15,7 @@ test -f .next/standalone/server.js || { echo "الخطأ: شغّل 'bun run buil
 rm -rf "$RES/server"
 mkdir -p "$RES/server"
 # FA-harden (win-symlinks): .next/node_modules في standalone روابط رمزية بأسماء مُجزّأة
-# (‏@prisma/client-<hash> · sharp-<hash>) — Git Bash على ويندوز يفشل في نسخها
+# (‏sharp-<hash> وأمثاله) — Git Bash على ويندوز يفشل في نسخها
 # («cannot create symbolic link»). ننسخ كل شيء عداها، ثم نبنيها نسخًا حقيقية أدناه.
 SA=.next/standalone
 for e in "$SA"/* "$SA"/.[!.]*; do
@@ -40,16 +40,15 @@ done
 rm -f "$RES/server/.env" "$RES/server/.env.production"
 
 # FA-harden (G-26): قاعدة seed (SQLite) — تُزرع إلى مجلد إعدادات التطبيق عند أول
-# إقلاع وتُحدَّث نسختها عند إعادة الحزم (prisma db push قبل البناء).
+# إقلاع وتُحدَّث نسختها عند إعادة الحزم (db:ensure قبل البناء).
 # FA-harden (seed-clean): لا نشحن بيانات التطوير/الاختبار للمستخدمين — المخطط فقط
 # (db/custom.db في المستودع تبقى كما هي لاختبارات E2E).
 mkdir -p "$RES/server/db"
 bun scripts/make-clean-seed.mjs db/custom.db "$RES/server/db/custom.db"
 
-# FA-harden (prisma-hashed-external): Turbopack يحل @prisma/client باسم مُجزّأ
-# (@prisma/client-<hash>) من .next/node_modules — وهي روابط رمزية تسقط عند حزم
-# Tauri (deb/AppImage/MSI) ⇒ كل مسارات قاعدة البيانات 500 «Cannot find module».
-# نحوّل الروابط لنسخ حقيقية، وننشئ أي اسم مُجزّأ مذكور في الـchunks وغير موجود.
+# FA-harden (hashed-external): Turbopack يحل بعض الحزم الأصلية باسم مُجزّأ
+# من .next/node_modules — وهي روابط رمزية تسقط عند حزم Tauri.
+# نحوّل الروابط لنسخ حقيقية.
 NM_HASHED="$RES/server/.next/node_modules"
 mkdir -p "$NM_HASHED"
 # كل اسم مُجزّأ في standalone/.next/node_modules (مع النطاقات @scope/) ← نسخة حقيقية من الحزمة الأصل
@@ -67,15 +66,6 @@ if [ -d "$SA/.next/node_modules" ]; then
     fi
   done
 fi
-for hashed in $(grep -rhoE "@prisma/client-[0-9a-f]{16}" "$RES/server/.next/server" 2>/dev/null | sort -u); do
-  dest="$NM_HASHED/$hashed"
-  if [ ! -f "$dest/package.json" ]; then
-    mkdir -p "$(dirname "$dest")"
-    rm -rf "$dest"
-    cp -rL "$RES/server/node_modules/@prisma/client" "$dest"
-    echo "   prisma hashed external → $hashed"
-  fi
-done
 
 # FA-harden (no-sourcemaps): خرائط المصدر تكشف كود النواة المغلقة وتضخم الحزمة
 find "$RES/server" -type f -name "*.map" -delete 2>/dev/null || true

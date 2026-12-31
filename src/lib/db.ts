@@ -1,30 +1,28 @@
-import type { PrismaClient } from '@prisma/client'
+import type { StoreClient } from './nexus/store/client-types'
 
-const globalForPrisma = globalThis as unknown as {
-  prisma: PrismaClient | undefined
+const globalForStore = globalThis as unknown as {
+  store: StoreClient | undefined
 }
 
 // §53 قاعدة كسولة: استيراد الوحدة لا يفتح القاعدة، فقلب الخادم
 // يقلع بلا Next؛ أول استعمال فعلي يفتحها (نسخة عالمية واحدة).
-function realDb(): PrismaClient {
-  if (!globalForPrisma.prisma) {
+function realDb(): StoreClient {
+  if (!globalForStore.store) {
     if (process.env.NEXUS_STORE === 'prisma') {
-      // رجوع صريح (§57): عميل Prisma ما دامت حزمه موجودة.
-      // eslint-disable-next-line @typescript-eslint/no-require-imports
-      const { PrismaClient: PC } = require('@prisma/client') as typeof import('@prisma/client')
-      globalForPrisma.prisma = new PC({ log: ['query'] })
-    } else {
-      // §57 طبقة تخزين خاصة فوق SQLite المدمج — نفس ملف القاعدة
-      // ونفس سطح النداء؛ النوع PrismaClient عقد واجهة لا اعتماد.
-      // eslint-disable-next-line @typescript-eslint/no-require-imports
-      const { createStoreClient } = require('./nexus/store') as typeof import('./nexus/store')
-      globalForPrisma.prisma = createStoreClient() as unknown as PrismaClient
+      // خرج العميل الخارجي من الاعتماديات؛ قيمة قديمة في البيئة
+      // خطأ صريح يسمّي الإصلاح، لا صمت ولا سقوط غامض.
+      throw new Error('store: NEXUS_STORE=prisma لم يعد مدعومًا — احذف المتغير (المحرك الخاص هو الوحيد)')
     }
+    // §57 طبقة تخزين خاصة فوق SQLite المدمج — نفس ملف القاعدة
+    // ونفس سطح النداء، وأنواعها مولّدة من نماذجنا في client-types.
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const { createStoreClient } = require('./nexus/store') as typeof import('./nexus/store')
+    globalForStore.store = createStoreClient()
   }
-  return globalForPrisma.prisma
+  return globalForStore.store
 }
 
-export const db: PrismaClient = new Proxy({} as PrismaClient, {
+export const db: StoreClient = new Proxy({} as StoreClient, {
   get(_t, prop) {
     if (prop === 'then') return undefined
     const real = realDb() as unknown as Record<string | symbol, unknown>
@@ -49,7 +47,7 @@ function ensureUpgradeSchema(): Promise<void> {
   schemaEnsured ??= (async () => {
     try {
       // DesktopSetting (عقد §16 بند 2) — إعدادات سطح المكتب المشتركة.
-      // التعريف مطابق حرفيًا لمخطط Prisma (key id / value JSON / updatedAt).
+      // التعريف مطابق حرفيًا لبيانات المخطط في models.ts (key id / value JSON / updatedAt).
       await db.$executeRawUnsafe(
         `CREATE TABLE IF NOT EXISTS "DesktopSetting" (
            "key"       TEXT     NOT NULL PRIMARY KEY,
@@ -136,7 +134,7 @@ function ensureUpgradeSchema(): Promise<void> {
       // سجل العمليات القابل للاستئناف (عقد §28 — M1.2 offline-first) — جدول إضافي
       // بنفس النمط الآمن: seq رتيب صاعد (AUTOINCREMENT) + opId وحيد يجعل العمليات
       // idempotent بذاتها (إعادة ترسيخ = تجاهل) + payload JSON كامل.
-      // ملاحظة التوافق مع prisma db push: التفرد بفهرس مسمّى «ProdOpLog_opId_key»
+      // ملاحظة توافق المخطط القائم: التفرد بفهرس مسمّى «ProdOpLog_opId_key»
       // (نفس توقيع Prisma) لا بـUNIQUE سطريًا — لأن autoindex القيد المجهول
       // لا يستطيع db push إسقاطه/إعادة تعريفه على SQLite.
       await db.$executeRawUnsafe(
@@ -203,4 +201,4 @@ function ensureUpgradeSchema(): Promise<void> {
 // الويب يفتح المسارات عند الطلب — الضمان قبل أول قراءة/كتابة إعدادات.
 export const dbReady = ensureUpgradeSchema()
 
-if (process.env.NODE_ENV !== 'production') globalForPrisma.prisma = db
+if (process.env.NODE_ENV !== 'production') globalForStore.store = db

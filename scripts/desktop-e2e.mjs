@@ -3106,8 +3106,8 @@ check("§23: العقد §23 موثق (توحيد الإصدار + ملاحظا�
       const fsAH = (await import("node:fs")).default
       const rdAH = (p) => { try { return fsAH.readFileSync(pathMod.join(ROOT, p), "utf8") } catch { return "" } }
       const dbUrl = fsAH.readFileSync(pathMod.join(ROOT, ".env"), "utf8").match(/^DATABASE_URL=(.*)$/m)?.[1]
-      const { PrismaClient } = await import("@prisma/client")
-      const pdb = new PrismaClient({ datasources: { db: { url: dbUrl } }, log: [] })
+      const { createStoreClient } = await import("../src/lib/nexus/store/index.ts")
+      const pdb = createStoreClient(dbUrl)
 
       // (أ) فحوص المصدر
       const typesAH = rdAH("src/lib/nexus/automation-types.ts")
@@ -3400,8 +3400,8 @@ check("§23: العقد §23 موثق (توحيد الإصدار + ملاحظا�
       const fsAP = (await import("node:fs")).default
       const rdAP = (p) => { try { return fsAP.readFileSync(pathMod.join(ROOT, p), "utf8") } catch { return "" } }
       const dbUrlAP = fsAP.readFileSync(pathMod.join(ROOT, ".env"), "utf8").match(/^DATABASE_URL=(.*)$/m)?.[1]
-      const { PrismaClient } = await import("@prisma/client")
-      const pdbAP = new PrismaClient({ datasources: { db: { url: dbUrlAP } }, log: [] })
+      const { createStoreClient } = await import("../src/lib/nexus/store/index.ts")
+      const pdbAP = createStoreClient(dbUrlAP)
 
       // (أ) فحوص المصدر
       const schemaAP = rdAP("prisma/schema.prisma")
@@ -3543,8 +3543,8 @@ check("§23: العقد §23 موثق (توحيد الإصدار + ملاحظا�
 
       // (ب) السلوك الحي — نافذة صمت 42 ثانية: الإشعال سبق عبر إقلاع جسر الروتينات
       const dbUrlSP = fsSP.readFileSync(pathMod.join(ROOT, ".env"), "utf8").match(/^DATABASE_URL=(.*)$/m)?.[1]
-      const { PrismaClient } = await import("@prisma/client")
-      const pdbSP = new PrismaClient({ datasources: { db: { url: dbUrlSP } }, log: [] })
+      const { createStoreClient } = await import("../src/lib/nexus/store/index.ts")
+      const pdbSP = createStoreClient(dbUrlSP)
       const hp0 = await fetch("http://localhost:3000/api/devices/health?device=all&window=1h").then((r) => r.json()).catch(() => null)
       check("SERVICE-PULSE: حقل pulse في اللقطة — نشط بفاصل 4 ث (أُشعل من إقلاع الجسر بلا أي واجهة)",
         hp0?.pulse?.active === true && hp0?.pulse?.intervalMs === 4000, JSON.stringify(hp0?.pulse))
@@ -3620,8 +3620,8 @@ check("§23: العقد §23 موثق (توحيد الإصدار + ملاحظا�
 
       // (ب) السلوك الحي — إطلاق بلا واجهة → غير مرئي → ملخص عودة → تعليم كمقروء
       const dbUrlDA = fsDA.readFileSync(pathMod.join(ROOT, ".env"), "utf8").match(/^DATABASE_URL=(.*)$/m)?.[1]
-      const { PrismaClient } = await import("@prisma/client")
-      const pdbDA = new PrismaClient({ datasources: { db: { url: dbUrlDA } }, log: [] })
+      const { createStoreClient } = await import("../src/lib/nexus/store/index.ts")
+      const pdbDA = createStoreClient(dbUrlDA)
       const { io: ioDA } = await import("socket.io-client")
 
       // قاعدة موعد مرة واحدة يُطلقها مؤقت الخادم بينما لا عميل متصل (نافذة صمت مقصودة)
@@ -3793,8 +3793,8 @@ check("§23: العقد §23 موثق (توحيد الإصدار + ملاحظا�
 
       // (ب) السلوك الحي — قاعدتان على redmi-note13 (تخزينه 80% ثابت)
       const dbUrlSS = fsSS.readFileSync(pathSS.join(ROOT, ".env"), "utf8").match(/^DATABASE_URL=(.*)$/m)?.[1]
-      const { PrismaClient } = await import("@prisma/client")
-      const pdbSS = new PrismaClient({ datasources: { db: { url: dbUrlSS } }, log: [] })
+      const { createStoreClient } = await import("../src/lib/nexus/store/index.ts")
+      const pdbSS = createStoreClient(dbUrlSS)
       const { io: ioSS } = await import("socket.io-client")
       const sockSS = ioSS("http://localhost:3008", { path: "/", transports: ["polling", "websocket"], forceNew: true, timeout: 8000, reconnection: false })
 
@@ -3947,8 +3947,8 @@ check("§23: العقد §23 موثق (توحيد الإصدار + ملاحظا�
 
       // (ب) السلوك الحي — عينات مزروعة على أجهزة أشباح + فحوص عبر rule:test
       const dbUrlTT = fsTT.readFileSync(pathTT.join(ROOT, ".env"), "utf8").match(/^DATABASE_URL=(.*)$/m)?.[1]
-      const { PrismaClient } = await import("@prisma/client")
-      const pdbTT = new PrismaClient({ datasources: { db: { url: dbUrlTT } }, log: [] })
+      const { createStoreClient } = await import("../src/lib/nexus/store/index.ts")
+      const pdbTT = createStoreClient(dbUrlTT)
       const { io: ioTT } = await import("socket.io-client")
       const sockTT2 = ioTT("http://localhost:3008", { path: "/", transports: ["polling", "websocket"], forceNew: true, timeout: 8000, reconnection: false })
 
@@ -5871,8 +5871,8 @@ check("§23: العقد §23 موثق (توحيد الإصدار + ملاحظا�
     const INTEL_Q = "INTEL-E2E-needle-7f3d"
     let pdbI = null
     try {
-      const { PrismaClient } = await import("@prisma/client")
-      pdbI = new PrismaClient({ datasources: { db: { url: seedIntel } }, log: [] })
+      const { createStoreClient } = await import("../src/lib/nexus/store/index.ts")
+      pdbI = createStoreClient(seedIntel)
       const conv = await pdbI.nexusConversation.create({ data: { address: "+9665INTEL00" } })
       await pdbI.nexusMessage.create({ data: { conversationId: conv.id, body: `نص البحث ${INTEL_Q} المزروع`, direction: "in" } })
       await pdbI.prodClip.create({ data: { deviceId: "galaxy-s24", deviceName: "E2E-Phone", kind: "text", content: `مقطع ${INTEL_Q} للبحث الموحد` } })
@@ -6134,8 +6134,8 @@ check("§23: العقد §23 موثق (توحيد الإصدار + ملاحظا�
       const M3_Q = "M3SDKSEED"
       try {
         const seedUrlM3 = fsM3.readFileSync(`${process.cwd()}/.env`, "utf8").match(/^DATABASE_URL=(.*)$/m)?.[1]
-        const { PrismaClient } = await import("@prisma/client")
-        const pdbM3 = new PrismaClient({ datasources: { db: { url: seedUrlM3 } }, log: [] })
+        const { createStoreClient } = await import("../src/lib/nexus/store/index.ts")
+        const pdbM3 = createStoreClient(seedUrlM3)
         await pdbM3.prodClip.create({ data: { deviceId: "galaxy-s24", deviceName: "E2E-Phone", kind: "text", content: `مقطع ${M3_Q} للبحث عبر SDK` } })
         const sr = await nxL.search(M3_Q)
         const hit = (sr?.groups ?? []).some((g) => g.kind === "clip" && (g.items ?? []).some((it) => String(it.title ?? it.snippet ?? "").includes(M3_Q)))
@@ -6361,8 +6361,8 @@ check("§23: العقد §23 موثق (توحيد الإصدار + ملاحظا�
     try {
       // بذور حقيقية: 3 إطلاقات بنفس اللحظة على 3 أيام → توقع يومي حتمي
       const dbUrlDeep = fsDeep.readFileSync(`${process.cwd()}/.env`, "utf8").match(/^DATABASE_URL=(.*)$/m)?.[1]
-      const { PrismaClient } = await import("@prisma/client")
-      const pdbD = new PrismaClient({ datasources: { db: { url: dbUrlDeep } }, log: [] })
+      const { createStoreClient } = await import("../src/lib/nexus/store/index.ts")
+      const pdbD = createStoreClient(dbUrlDeep)
       const mkAt = (daysAgo, hh, mm) => { const d = new Date(); d.setDate(d.getDate() - daysAgo); d.setHours(hh, mm, 0, 0); return d }
       await pdbD.nexusAutomationFire.deleteMany({ where: { ruleId: "deep-predict-1" } })
       await pdbD.nexusAutomationFire.createMany({

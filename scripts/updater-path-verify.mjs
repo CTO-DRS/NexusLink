@@ -223,17 +223,35 @@ if (!fs.existsSync(stand)) {
   fs.rmSync(work, { recursive: true, force: true })
   fs.mkdirSync(work, { recursive: true })
   const legacyDb = path.join(work, "legacy-1.0.0.db")
-  // H1: بناء قاعدة v1.0.0 الحرفية من مخطط الوسم (prisma db push — نفس آلية البناء)
+  // H1: بناء قاعدة v1.0.0 الحرفية من مخطط الوسم — محلّل مخطط صغير
+  // خاص بالفحص (§57: لا أداة خارجية) يبني الجداول والأعمدة كما في
+  // الوسم، فتبقى القاعدة قديمة حقًا (بلا DesktopSetting وأخواته).
   {
-    // استخراج نماذج v1.0.0 من الوسم نفسه (git) — بلا اختراع
     const { execSync } = await import("node:child_process")
     const tagged = execSync("git show v1.0.0:prisma/schema.prisma", { cwd: ROOT, encoding: "utf8" })
-    // أزل كتلة datasource/generator من نسخة الوسم وأضف واحدة بن URLs البيئية
-    const body = tagged.replace(/generator client \{[\s\S]*?\n\}/, "").replace(/datasource db \{[\s\S]*?\n\}/, "")
-    fs.writeFileSync(path.join(work, "schema.prisma"),
-      `generator client {\n  provider = "prisma-client-js"\n}\n\ndatasource db {\n  provider = "sqlite"\n  url      = env("DATABASE_URL")\n}\n${body}`)
-    const env = { ...process.env, DATABASE_URL: `file:${legacyDb}` }
-    execSync("bunx prisma db push --skip-generate --schema " + path.join(work, "schema.prisma"), { cwd: ROOT, env, stdio: "pipe" })
+    const SQL = { String: "TEXT", Int: "INTEGER", Float: "REAL", Boolean: "BOOLEAN", DateTime: "DATETIME" }
+    const stmts = []
+    for (const m of tagged.matchAll(/model\s+(\w+)\s*\{([\s\S]*?)\n\}/g)) {
+      const cols = []
+      for (const line of m[2].split("\n")) {
+        const f = line.trim().match(/^(\w+)\s+(String|Int|Float|Boolean|DateTime)(\?)?(\s+.*)?$/)
+        if (!f) continue
+        let col = `"${f[1]}" ${SQL[f[2]]}`
+        if (/ @id\b/.test(f[4] ?? "")) col += " PRIMARY KEY"
+        else if (!f[3]) col += " NOT NULL"
+        const dflt = (f[4] ?? "").match(/@default\(([^)]*)\)/)
+        if (dflt && !/cuid\(\)|autoincrement\(\)/.test(dflt[1])) {
+          col += ` DEFAULT ${dflt[1] === "now()" ? "CURRENT_TIMESTAMP" : dflt[1]}`
+        }
+        cols.push(col)
+      }
+      if (cols.length) stmts.push(`CREATE TABLE "${m[1]}" (${cols.join(", ")})`)
+    }
+    if (!stmts.length) throw new Error("updater-verify: لم تُستخرج نماذج من مخطط الوسم")
+    const { DatabaseSync } = await import("node:sqlite")
+    const legacy = new DatabaseSync(legacyDb)
+    for (const s of stmts) legacy.exec(s)
+    legacy.close()
   }
   // H2: بيانات قديمة — جدول علامة بـSQL خام (يعامله 1.1.0 كبيانات غريبة لا يمسها أبدًا)
   const seedOut = await new Promise((res, rej) => {

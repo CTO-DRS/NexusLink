@@ -1,6 +1,6 @@
-// §57 بيانات مخطط التخزين — مولّدة من prisma/schema.prisma وقت البناء
-// ومراجعة يدويًا؛ المحرك لا يقرأ ملف المخطط وقت التشغيل فلا يعتمد
-// على وجوده في الحزمة. تغيير نموذج = تحديث هنا والمخطط معًا.
+// §57 بيانات مخطط التخزين — مصدر حقيقة المخطط الوحيد؛ المحرك لا
+// يقرأ ملف مخطط وقت التشغيل. تغيير نموذج = تحديث هنا وإعادة
+// توليد client-types.ts معه. ملف المخطط القديم مرجع مجمّد.
 export type FieldDef = { name: string; type: string; id?: boolean; unique?: boolean;
   updatedAt?: boolean; def?: string; rel?: { field: string; ref: string; onDelete?: string } }
 export type ModelDef = { fields: FieldDef[]; uniques: string[][]; indexes: string[][] }
