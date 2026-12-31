@@ -4054,5 +4054,11 @@
   "إشعارات جديدة": "New notifications",
   "أجهزة مقترنة": "Paired devices",
   "مؤشرات اليوم": "Today's stats",
-  "تخصيص الرئيسية": "Customize home"
+  "تخصيص الرئيسية": "Customize home",
+  "تنتظر ردك": "Awaiting your reply",
+  "إرسال ملفات إلى هذا المجلد": "Send files to this folder",
+  "أفلت الملفات لإرسالها إلى هذا المجلد في الهاتف": "Drop files to send them to this phone folder",
+  "نقل إلى الكمبيوتر": "Move to PC",
+  "الوضع المبسط": "Simple mode",
+  "يُظهر الشاشات اليومية فقط ويخفي المتقدمة (الذكاء، الأدوات، الهاتف الافتراضي، التخزين) — لا يحذف أي ميزة": "Shows everyday screens only and hides advanced ones (Intelligence, Tools, Virtual phone, Storage) — no feature is removed"
 }

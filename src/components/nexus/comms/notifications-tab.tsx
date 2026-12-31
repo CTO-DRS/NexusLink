@@ -51,7 +51,7 @@ function StatusChip({ status }: { status: string }) {
   return null
 }
 
-function NotificationCard({ id }: { id: string }) {
+export function NotificationCard({ id }: { id: string }) {
   const n = useComms((s) => s.notifications.find((x) => x.id === id))
   const [replying, setReplying] = useState(false)
   const [text, setText] = useState("")
@@ -108,7 +108,7 @@ function NotificationCard({ id }: { id: string }) {
                   </Button>
                 </div>
               ) : (
-                <div className="flex items-center gap-1.5 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
+                <div className="flex items-center gap-1.5 sm:opacity-0 sm:group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
                   <Button variant="secondary" size="sm" className="h-7 text-[11px] rounded-lg gap-1.5" onClick={() => setReplying(true)}>
                     <Reply className="w-3 h-3" /> رد سريع
                   </Button>

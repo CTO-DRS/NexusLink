@@ -97,17 +97,38 @@ export function PhoneStorageBrowser({ open }: { open: boolean }) {
   const [saving, setSaving] = useState<string | null>(null)
   const save = async (e: PhoneEntry) => {
     setSaving(e.path)
+    const tid = toast.loading(`نقل ${e.name}…`)
     try {
-      const r = await fetch("/api/phone-media/save", {
+      const r = await fetch("/api/phone-media/save?progress=1", {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ path: e.path }),
       })
-      const j = (await r.json()) as { ok?: boolean; saved?: string; error?: string }
-      if (j.ok && j.saved) toast.success(`نُقل إلى الكمبيوتر: ${e.name}`, { description: j.saved })
-      else toast.error(`تعذر نقل ${e.name}`, { description: j.error })
+      // تقدّم حي (NDJSON): نسبة وحجم أثناء النقل ثم النتيجة
+      let result: { ok?: boolean; saved?: string; error?: string } = {}
+      const reader = r.body?.getReader()
+      const dec = new TextDecoder()
+      let buf = ""
+      while (reader) {
+        const { value, done } = await reader.read()
+        if (done) break
+        buf += dec.decode(value, { stream: true })
+        let nl: number
+        while ((nl = buf.indexOf("\n")) >= 0) {
+          const ln = buf.slice(0, nl)
+          buf = buf.slice(nl + 1)
+          if (!ln.trim()) continue
+          const o = JSON.parse(ln) as { p?: number; t?: number; ok?: boolean; saved?: string; error?: string }
+          if (typeof o.p === "number") {
+            const pct = o.t ? Math.round((o.p / o.t) * 100) : null
+            toast.loading(`نقل ${e.name} — ${pct !== null ? `${pct}% · ` : ""}${fmtSize(o.p)}`, { id: tid })
+          } else result = o
+        }
+      }
+      if (result.ok && result.saved) toast.success(`نُقل إلى الكمبيوتر: ${e.name}`, { id: tid, description: result.saved })
+      else toast.error(`تعذر نقل ${e.name}`, { id: tid, description: result.error })
     } catch {
-      toast.error(`تعذر نقل ${e.name}`)
+      toast.error(`تعذر نقل ${e.name}`, { id: tid })
     } finally {
       setSaving(null)
     }

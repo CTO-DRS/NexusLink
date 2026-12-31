@@ -7,7 +7,7 @@ import { createWriteStream } from "node:fs"
 import { mkdir, stat } from "node:fs/promises"
 import os from "node:os"
 import path from "node:path"
-import { Readable } from "node:stream"
+import { Readable, Transform } from "node:stream"
 import { pipeline } from "node:stream/promises"
 import { agentMedia } from "@/lib/nexus/guard-bridge"
 import { guardPcOnly } from "@/lib/nexus/http-guard"
@@ -46,18 +46,50 @@ export async function POST(req: NextRequest) {
   // eslint-disable-next-line no-control-regex
   const name = rawName.replace(/[\\/:*?"<>|\x00-\x1f]/g, "_").slice(0, 200) || "file"
   const target = `http://${media.lanIp}:${media.port}/stream?token=${encodeURIComponent(media.token)}&path=${encodeURIComponent(src)}`
-  try {
+  // ?progress=1 → NDJSON تدفقي: {"p":منقول,"t":الكلي} كل ~300ms ثم السطر الأخير {"ok":…}
+  // (system-map §5: عدّاد تقدّم للنقل من الهاتف بدل إشعار بعد الانتهاء فقط). بلاه: JSON كما كان.
+  const wantProgress = new URL(req.url).searchParams.get("progress") === "1"
+  const run = async (onProgress?: (p: number, t: number) => void) => {
     const r = await fetch(target, { signal: AbortSignal.timeout(10 * 60_000) })
-    if (!r.ok || !r.body) {
-      return NextResponse.json({ ok: false, error: `phone-http-${r.status}` }, { status: 502 })
-    }
+    if (!r.ok || !r.body) return { ok: false as const, error: `phone-http-${r.status}` }
+    const total = Number(r.headers.get("content-length") || 0)
     const dir = path.join(os.homedir(), "Downloads", "NexusLink")
     await mkdir(dir, { recursive: true })
     const dest = await freeName(dir, name)
-    await pipeline(Readable.fromWeb(r.body as import("node:stream/web").ReadableStream), createWriteStream(dest))
+    let moved = 0
+    let last = 0
+    const counter = new Transform({
+      transform(chunk: Buffer, _enc, cb) {
+        moved += chunk.length
+        const now = Date.now()
+        if (onProgress && now - last > 300) { last = now; onProgress(moved, total) }
+        cb(null, chunk)
+      },
+    })
+    await pipeline(Readable.fromWeb(r.body as import("node:stream/web").ReadableStream), counter, createWriteStream(dest))
     const st = await stat(dest)
-    return NextResponse.json({ ok: true, saved: dest, size: st.size })
-  } catch {
-    return NextResponse.json({ ok: false, error: "phone-media-unreachable" }, { status: 502 })
+    return { ok: true as const, saved: dest, size: st.size }
   }
+  if (!wantProgress) {
+    try {
+      const out = await run()
+      return NextResponse.json(out, { status: out.ok ? 200 : 502 })
+    } catch {
+      return NextResponse.json({ ok: false, error: "phone-media-unreachable" }, { status: 502 })
+    }
+  }
+  const enc = new TextEncoder()
+  const stream = new ReadableStream<Uint8Array>({
+    async start(controller) {
+      const line = (o: unknown) => controller.enqueue(enc.encode(JSON.stringify(o) + "\n"))
+      try {
+        const out = await run((p, t) => line({ p, t }))
+        line(out)
+      } catch {
+        line({ ok: false, error: "phone-media-unreachable" })
+      }
+      controller.close()
+    },
+  })
+  return new NextResponse(stream, { headers: { "content-type": "application/x-ndjson", "cache-control": "no-store" } })
 }
