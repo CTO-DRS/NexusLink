@@ -121,7 +121,7 @@ export async function POST(req: NextRequest) {
           reregister: true,
         })
         forceHealthTick()
-        return NextResponse.json({ ok: true, device: exists })
+        return NextResponse.json({ ok: true, device: { ...exists, role: roleOf(exists.id) } })
       }
       const stableId =
         typeof body.id === "string" && body.id.trim()
@@ -163,7 +163,7 @@ export async function POST(req: NextRequest) {
         reregister: false,
       })
       forceHealthTick()
-      return NextResponse.json({ ok: true, device: d })
+      return NextResponse.json({ ok: true, device: { ...d, role: roleOf(d.id) } })
     }
     case "send-file": {
       const direction = body.direction === "in" ? "in" : "out"

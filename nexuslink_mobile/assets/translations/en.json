@@ -888,6 +888,7 @@
   "setup": {
     "title": "Set up your phone for the PC",
     "intro": "To put your phone inside your PC (screen, control, files and notifications), Android needs your one-time consent for these permissions.",
+    "guestIntro": "This device is a guest: it sends and receives files only, with no screen, control or notifications. It only needs file and photo access.",
     "progress": "{} of {} ready",
     "grantAll": "Grant all, step by step",
     "grant": "Grant",

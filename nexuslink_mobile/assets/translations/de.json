@@ -888,6 +888,7 @@
   "setup": {
     "title": "Telefon für den PC einrichten",
     "intro": "Damit dein Telefon im PC lebt (Bildschirm, Steuerung, Dateien, Benachrichtigungen), braucht Android einmalig deine Zustimmung.",
+    "guestIntro": "Dieses Gerät ist ein Gast: Es sendet und empfängt nur Dateien, ohne Bildschirm, Steuerung oder Benachrichtigungen. Es braucht nur Datei- und Fotozugriff.",
     "progress": "{} von {} bereit",
     "grantAll": "Alle Schritt für Schritt erlauben",
     "grant": "Erlauben",

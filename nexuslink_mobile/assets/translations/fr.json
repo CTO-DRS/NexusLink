@@ -888,6 +888,7 @@
   "setup": {
     "title": "Préparez votre téléphone pour le PC",
     "intro": "Pour mettre votre téléphone dans le PC (écran, contrôle, fichiers, notifications), Android demande votre accord une seule fois.",
+    "guestIntro": "Cet appareil est invité : il envoie et reçoit uniquement des fichiers, sans écran, contrôle ni notifications. Il n’a besoin que de l’accès aux fichiers et photos.",
     "progress": "{} sur {} prêts",
     "grantAll": "Tout autoriser étape par étape",
     "grant": "Autoriser",

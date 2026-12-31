@@ -888,6 +888,7 @@
   "setup": {
     "title": "Prepara tu teléfono para el PC",
     "intro": "Para tener tu teléfono dentro del PC (pantalla, control, archivos y notificaciones), Android necesita tu permiso una sola vez.",
+    "guestIntro": "Este dispositivo es invitado: solo envía y recibe archivos, sin pantalla, control ni notificaciones. Solo necesita acceso a archivos y fotos.",
     "progress": "{} de {} listos",
     "grantAll": "Conceder todo paso a paso",
     "grant": "Conceder",

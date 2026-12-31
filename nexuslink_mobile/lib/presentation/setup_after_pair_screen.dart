@@ -7,23 +7,29 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../state/transfer_providers.dart' show nativeBridgeProvider;
 import 'unblock_center_screen.dart';
 import '../core/theme.dart' show NexusColors;
+import '../state/providers.dart' show connectionProvider;
 
 /// إعداد ما بعد الاقتران — كل ما يحتاجه «الهاتف داخل الكمبيوتر» في شاشة واحدة:
 /// كل إذن بحالته الحية وزر يفتح صفحته، و«منح الكل» يمر عليها بالترتيب.
 /// تظهر تلقائيًا بعد أول اقتران ناجح إن كان أي إذن ناقصًا.
 class SetupAfterPairScreen extends ConsumerStatefulWidget {
-  const SetupAfterPairScreen({super.key});
+  const SetupAfterPairScreen({super.key, this.guest = false});
+
+  /// جهاز ضيف (ملفات فقط): يطلب أذونات الملفات والصور فقط
 
   /// يُستدعى بعد الاقتران: يعرض الشاشة فقط إن نقص إذن أساسي.
   static Future<void> showIfNeeded(BuildContext context, WidgetRef ref) async {
     final st = await ref.read(nativeBridgeProvider).setupStatus();
     if (st.isEmpty) return;
-    final missing = _steps.where((s) => s.essential && st[s.key] != true);
+    final guest = ref.read(connectionProvider).value?.me?.isGuest ?? false;
+    final missing = _stepsFor(guest).where((s) => s.essential && st[s.key] != true);
     if (missing.isEmpty || !context.mounted) return;
     await Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => const SetupAfterPairScreen()),
+      MaterialPageRoute(builder: (_) => SetupAfterPairScreen(guest: guest)),
     );
   }
+
+  final bool guest;
 
   @override
   ConsumerState<SetupAfterPairScreen> createState() => _SetupAfterPairScreenState();
@@ -51,7 +57,12 @@ const _steps = <_Step>[
   _Step('dnd', Icons.do_not_disturb_on_outlined, essential: false),
 ];
 
+/// الضيف = ملفات فقط: لا شاشة/تحكم/إشعارات، فلا داعي لطلب أذوناتها
+const _guestKeys = {'photos', 'allFiles', 'battery'};
+List<_Step> _stepsFor(bool guest) => guest ? _steps.where((s) => _guestKeys.contains(s.key)).toList() : _steps;
+
 class _SetupAfterPairScreenState extends ConsumerState<SetupAfterPairScreen> with WidgetsBindingObserver {
+  List<_Step> get _active => _stepsFor(widget.guest);
   Map<String, bool> _st = const {};
   Timer? _poll;
   bool _walking = false;
@@ -103,8 +114,8 @@ class _SetupAfterPairScreenState extends ConsumerState<SetupAfterPairScreen> wit
   /// «منح الكل»: يفتح أول إذن ناقص، وعند العودة للتطبيق ينتقل للذي بعده.
   Future<void> _next() async {
     await _refresh();
-    final runtimeMissing = _steps.any((s) => s.runtime && _st[s.key] != true);
-    final pending = _steps.where((s) => _st[s.key] != true && (!s.runtime || runtimeMissing)).toList();
+    final runtimeMissing = _active.any((s) => s.runtime && _st[s.key] != true);
+    final pending = _active.where((s) => _st[s.key] != true && (!s.runtime || runtimeMissing)).toList();
     if (!mounted) return;
     if (pending.isEmpty) {
       setState(() => _walking = false);
@@ -115,21 +126,21 @@ class _SetupAfterPairScreenState extends ConsumerState<SetupAfterPairScreen> wit
 
   @override
   Widget build(BuildContext context) {
-    final done = _steps.where((s) => _st[s.key] == true).length;
-    final allEssential = _steps.where((s) => s.essential).every((s) => _st[s.key] == true);
+    final done = _active.where((s) => _st[s.key] == true).length;
+    final allEssential = _active.where((s) => s.essential).every((s) => _st[s.key] == true);
     return Scaffold(
       appBar: AppBar(title: Text('setup.title'.tr())),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          Text('setup.intro'.tr(), style: Theme.of(context).textTheme.bodyMedium),
+          Text((widget.guest ? 'setup.guestIntro' : 'setup.intro').tr(), style: Theme.of(context).textTheme.bodyMedium),
           const SizedBox(height: 8),
-          LinearProgressIndicator(value: _steps.isEmpty ? 0 : done / _steps.length),
+          LinearProgressIndicator(value: _active.isEmpty ? 0 : done / _active.length),
           const SizedBox(height: 4),
-          Text('setup.progress'.tr(args: ['$done', '${_steps.length}']), style: Theme.of(context).textTheme.bodySmall),
+          Text('setup.progress'.tr(args: ['$done', '${_active.length}']), style: Theme.of(context).textTheme.bodySmall),
           const SizedBox(height: 12),
           FilledButton.icon(
-            onPressed: allEssential && done == _steps.length
+            onPressed: allEssential && done == _active.length
                 ? null
                 : () {
                     setState(() => _walking = true);
@@ -139,7 +150,7 @@ class _SetupAfterPairScreenState extends ConsumerState<SetupAfterPairScreen> wit
             label: Text('setup.grantAll'.tr()),
           ),
           const SizedBox(height: 12),
-          for (final s in _steps)
+          for (final s in _active)
             Card(
               child: ListTile(
                 leading: Icon(s.icon),
