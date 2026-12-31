@@ -190,6 +190,7 @@ model ProdState {
   network         String   @default("منزل-5GHz")
   activeProfileId String?
   clipMode        String   @default("auto") // auto | manual
+  clipBinary      Boolean  @default(false) // موافقة صور/ملفات الحافظة — مغلقة افتراضيًا
   photoSync       Boolean  @default(true)
   photoTarget     String   @default("/Pictures/FromPhone")
   photoLastAt     DateTime @default(now())

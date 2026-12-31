@@ -142,7 +142,8 @@ export function DesktopBridge() {
       if (!clipAllowed) return
       if (item.kind === "text" && item.content) {
         void tauriInvoke("clip_apply", { kind: "text", content: item.content }).catch(() => null)
-      } else if (item.kind === "image" && item.content?.startsWith("data:image/png;base64,")) {
+      } else if (item.kind === "image" && useProd.getState().state.clipBinary &&
+        (item.content?.startsWith("data:image/png;base64,") || item.content?.startsWith("data:image/jpeg;base64,"))) {
         void tauriInvoke("clip_apply", { kind: "image", content: item.content }).catch(() => null)
       }
     }

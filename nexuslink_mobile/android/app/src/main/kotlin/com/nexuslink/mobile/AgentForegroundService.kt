@@ -56,6 +56,11 @@ class AgentForegroundService : Service() {
 
         /** FA-clipboard-sync (§11.أ): مراقبة الإتاحة تدفع نص حافظة الهاتف إلى الحافظة الموحدة.
          *  تعمل فقط إذا كانت خدمة الوكيل حية ومتصلة بجسر الإنتاجية، مع حرس الحلقة أعلاه. */
+        fun pushClipBinaryFromAccessibility(payload: ClipBinary.Payload) {
+            val svc = liveInstance ?: return
+            svc.pushClipBinary(payload)
+        }
+
         fun pushClipTextFromAccessibility(text: String) {
             if (text.isEmpty() || text == clipLastFromPc || text == clipLastSentToPc) return
             val svc = liveInstance ?: return
@@ -540,6 +545,39 @@ class AgentForegroundService : Service() {
                                     offerId = null,
                                 )
                             }
+                        }
+                    } else if (data.optString("kind") == "image" || data.optString("kind") == "file") {
+                        // حافظة شاملة: تطبيق قابل للصق عبر Uri من FileProvider
+                        // عند موافقة الهاتف؛ بلا موافقة لا يُكتب شيء.
+                        var applied = false
+                        if (ClipBinary.enabled(this@AgentForegroundService)) {
+                            try {
+                                val content = data.optString("content")
+                                val comma = content.indexOf(',')
+                                val mime = data.optString("mime").ifEmpty { "application/octet-stream" }
+                                if (comma > 0) {
+                                    val bytes = android.util.Base64.decode(content.substring(comma + 1), android.util.Base64.DEFAULT)
+                                    if (bytes.isNotEmpty() && bytes.size <= ClipBinary.MAX_BYTES) {
+                                        val ext = when (mime) { "image/png" -> "png"; "image/jpeg" -> "jpg"; else -> "bin" }
+                                        val f = java.io.File(cacheDir, "clip-incoming.$ext")
+                                        f.writeBytes(bytes)
+                                        val uri = androidx.core.content.FileProvider.getUriForFile(
+                                            this@AgentForegroundService, "$packageName.fileprovider", f)
+                                        val cm = getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                                        cm.setPrimaryClip(android.content.ClipData.newUri(contentResolver, "NexusLink", uri))
+                                        applied = true
+                                    }
+                                }
+                            } catch (_: Exception) { applied = false }
+                        }
+                        if (!uiAlive) {
+                            val label = if (data.optString("kind") == "image") "صورة" else "ملف"
+                            notifyTx(
+                                id = 7300 + (data.optString("id").hashCode() and 0x7fffffff) % 300,
+                                title = "$label من ${data.optString("deviceName", "الكمبيوتر")}",
+                                body = if (applied) "جاهز للّصق" else "وصل — فعّل صور وملفات الحافظة للّصق",
+                                offerId = null,
+                            )
                         }
                     } else if (!uiAlive) {
                         val label = if (data.optString("kind") == "image") "صورة" else "ملف"
@@ -1595,6 +1633,23 @@ class AgentForegroundService : Service() {
                 put("mode", "auto")
             })
             android.util.Log.i(TAG, "clip pushed to unified clipboard (${text.length} chars)")
+        } catch (_: Exception) {
+        }
+    }
+
+    fun pushClipBinary(payload: ClipBinary.Payload) {
+        if (!ClipBinary.enabled(this)) return
+        val s = prodSocket ?: return
+        try {
+            s.emit("clip:push", JSONObject().apply {
+                put("deviceId", deviceId)
+                put("deviceName", deviceName)
+                put("kind", payload.kind)
+                put("mime", payload.mime)
+                put("content", payload.dataUrl)
+                put("size", payload.size)
+                put("mode", "auto")
+            })
         } catch (_: Exception) {
         }
     }

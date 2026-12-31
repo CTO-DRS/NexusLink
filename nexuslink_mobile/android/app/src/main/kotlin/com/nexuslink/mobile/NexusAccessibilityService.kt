@@ -133,7 +133,12 @@ class NexusAccessibilityService : AccessibilityService() {
         try {
             // الوصف قبل المحتوى: الموسوم حساساً (كلمة مرور من مدير كلمات
             // مرور) لا يُقرأ أصلاً، فلا يُرسَل ولا يُحفَظ ولا يُسجَّل.
-            val text = ClipboardSensitivity.readTextIfNotSensitive(this)
+            val binary = ClipBinary.readIfConsented(this)
+            if (binary != null && binary.dataUrl != clipLastSeen) {
+                clipLastSeen = binary.dataUrl
+                AgentForegroundService.pushClipBinaryFromAccessibility(binary)
+            }
+            val text = if (binary == null) ClipboardSensitivity.readTextIfNotSensitive(this) else null
             if (text != null && text != clipLastSeen) {
                 clipLastSeen = text
                 AgentForegroundService.pushClipTextFromAccessibility(text)

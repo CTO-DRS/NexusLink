@@ -499,6 +499,11 @@ class MainActivity : FlutterFragmentActivity() {
                     }
                 }
 
+                "clipBinaryConsent" -> result.success(ClipBinary.enabled(this))
+                "setClipBinaryConsent" -> {
+                    ClipBinary.setEnabled(this, call.argument<Boolean>("enabled") == true)
+                    result.success(true)
+                }
                 "notifReplyConsent" -> result.success(NotifReplyRegistry.enabled(this))
                 "setNotifReplyConsent" -> {
                     NotifReplyRegistry.setEnabled(this, call.argument<Boolean>("enabled") == true)
