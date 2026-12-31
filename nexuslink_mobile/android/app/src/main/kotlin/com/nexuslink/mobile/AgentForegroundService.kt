@@ -63,9 +63,12 @@ class AgentForegroundService : Service() {
         }
 
         /** §45 — مرآة الإشعارات: يستدعيها NexusNotificationListener (لا شيء إن لم يكن الوكيل حيًا). */
-        fun mirrorNotification(pkg: String, appName: String, title: String, body: String) {
+        fun mirrorNotification(
+            pkg: String, appName: String, title: String, body: String,
+            replyToken: String? = null, imageB64: String? = null,
+        ) {
             val svc = liveInstance ?: return
-            svc.main.post { svc.emitNotif(pkg, appName, title, body) }
+            svc.main.post { svc.emitNotif(pkg, appName, title, body, replyToken, imageB64) }
         }
 
         private const val BEACON_MS = 5_000L
@@ -604,19 +607,35 @@ class AgentForegroundService : Service() {
                         .put("features", org.json.JSONArray().put("notif")),
                 )
             }
+            // رد من الكمبيوتر: ينفَّذ RemoteInput فعلياً، والنتيجة بلا محتوى.
+            s.on("notif:reply") { args ->
+                val data = args.firstOrNull() as? JSONObject
+                val token = data?.optString("token").orEmpty()
+                val text = data?.optString("text").orEmpty()
+                val reason = NotifReplyRegistry.execute(this, token, text)
+                s.emit(
+                    "notif:reply-result",
+                    JSONObject().put("token", token).put("ok", reason == null)
+                        .put("reason", reason ?: ""),
+                )
+            }
             s.connect()
         } catch (e: Exception) {
             android.util.Log.w(TAG, "comms bridge: ${e.message}")
         }
     }
 
-    internal fun emitNotif(pkg: String, appName: String, title: String, body: String) {
+    internal fun emitNotif(
+        pkg: String, appName: String, title: String, body: String,
+        replyToken: String? = null, imageB64: String? = null,
+    ) {
         val s = commsSocket ?: return
         if (!s.connected()) return // بلا طابور: إشعار فائت أثناء الانقطاع لا يُعاد لاحقًا
-        s.emit(
-            "phone:notif",
-            JSONObject().put("app", pkg).put("appName", appName).put("title", title).put("body", body),
-        )
+        val payload = JSONObject().put("app", pkg).put("appName", appName)
+            .put("title", title).put("body", body)
+        if (replyToken != null) payload.put("replyToken", replyToken)
+        if (imageB64 != null) payload.put("imageB64", imageB64)
+        s.emit("phone:notif", payload)
     }
 
     private fun connectMedia() {

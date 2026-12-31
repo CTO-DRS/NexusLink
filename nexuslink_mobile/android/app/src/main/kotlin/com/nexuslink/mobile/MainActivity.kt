@@ -499,6 +499,11 @@ class MainActivity : FlutterFragmentActivity() {
                     }
                 }
 
+                "notifReplyConsent" -> result.success(NotifReplyRegistry.enabled(this))
+                "setNotifReplyConsent" -> {
+                    NotifReplyRegistry.setEnabled(this, call.argument<Boolean>("enabled") == true)
+                    result.success(true)
+                }
                 "openAccessibilitySettings" -> {
                     try {
                         startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))

@@ -52,6 +52,11 @@ function ToastCard({ toastId }: { toastId: string }) {
             </button>
           </div>
           <p className="text-[12px] text-foreground/85 leading-snug line-clamp-2">{n.body}</p>
+          {n.imageB64 && (
+            // صورة مصغرة عابرة من الهاتف، لا تُحفظ
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={`data:image/jpeg;base64,${n.imageB64}`} alt="" className="mt-1.5 max-h-28 w-full rounded-lg object-cover" />
+          )}
           <span className="text-[9px] text-muted-foreground">{n.appName}</span>
 
           {n.actionable && (

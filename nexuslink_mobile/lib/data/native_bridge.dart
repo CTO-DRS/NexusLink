@@ -176,6 +176,15 @@ class NativeBridge {
     return _guard<bool>(() async => (await _ch.invokeMethod<dynamic>('notifAccessStatus')) == true, false);
   }
 
+  /// موافقة الرد السريع والصور المصغرة من الكمبيوتر (إيقاف افتراضي).
+  Future<bool> notifReplyConsent() async {
+    return _guard<bool>(() async => (await _ch.invokeMethod<dynamic>('notifReplyConsent')) == true, false);
+  }
+
+  Future<void> setNotifReplyConsent(bool on) async {
+    await _guard<dynamic>(() => _ch.invokeMethod('setNotifReplyConsent', {'enabled': on}), null);
+  }
+
   /// §45 — افتح شاشة النظام لمنح الوصول إلى الإشعارات.
   Future<void> openNotifAccessSettings() async {
     await _guard<dynamic>(() => _ch.invokeMethod('openNotifAccessSettings'), null);

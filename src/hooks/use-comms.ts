@@ -195,8 +195,8 @@ export async function quickReplyToNotification(n: MirroredNotification, text: st
       useComms.getState().dismissToast(n.id)
       playSendSound()
       const { quickReply } = await import("@/lib/comms-socket")
-      quickReply({ id: n.id, appId: n.appId, appName: n.appName }, text.trim())
-      toast.success(`تم إرسال ردك عبر ${n.appName}`)
+      quickReply({ id: n.id, appId: n.appId, appName: n.appName, replyToken: n.replyToken }, text.trim())
+      toast.success(n.replyToken ? `أُرسل ردك إلى الهاتف عبر ${n.appName}` : `تم إرسال ردك عبر ${n.appName}`)
     }
   } catch {
     toast.error("فشل إرسال الرد")

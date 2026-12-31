@@ -7,6 +7,7 @@
 // تعدّل الإعلان mDNS فقط — الافتراضات مطابقة للعقد (NEXUS-PC/81).
 import { createServer } from 'http'
 import { Server } from 'socket.io'
+import { ReplyTokens, validImageB64, validReplyText, validReplyToken } from './notif-reply-policy.js'
 
 const PORT = 3003
 const NEXT_BASE = process.env.NEXT_BASE || 'http://127.0.0.1:3000'
@@ -65,6 +66,7 @@ function refuse(socket: { emit: (e: string, d: unknown) => void }, action: strin
   phoneLog(`رُفض «${action}»: لا يوجد وكيل هاتف للاتصالات بعد (المحاكاة تعمل فقط في وضع العرض)`, 'info')
 }
 const agents = new Map<string, { deviceId: string; name: string; notif: number; windowAt: number; guest?: Promise<boolean> }>()
+const replyTokens = new ReplyTokens()
 
 /** دور الجهاز من خادم سطح المكتب: الضيف (ملفات فقط) لا تُعكس إشعاراته */
 async function fetchIsGuest(deviceId: string): Promise<boolean> {
@@ -114,7 +116,7 @@ async function persist(path: string, body: unknown): Promise<Record<string, unkn
 }
 
 // ---------- notification mirroring (ingest → filter rules on desktop server) ----------
-async function mirrorNotification(input: { appId: string; appName?: string; title: string; body: string; actionable?: boolean }) {
+async function mirrorNotification(input: { appId: string; appName?: string; title: string; body: string; actionable?: boolean; replyToken?: string; imageB64?: string }) {
   const app = APPS[input.appId] ?? { id: input.appId, name: input.appName || input.appId, color: '#64748b', actionable: false }
   const out = await persist('/api/comms/notifications', {
     appId: app.id, appName: app.name, title: input.title, body: input.body,
@@ -126,8 +128,10 @@ async function mirrorNotification(input: { appId: string; appName?: string; titl
     createdAt: new Date().toISOString(),
   }) as Record<string, unknown>
   if (notification.status !== 'hidden') {
-    io?.emit('notif:mirror', { notification })
-    console.log('[mirror]', app.id, '-', input.title)
+    // الرمز والصورة عابران: يُبثّان للواجهة ولا يدخلان persist/قاعدة البيانات.
+    const ephemeral = { ...notification, replyToken: input.replyToken ?? null, imageB64: input.imageB64 ?? null }
+    io?.emit('notif:mirror', { notification: ephemeral })
+    console.log('[mirror]', app.id)
   }
 }
 
@@ -453,7 +457,7 @@ io.on('connection', (socket) => {
     io?.emit('comms:agent', { online: true, name, deviceId, features: ['notif'] })
     phoneLog(`وكيل الهاتف متصل بجسر الاتصالات: ${name} — مرآة الإشعارات`, 'ok')
   })
-  socket.on('phone:notif', (d: { app?: unknown; appName?: unknown; title?: unknown; body?: unknown }) => {
+  socket.on('phone:notif', (d: { app?: unknown; appName?: unknown; title?: unknown; body?: unknown; replyToken?: unknown; imageB64?: unknown }) => {
     const a = agents.get(socket.id)
     if (!a) return // لا إشعار بلا تعريف وكيل
     const now = Date.now()
@@ -465,11 +469,37 @@ io.on('connection', (socket) => {
     if (!appId || (!title && !body)) return
     void (a.guest ?? Promise.resolve(false)).then((g) => {
       if (g) return // جهاز ضيف: ملفات فقط
-      void mirrorNotification({ appId, appName: String(d?.appName ?? '').trim().slice(0, 60), title, body, actionable: false })
+      const replyToken = validReplyToken(d?.replyToken) && replyTokens.register(d.replyToken as string, socket.id)
+        ? (d.replyToken as string) : undefined
+      const imageB64 = validImageB64(d?.imageB64) ?? undefined
+      void mirrorNotification({
+        appId, appName: String(d?.appName ?? '').trim().slice(0, 60), title, body,
+        actionable: !!replyToken, replyToken, imageB64,
+      })
+    })
+  })
+
+  // رد من واجهة/إشعار الكمبيوتر → وكيل الهاتف صاحب الرمز فقط.
+  socket.on('notif:reply', (d: { token?: unknown; text?: unknown }) => {
+    if (!pcOnly(socket, 'notif:reply')) return
+    const text = validReplyText(d?.text)
+    const agentId = validReplyToken(d?.token) ? replyTokens.consume(d.token as string) : null
+    if (!text || !agentId) {
+      socket.emit('notif:reply-result', { token: String(d?.token ?? ''), ok: false, reason: !text ? 'bad-text' : 'unknown-or-expired' })
+      return
+    }
+    io?.to(agentId).emit('notif:reply', { token: d.token, text })
+  })
+  socket.on('notif:reply-result', (d: { token?: unknown; ok?: unknown; reason?: unknown }) => {
+    if (!agents.has(socket.id)) return // النتيجة من وكيل معروف فقط، وبلا محتوى
+    io?.emit('notif:reply-result', {
+      token: String(d?.token ?? '').slice(0, 64), ok: d?.ok === true,
+      reason: String(d?.reason ?? '').slice(0, 40),
     })
   })
 
   socket.on('disconnect', () => {
+    replyTokens.dropAgent(socket.id)
     const a = agents.get(socket.id)
     if (a) {
       agents.delete(socket.id)
