@@ -291,3 +291,52 @@ export function tooltipPlacement(
     side: chosen,
   };
 }
+
+// --- Dialog focus trap + dismissal model (WAI-ARIA dialog pattern) ---
+
+/**
+ * Index Tab moves focus to inside a modal dialog: wraps at both
+ * ends, enters at the first (or last with Shift) when focus is
+ * outside the list. -1 when there is nothing focusable.
+ */
+export function dialogTrapIndex(
+  count: number,
+  current: number,
+  shiftKey = false,
+): number {
+  if (count <= 0) return -1;
+  if (current < 0 || current >= count) return shiftKey ? count - 1 : 0;
+  return shiftKey
+    ? (current - 1 + count) % count
+    : (current + 1) % count;
+}
+
+export type DialogDismissSource = "escape" | "outside" | "close";
+
+/**
+ * Whether a dismissal source closes the dialog by default. An
+ * alert dialog never closes on outside interaction — the user must
+ * choose an action — while Escape and explicit close still work.
+ */
+export function dialogDismisses(
+  source: DialogDismissSource,
+  alert: boolean,
+): boolean {
+  if (source === "outside") return !alert;
+  return true;
+}
+
+/**
+ * Index initial focus lands on: an alert dialog focuses its cancel
+ * action (the safe choice), a plain dialog its first focusable.
+ * -1 focuses the dialog container itself.
+ */
+export function dialogInitialFocusIndex(
+  alert: boolean,
+  cancelIndex: number,
+  count: number,
+): number {
+  if (count <= 0) return -1;
+  if (alert && cancelIndex >= 0 && cancelIndex < count) return cancelIndex;
+  return 0;
+}
