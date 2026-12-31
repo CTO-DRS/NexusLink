@@ -7,7 +7,7 @@ import { useComms } from "@/lib/comms-store"
 import { useGuard } from "@/lib/guard-store"
 import { useProd } from "@/lib/prod-store"
 import { useI18n } from "@/lib/i18n"
-import { SECTIONS, activeEntry, type NavEntry, type SectionId } from "@/lib/nav"
+import { SECTIONS, activeEntry, useUiMode, visibleSections, type NavEntry, type SectionId } from "@/lib/nav"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { Home, Smartphone, Monitor, ShieldCheck, Workflow, Settings2, MonitorSmartphone } from "lucide-react"
 import type { LucideIcon } from "lucide-react"
@@ -44,6 +44,7 @@ export function Dock() {
   const unseenClips = useProd((s) => s.unseenClips)
   const activeCount = transfers.filter((x) => x.status === "active" || x.status === "queued").length
   const { section: cur } = activeEntry(view, guardTab)
+  const sections = visibleSections(useUiMode())
 
   const badge: Partial<Record<SectionId, { n?: number; alert?: boolean; tone: string }>> = {
     phone: activeCount + unreadNotifs + unreadMsgs > 0
@@ -56,7 +57,7 @@ export function Dock() {
   return (
     <nav aria-label={t("التنقل الرئيسي")} className="fixed bottom-3 inset-x-0 z-50 flex justify-center px-2">
       <div className="flex items-end gap-1 rounded-3xl border bg-card/90 backdrop-blur-xl nx-shadow-lift px-1.5 py-1.5 max-w-[98vw]">
-        {SECTIONS.map((s) => {
+        {sections.map((s) => {
           const active = s.id === cur.id
           const Icon = ICONS[s.id]
           const label = t(s.label)
@@ -102,7 +103,10 @@ export function SectionTabs() {
   const view = useNexus((s) => s.view)
   const guardTab = useGuard((s) => s.tab)
   const { t } = useI18n()
-  const { section, entry } = activeEntry(view, guardTab)
+  const { section: full, entry } = activeEntry(view, guardTab)
+  const mode = useUiMode()
+  // في الوضع المبسط تُخفى الشاشات المتقدمة من الشريط — إلا الشاشة المفتوحة الآن (لا يضيع موقع المستخدم)
+  const section = { ...full, entries: full.entries.filter((e) => mode === "full" || !e.advanced || e.key === entry.key) }
   if (section.entries.length < 2) return null
   return (
     <div role="tablist" aria-label={t(section.label)} className="mb-4 -mx-1 overflow-x-auto">

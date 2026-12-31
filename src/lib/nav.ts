@@ -3,6 +3,7 @@
 // كانت 15 شاشة متساوية في شريط واحد. الآن 6 أقسام حسب طبيعة الاستخدام،
 // وكل قسم له شاشات فرعية تظهر كشريط تبويب أعلى المحتوى. معرّفات الشاشات
 // (ViewId) لم تتغير — الروابط العميقة ?view= والاختصارات تعمل كما هي.
+import { useSyncExternalStore } from "react"
 import type { ViewId } from "@/lib/store"
 import type { GuardTab } from "@/lib/guard-store"
 
@@ -16,6 +17,8 @@ export interface NavEntry {
   guardTab?: GuardTab
   label: string
   hint: string
+  /** شاشة متقدمة: تُخفى في «الوضع المبسط» (system-map §5 — لا تعرض ما لا يحتاجه المستخدم) */
+  advanced?: boolean
 }
 
 export interface NavSection {
@@ -48,7 +51,7 @@ export const SECTIONS: NavSection[] = [
     entries: [
       { key: "remote", view: "remote", label: "التحكم بالكمبيوتر", hint: "تحكم بالكمبيوتر من الهاتف" },
       { key: "prod", view: "prod", label: "الحافظة والمتابعة", hint: "الحافظة والمتابعة والنسخ الاحتياطي" },
-      { key: "storage", view: "storage", label: "التخزين", hint: "مساحة الأجهزة والتنظيف" },
+      { key: "storage", view: "storage", label: "التخزين", hint: "مساحة الأجهزة والتنظيف", advanced: true },
     ],
   },
   {
@@ -64,9 +67,9 @@ export const SECTIONS: NavSection[] = [
     label: "الأتمتة",
     entries: [
       { key: "automation", view: "automation", label: "الروتينات", hint: "أتمتة حسب الوقت والمكان والحدث" },
-      { key: "intel", view: "intel", label: "الذكاء", hint: "البحث الموحد والتحليلات" },
-      { key: "tools", view: "tools", label: "الأدوات", hint: "المسح والمشاركة والطرفية" },
-      { key: "simulator", view: "simulator", label: "هاتف افتراضي", hint: "تجربة الميزات بلا هاتف" },
+      { key: "intel", view: "intel", label: "الذكاء", hint: "البحث الموحد والتحليلات", advanced: true },
+      { key: "tools", view: "tools", label: "الأدوات", hint: "المسح والمشاركة والطرفية", advanced: true },
+      { key: "simulator", view: "simulator", label: "هاتف افتراضي", hint: "تجربة الميزات بلا هاتف", advanced: true },
     ],
   },
   {
@@ -87,4 +90,32 @@ export function activeEntry(view: ViewId, guardTab: GuardTab): { section: NavSec
     }
   }
   return { section: SECTIONS[0], entry: SECTIONS[0].entries[0] }
+}
+
+// ---- الوضع المبسط / الكامل (يُحفظ على هذا الجهاز) ----
+
+export type UiMode = "full" | "simple"
+const MODE_KEY = "nexus-ui-mode"
+const MODE_EVT = "nexus-ui-mode"
+
+export function getUiMode(): UiMode {
+  if (typeof window === "undefined") return "full"
+  try { return localStorage.getItem(MODE_KEY) === "simple" ? "simple" : "full" } catch { return "full" }
+}
+export function setUiMode(m: UiMode) {
+  try { localStorage.setItem(MODE_KEY, m) } catch {}
+  window.dispatchEvent(new Event(MODE_EVT))
+}
+function subscribe(cb: () => void) {
+  window.addEventListener(MODE_EVT, cb)
+  window.addEventListener("storage", cb)
+  return () => { window.removeEventListener(MODE_EVT, cb); window.removeEventListener("storage", cb) }
+}
+export function useUiMode(): UiMode {
+  return useSyncExternalStore(subscribe, getUiMode, () => "full")
+}
+/** الأقسام الظاهرة حسب الوضع — المبسط يخفي الشاشات المتقدمة والأقسام الفارغة */
+export function visibleSections(mode: UiMode): NavSection[] {
+  if (mode === "full") return SECTIONS
+  return SECTIONS.map((s) => ({ ...s, entries: s.entries.filter((e) => !e.advanced) })).filter((s) => s.entries.length > 0)
 }

@@ -31,6 +31,7 @@ import { tauriInvoke } from "@/lib/tauri"
 import { BackupShieldCard } from "@/components/nexus/settings/backup-shield-card"
 import { DeveloperCard } from "@/components/nexus/settings/developer-card"
 import { CloudModeCard } from "@/components/nexus/settings/cloud-mode-card"
+import { useUiMode, setUiMode } from "@/lib/nav"
 
 const SHORTCUT_ORDER: ShortcutAction[] = [
   "palette", "help", "sendFile", "lock", "theme", "lang", "contrast", "speedtest", "dnd",
@@ -492,6 +493,8 @@ export function SettingsView() {
 
       {show("appearance") && (
         <>
+        <UiModeCard />
+
         {/* الإتاحة */}
         <Card>
           <CardContent className="p-5 space-y-5">
@@ -1804,7 +1807,7 @@ function EnterprisePolicyCard() {
 type SettingsPageId = "appearance" | "language" | "connection" | "security" | "data" | "system" | "advanced" | "about"
 
 const SETTINGS_PAGES: { id: SettingsPageId; icon: typeof Info; title: string; desc: string; keys: string }[] = [
-  { id: "appearance", icon: Sun, title: "المظهر وسهولة الوصول", desc: "الوضع الداكن، التباين، حجم الخط، تقليل الحركة، قارئ الشاشة", keys: "theme dark light contrast font motion screen reader داكن فاتح تباين خط حركة إتاحة" },
+  { id: "appearance", icon: Sun, title: "المظهر وسهولة الوصول", desc: "الوضع الداكن، التباين، حجم الخط، تقليل الحركة، قارئ الشاشة", keys: "theme dark light contrast font motion screen reader simple mode داكن فاتح تباين خط حركة إتاحة مبسط" },
   { id: "language", icon: Globe, title: "اللغة", desc: "لغة الواجهة واتجاهها", keys: "language rtl لغة اتجاه عربي english" },
   { id: "connection", icon: Wifi, title: "الاتصال والشبكة", desc: "الاكتشاف، الوصول البعيد، المرحّل، التشفير", keys: "network mdns remote relay encryption شبكة اكتشاف بعيد مرحل تشفير" },
   { id: "security", icon: ShieldCheck, title: "الأمان والخصوصية", desc: "قفل التطبيق، البصمة، الطاقة، سجل التدقيق", keys: "lock pin biometric audit power قفل بصمة سجل تدقيق طاقة" },
@@ -1889,5 +1892,25 @@ function SettingsPageHeader({ page, onBack }: { page: SettingsPageId; onBack: ()
         </div>
       </div>
     </div>
+  )
+}
+
+/** الوضع المبسط: يخفي الشاشات المتقدمة (الذكاء، الأدوات، الهاتف الافتراضي، التخزين) من التنقل */
+function UiModeCard() {
+  const { t } = useI18n()
+  const mode = useUiMode()
+  return (
+    <Card>
+      <CardContent className="p-5">
+        <div className="flex items-center justify-between gap-3">
+          <SectionTitle
+            icon={Sparkles}
+            title={t("الوضع المبسط")}
+            desc={t("يُظهر الشاشات اليومية فقط ويخفي المتقدمة (الذكاء، الأدوات، الهاتف الافتراضي، التخزين) — لا يحذف أي ميزة")}
+          />
+          <Switch checked={mode === "simple"} onCheckedChange={(b) => setUiMode(b ? "simple" : "full")} aria-label={t("الوضع المبسط")} />
+        </div>
+      </CardContent>
+    </Card>
   )
 }

@@ -12,6 +12,7 @@ import { useI18n } from "@/lib/i18n"
 import { SECTIONS } from "@/lib/nav"
 import { openEntry } from "@/components/nexus/dock"
 import { Panel, StatusPill, ActionTile, toneSoft, type Tone } from "@/components/nexus/kit"
+import { NotificationCard } from "@/components/nexus/comms/notifications-tab"
 import {
   Smartphone, MonitorSmartphone, FolderOpen, Send, Camera, BellRing, ArrowDownToLine,
   ArrowUpFromLine, Link2, ShieldAlert, CheckCircle2, ChevronLeft, BatteryMedium, Wifi,
@@ -51,6 +52,7 @@ export function HomeView() {
   const active = transfers.filter((x) => x.status === "active" || x.status === "queued")
   const failed = transfers.filter((x) => x.status === "error")
   const newNotifs = notifs.filter((n) => n.status === "new")
+  const replyable = notifs.filter((n) => n.actionable && n.status === "new").slice(0, 3)
   const recent = [...transfers].slice(-5).reverse()
   // مؤشرات اليوم (البند «رابعًا» — لوحة تحكم حقيقية): من بيانات النقل والإشعارات الفعلية
   const todayDone = transfers.filter((x) => x.status === "done" && x.startedAt >= dayStart)
@@ -73,6 +75,7 @@ export function HomeView() {
   const vis = (id: string) => !hidden.includes(id)
   const BLOCKS = [
     { id: "todo", label: "يحتاج إجراء" },
+    { id: "replies", label: "تنتظر ردك" },
     { id: "metrics", label: "مؤشرات اليوم" },
     { id: "actions", label: "إجراءات سريعة" },
     { id: "recent", label: "النشاط الأخير" },
@@ -146,6 +149,15 @@ export function HomeView() {
           </ul>
         )}
       </Panel>}
+
+      {/* الرد من الرئيسية مباشرة (system-map §5) — آخر ٣ إشعارات قابلة للرد */}
+      {vis("replies") && replyable.length > 0 && (
+        <Panel aria-label={t("تنتظر ردك")} title={t("تنتظر ردك")}>
+          <div className="space-y-2">
+            {replyable.map((n) => <NotificationCard key={n.id} id={n.id} />)}
+          </div>
+        </Panel>
+      )}
 
       {/* مؤشرات اليوم */}
       {vis("metrics") && (
