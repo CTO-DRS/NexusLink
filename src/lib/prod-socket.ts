@@ -1,20 +1,13 @@
 "use client"
-// NexusLink — عميل socket.io لجسر الإنتاجية (XTransformPort=3007)
-import { io, type Socket } from "socket.io-client"
+// NexusLink — عميل القناة الموحدة لجسر الإنتاجية (قناة prod الموحدة)
+import { channelSocket, type ChannelSocket } from "./unified-socket"
 
-let socket: Socket | null = null
+let socket: ChannelSocket | null = null
 
-export function getProdSocket(): Socket {
+export function getProdSocket(): ChannelSocket {
   if (!socket) {
-    socket = io("/?XTransformPort=3007", {
-      transports: ["websocket", "polling"],
-      forceNew: true,
-      reconnection: true,
-      reconnectionAttempts: 30,
-      reconnectionDelay: 1200,
-      timeout: 10000,
-    })
-    ;(window as unknown as { __nexusProdSocket?: Socket }).__nexusProdSocket = socket
+    socket = channelSocket("prod")
+    ;(window as unknown as { __nexusProdSocket?: ChannelSocket }).__nexusProdSocket = socket
   }
   return socket
 }

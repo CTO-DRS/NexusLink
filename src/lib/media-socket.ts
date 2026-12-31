@@ -1,20 +1,13 @@
 "use client"
-// NexusLink — عميل socket.io لجسر الوسائط والكاميرا (XTransformPort=3005)
-import { io, type Socket } from "socket.io-client"
+// NexusLink — عميل القناة الموحدة لجسر الوسائط والكاميرا (قناة media الموحدة)
+import { channelSocket, type ChannelSocket } from "./unified-socket"
 
-let socket: Socket | null = null
+let socket: ChannelSocket | null = null
 
-export function getMediaSocket(): Socket {
+export function getMediaSocket(): ChannelSocket {
   if (!socket) {
-    socket = io("/?XTransformPort=3005", {
-      transports: ["websocket", "polling"],
-      forceNew: true,
-      reconnection: true,
-      reconnectionAttempts: 20,
-      reconnectionDelay: 1200,
-      timeout: 10000,
-    })
-    ;(window as unknown as { __nexusMediaSocket?: Socket }).__nexusMediaSocket = socket
+    socket = channelSocket("media")
+    ;(window as unknown as { __nexusMediaSocket?: ChannelSocket }).__nexusMediaSocket = socket
   }
   return socket
 }

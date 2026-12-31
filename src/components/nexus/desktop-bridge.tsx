@@ -28,8 +28,8 @@
 //    · دفع حالة الوسائط إلى المخزن المشترك (status.desktop.media للشريط).
 // كل ذلك معطّل خارج وضع سطح المكتب (?desktop=1 — تضبطه procman عند فتح النافذة).
 import { useEffect, useState } from "react"
-import { io, type Socket } from "socket.io-client"
 import { getProdSocket } from "@/lib/prod-socket"
+import { channelSocket } from "@/lib/unified-socket"
 import { useProd } from "@/lib/prod-store"
 import { useNexus, type ShortcutAction, type ViewId } from "@/lib/store"
 import { tauriInvoke } from "@/lib/tauri"
@@ -152,14 +152,7 @@ export function DesktopBridge() {
     // ------------------------------------------------------------------
     // FA-power (عقد §12) — الطبقة الأصلية تنفّذ أوامر النظام/الطاقة الحقيقية
     // ------------------------------------------------------------------
-    const rcSock: Socket = io("/?XTransformPort=3004", {
-      transports: ["websocket", "polling"],
-      forceNew: true,
-      reconnection: true,
-      reconnectionDelay: 2000,
-      reconnectionDelayMax: 15000,
-      timeout: 10000,
-    })
+    const rcSock = channelSocket("remote")
     const registerDesktop = () => {
       void tauriInvoke<string>("system_mac")
         .then((mac) => {
@@ -356,32 +349,18 @@ export function DesktopBridge() {
       }
     })()
 
-    // سوكِت 3006: القفل التلقائي عند ابتعاد الهاتف (منارة القرب → pc:lock)
-    const guardSock: Socket = io("/?XTransformPort=3006", {
-      transports: ["websocket", "polling"],
-      forceNew: true,
-      reconnection: true,
-      reconnectionDelay: 2000,
-      reconnectionDelayMax: 15000,
-      timeout: 10000,
-    })
+    // قناة guard: القفل التلقائي عند ابتعاد الهاتف (منارة القرب → pc:lock)
+    const guardSock = channelSocket("guard")
     const onPcLock = () => {
       void tauriInvoke("power_request", { action: "lock", source: "auto-lock" }).catch(() => null)
     }
     guardSock.on("pc:lock", onPcLock)
 
     // ------------------------------------------------------------------
-    // FA-media (عقد §15) — سوكِت 3005: رحّالة إشارات WebRTC بين الجسر
+    // FA-media (عقد §15) — قناة media: رحّالة إشارات WebRTC بين الجسر
     // ومحرك Rust الأصلي (بث الشاشة kind=screen + الويب كام kind=cam/mic)
     // ------------------------------------------------------------------
-    const mediaSock: Socket = io("/?XTransformPort=3005", {
-      transports: ["websocket", "polling"],
-      forceNew: true,
-      reconnection: true,
-      reconnectionDelay: 2000,
-      reconnectionDelayMax: 15000,
-      timeout: 10000,
-    })
+    const mediaSock = channelSocket("media")
     mediaSock.on("connect", () => {
       mediaSock.emit("media:role", { role: "pc", name: "NEXUS-PC" })
     })

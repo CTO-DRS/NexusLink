@@ -1,22 +1,15 @@
 "use client"
-// NexusLink — عميل socket.io لمحرك الروتينات (عقد §26 — XTransformPort=3008)
-import { io, type Socket } from "socket.io-client"
+// NexusLink — عميل القناة الموحدة لمحرك الروتينات (عقد §26 — قناة automation الموحدة)
+import { channelSocket, type ChannelSocket } from "./unified-socket"
 import type { AutoRule, AutoTrigger } from "./nexus/automation-types"
 
-let socket: Socket | null = null
+let socket: ChannelSocket | null = null
 
-export function getAutomationSocket(): Socket {
+export function getAutomationSocket(): ChannelSocket {
   if (!socket) {
-    socket = io("/?XTransformPort=3008", {
-      transports: ["websocket", "polling"],
-      forceNew: true,
-      reconnection: true,
-      reconnectionAttempts: 30,
-      reconnectionDelay: 1200,
-      timeout: 10000,
-    })
+    socket = channelSocket("automation")
     // تسهيل التشخيص والاختبار من الكونسول
-    ;(window as unknown as { __nexusAutoSocket?: Socket }).__nexusAutoSocket = socket
+    ;(window as unknown as { __nexusAutoSocket?: ChannelSocket }).__nexusAutoSocket = socket
   }
   return socket
 }

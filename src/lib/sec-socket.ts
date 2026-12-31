@@ -1,20 +1,13 @@
 "use client"
-// NexusLink — المرحلة 10: عميل قناة الأمان (XTransformPort=3009)
-import { io, type Socket } from "socket.io-client"
+// NexusLink — المرحلة 10: عميل قناة الأمان (قناة security الموحدة)
+import { channelSocket, type ChannelSocket } from "./unified-socket"
 
-let socket: Socket | null = null
+let socket: ChannelSocket | null = null
 
-export function getSecSocket(): Socket {
+export function getSecSocket(): ChannelSocket {
   if (!socket) {
-    socket = io("/?XTransformPort=3009", {
-      transports: ["websocket", "polling"],
-      forceNew: true,
-      reconnection: true,
-      reconnectionAttempts: 40,
-      reconnectionDelay: 1000,
-      timeout: 10000,
-    })
-    ;(window as unknown as { __nexusSecSocket?: Socket }).__nexusSecSocket = socket
+    socket = channelSocket("security")
+    ;(window as unknown as { __nexusSecSocket?: ChannelSocket }).__nexusSecSocket = socket
   }
   return socket
 }
