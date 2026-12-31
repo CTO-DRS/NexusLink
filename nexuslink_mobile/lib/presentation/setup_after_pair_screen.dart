@@ -41,6 +41,7 @@ const _steps = <_Step>[
   _Step('camera', Icons.videocam_outlined, runtime: true),
   _Step('mic', Icons.mic_none_outlined, runtime: true),
   _Step('photos', Icons.photo_library_outlined, runtime: true),
+  _Step('allFiles', Icons.folder_open_outlined),
   _Step('accessibility', Icons.touch_app_outlined),
   _Step('notifAccess', Icons.mark_chat_unread_outlined),
   _Step('battery', Icons.battery_charging_full_outlined),

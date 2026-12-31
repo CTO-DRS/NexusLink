@@ -24,6 +24,12 @@
         tools:ignore="ProtectedPermissions" />
     <!-- النسخ التلقائي للصور: قراءة DCIM/Pictures (وقت الاستخدام مع شرح) -->
     <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+    <!-- تصفح ملفات الهاتف كاملة من الكمبيوتر (فيديو/صوت + «الوصول لكل الملفات» بموافقة المستخدم) -->
+    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
+    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
+    <uses-permission
+        android:name="android.permission.MANAGE_EXTERNAL_STORAGE"
+        tools:ignore="ScopedStorage" />
     <uses-permission
         android:name="android.permission.READ_EXTERNAL_STORAGE"
         android:maxSdkVersion="32" />

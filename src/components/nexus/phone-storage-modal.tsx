@@ -11,7 +11,7 @@ import {
 } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
-import { Smartphone, Film, Play, Loader2, FolderOpen, ChevronLeft, WifiOff } from "lucide-react"
+import { Smartphone, Film, Play, Loader2, FolderOpen, ChevronLeft, WifiOff, FileText, Download } from "lucide-react"
 import { toast } from "sonner"
 import { fmtSize } from "@/lib/store"
 import { fetchAgentMedia, streamPhoneVideo, type AgentMedia } from "@/lib/desktop-files"
@@ -26,10 +26,13 @@ interface PhoneEntry {
 }
 
 const ROOTS = [
-  { path: "/storage/emulated/0/Movies", label: "الأفلام" },
-  { path: "/storage/emulated/0/DCIM/Camera", label: "الكاميرا" },
+  { path: "/storage/emulated/0", label: "الذاكرة كاملة" },
   { path: "/storage/emulated/0/Download", label: "التنزيلات" },
-  { path: "/storage/emulated/0/WhatsApp/Media/WhatsApp Video", label: "فيديو واتساب" },
+  { path: "/storage/emulated/0/DCIM/Camera", label: "الكاميرا" },
+  { path: "/storage/emulated/0/Pictures", label: "الصور" },
+  { path: "/storage/emulated/0/Documents", label: "المستندات" },
+  { path: "/storage/emulated/0/Movies", label: "الأفلام" },
+  { path: "/storage/emulated/0/Android/media/com.whatsapp/WhatsApp/Media", label: "واتساب" },
 ]
 
 export function PhoneStorageModal({
@@ -94,6 +97,25 @@ export function PhoneStorageModal({
     setStreaming(null)
     if (err) toast.error(err)
     else toast.success(`يبدأ البث: ${e.name}`, { description: "يُفتح في المشغل الافتراضي بعد تجهيز أول 2MB" })
+  }
+
+  const [saving, setSaving] = useState<string | null>(null)
+  const save = async (e: PhoneEntry) => {
+    setSaving(e.path)
+    try {
+      const r = await fetch("/api/phone-media/save", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ path: e.path }),
+      })
+      const j = (await r.json()) as { ok?: boolean; saved?: string; error?: string }
+      if (j.ok && j.saved) toast.success(`نُقل إلى الكمبيوتر: ${e.name}`, { description: j.saved })
+      else toast.error(`تعذر نقل ${e.name}`, { description: j.error })
+    } catch {
+      toast.error(`تعذر نقل ${e.name}`)
+    } finally {
+      setSaving(null)
+    }
   }
 
   const crumbs = dir.split("/").filter(Boolean)
@@ -165,7 +187,7 @@ export function PhoneStorageModal({
               {entries.length === 0 && !busy && (
                 <div className="py-12 text-center text-muted-foreground text-sm">
                   <Film className="w-8 h-8 mx-auto mb-2 opacity-40" />
-                  لا فيديوهات هنا — جرّب موقعًا آخر
+                  المجلد فارغ أو غير مسموح — على الهاتف فعّل «كل ملفات الهاتف» من شاشة الإعداد
                 </div>
               )}
               <div className="grid sm:grid-cols-2 gap-2">
@@ -184,11 +206,31 @@ export function PhoneStorageModal({
                       key={e.path}
                       className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm hover:bg-accent"
                     >
-                      <Film className="w-4 h-4 text-primary shrink-0" />
+                      {e.video ? (
+                        <Film className="w-4 h-4 text-primary shrink-0" />
+                      ) : (
+                        <FileText className="w-4 h-4 opacity-70 shrink-0" />
+                      )}
                       <span className="truncate flex-1" title={e.name}>{e.name}</span>
                       <span className="text-[11px] text-muted-foreground tabular-nums shrink-0">
                         {fmtSize(e.size)}
                       </span>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="h-7 gap-1 shrink-0"
+                        disabled={saving === e.path}
+                        onClick={() => void save(e)}
+                        aria-label={`نقل ${e.name} إلى الكمبيوتر`}
+                      >
+                        {saving === e.path ? (
+                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        ) : (
+                          <Download className="w-3.5 h-3.5" />
+                        )}
+                        نقل
+                      </Button>
+                      {e.video && (
                       <Button
                         size="sm"
                         variant="outline"
@@ -203,6 +245,7 @@ export function PhoneStorageModal({
                         )}
                         بث
                       </Button>
+                      )}
                     </div>
                   )
                 )}

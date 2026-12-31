@@ -20,8 +20,10 @@ import { LayoutGrid, List, Search, FolderPlus, ArrowUpDown, ChevronLeft, Home, C
 import { toast } from "sonner"
 import type { FsEntry } from "@/lib/nexus/types"
 import { pickSendTarget } from "@/lib/nexus/pick-target"
-import { revealEntry, dragOutEntry, realPathOf, isDesktopShell } from "@/lib/desktop-files"
+import { revealEntry, dragOutEntry, realPathOf, isDesktopShell, fetchAgentMedia } from "@/lib/desktop-files"
 import { PhoneStorageModal } from "./phone-storage-modal"
+
+let phoneAutoOpened = false
 
 const QUICK_DIRS = [
   { path: "/", label: "الذاكرة الداخلية", icon: HardDrive },
@@ -55,6 +57,17 @@ export function FilesView() {
   // FA-files — ذاكرة المسارات الحقيقية (أساس السحب الخارجي السريع أثناء الإيماءة)
   const realPaths = useRef<Map<string, string>>(new Map())
   const [phoneStorageOpen, setPhoneStorageOpen] = useState(false)
+  // بلاغ المالك 2026-12-31 «ملفات الهاتف ليست موجودة»: هذا العرض تخزين الكمبيوتر
+  // لكل جهاز؛ ملفات الهاتف الحقيقية تنفتح تلقائيًا أول مرة إن كان الهاتف متصلًا.
+  useEffect(() => {
+    if (phoneAutoOpened) return
+    void fetchAgentMedia().then((m) => {
+      if (m && !phoneAutoOpened) {
+        phoneAutoOpened = true
+        setPhoneStorageOpen(true)
+      }
+    })
+  }, [])
 
   const active = s.devices.find((d) => d.id === s.activeDeviceId)
   const previewableList = useMemo(() => {

@@ -498,6 +498,8 @@ class MainActivity : FlutterFragmentActivity() {
                         "battery" to pm.isIgnoringBatteryOptimizations(packageName),
                         "camera" to (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED),
                         "mic" to (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED),
+                        "allFiles" to (if (Build.VERSION.SDK_INT >= 30) Environment.isExternalStorageManager()
+                            else ContextCompat.checkSelfPermission(this, Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED),
                         "photos" to (ContextCompat.checkSelfPermission(this,
                             if (Build.VERSION.SDK_INT >= 33) Manifest.permission.READ_MEDIA_IMAGES else Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED),
                     ))
@@ -507,6 +509,9 @@ class MainActivity : FlutterFragmentActivity() {
                     val pkg = Uri.parse("package:$packageName")
                     val intent = when (which) {
                         "notifAccess" -> Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS")
+                        "allFiles" -> if (Build.VERSION.SDK_INT >= 30)
+                            Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, pkg)
+                            else Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, pkg)
                         "accessibility" -> Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)
                         "overlay" -> Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, pkg)
                         "writeSettings" -> Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS, pkg)
@@ -531,6 +536,8 @@ class MainActivity : FlutterFragmentActivity() {
                     if (Build.VERSION.SDK_INT >= 33) {
                         perms += Manifest.permission.POST_NOTIFICATIONS
                         perms += Manifest.permission.READ_MEDIA_IMAGES
+                        perms += Manifest.permission.READ_MEDIA_VIDEO
+                        perms += Manifest.permission.READ_MEDIA_AUDIO
                     } else {
                         perms += Manifest.permission.READ_EXTERNAL_STORAGE
                     }
