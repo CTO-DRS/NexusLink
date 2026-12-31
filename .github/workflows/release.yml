@@ -29,13 +29,13 @@ on:
       release_tag:
         description: "وسم الإصدار عند الإرفاق اليدوي"
         type: string
-        default: "v0.1.0"
+        default: "v0.1.1"
 
 permissions:
   contents: write
 
 env:
-  VERSION: "0.1.0" # رقم إصدار موحّد لكل المنصات (يجب أن يطابق الملفات الأربعة — BUILD.md §5). حدّثه مع كل رفع إصدار
+  VERSION: "0.1.1" # رقم إصدار موحّد لكل المنصات (يجب أن يطابق الملفات الأربعة — BUILD.md §5). حدّثه مع كل رفع إصدار
 
 jobs:
   test:

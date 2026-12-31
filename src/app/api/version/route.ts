@@ -8,7 +8,7 @@ import { readEnterprisePolicy, isValidSemver, semverGte } from "@/lib/enterprise
 // سجل الإصدارات = GitHub Releases للمستودع العام (كاش 10 دقائق) — بلا
 // مفاتيح API — مُتحداً مع التاريخ المحلي (البعيد يفوز عند التعارض) وفشل الجلب
 // (أوفلاين/معدل) يعيد قائمة من الإصدار المحلي وحده.
-const CURRENT = "0.1.0"
+const CURRENT = "0.1.1"
 const RELEASES_API = "https://api.github.com/repos/CTO-DRS/NexusLink/releases?per_page=12"
 
 type HistoryEntry = { version: string; tag: string; date: string; items: string[] }
@@ -20,6 +20,17 @@ function localHistory(): HistoryEntry[] {
   return [
     {
       version: CURRENT,
+      tag: "v0.1.1",
+      date: "2026-12-31",
+      items: [
+        "بمجرد ربط الهاتف: شاشة موافقات واحدة على الهاتف بزر «منح الكل»، والكمبيوتر يفتح شاشة الهاتف بالتحكم الكامل تلقائيًا",
+        "إصلاح اتصال الهاتف الحي (الحالة كانت تعلق على «إعادة اتصال»): قنوات الهاتف تشتغل مع إقلاع البرنامج",
+        "الإعدادات السريعة تنفذ فعليًا: الكشاف، الصوت، السطوع، عدم الإزعاج، التدوير",
+        "المثبّت الصامت على ويندوز لا يعلق عند تعريف الشاشة الافتراضية",
+      ],
+    },
+    {
+      version: "0.1.0",
       tag: "v0.1.0",
       date: "2026-12-30",
       items: [
