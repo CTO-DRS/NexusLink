@@ -113,6 +113,9 @@ jobs:
       - name: Measure lab (§56 baseline compare, not-measured slots)
         run: bun scripts/measure-lab-verify.mjs
 
+      - name: Owned store (§57 SQLite engine, seed DB, no data loss)
+        run: bun scripts/store-verify.mjs
+
       - name: Virtual drive core verify (path escape, consent, cache cap)
         run: cargo run --quiet --manifest-path scripts/vdrive-verify/Cargo.toml
 
