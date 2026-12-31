@@ -6,6 +6,7 @@ import { join } from "node:path"
 
 const files = [
   ...readdirSync("src/lib/nexus").filter((f) => f.endsWith("-bridge.ts")).map((f) => join("src/lib/nexus", f)),
+  "src/lib/nexus/unified-channel.ts",
   "mini-services/comms-service/index.ts",
   "mini-services/remote-service/index.ts",
 ]

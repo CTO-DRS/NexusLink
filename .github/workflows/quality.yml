@@ -64,6 +64,8 @@ jobs:
 
       - name: Bridges bind loopback only (P0)
         run: node scripts/bridge-bind-check.mjs
+      - name: Unified channel E2E (one connection, named channels)
+        run: bun scripts/unified-channel-e2e.mjs
 
       - name: Windows — no console windows from subprocesses (winproc::cmd)
         run: node scripts/win-console-check.mjs

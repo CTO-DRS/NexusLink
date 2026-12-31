@@ -13,6 +13,7 @@ export async function register() {
     ["prod", async () => (await import("@/lib/nexus/productivity-bridge")).ensureProdBridge()],
     ["automation", async () => (await import("@/lib/nexus/automation-bridge")).ensureAutomationBridge()],
     ["security", async () => (await import("@/lib/nexus/security-bridge")).ensureSecurityBridge()],
+    ["unified", async () => (await import("@/lib/nexus/unified-channel")).ensureUnifiedChannel()],
   ]
   for (const [name, boot] of boots) {
     try {
