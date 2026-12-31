@@ -2693,3 +2693,19 @@ E2E حي (scripts/sign-core-e2e.mjs) ‏32 فحصًا مرتين متتاليت�
 - **إثبات**: `scripts/nexuswire-verify.mjs` في quality CI —
   نواة ومصافحة وتشفير وعبث وتكرار واستئناف وحدود وقياس محلي
   مقارنة بالقناة الموحدة. لا قياس جهازين ولا ادعاء سرعة.
+
+## §53 نواة الخادم المستقلة — فك Next عن القلب
+
+- القلب (الجسور السبعة والقناة الموحدة وNexusWire) يقلع من
+  `bootCore()` في `src/lib/nexus/core-server.ts` وحده: نفس
+  الترتيب وبوابات البيئة، وفشل جسر لا يوقف الباقين.
+- المدخل المستقل `core/nexus-core.ts` (`bun run core`) يقلع
+  القلب بلا Next، ونقطة صحة loopback على `NEXUS_CORE_PORT`
+  (3018): `/health` و`/status` بحالة كل جسر.
+- Next واجهة رقيقة: `instrumentation.ts` يفوّض `bootCore()`
+  عند `NEXUSLINK_EAGER_BRIDGES=1` كما كان، بلا تغيير سلوك.
+- حد صريح: مسارات API في Next ما زالت تستدعي ensure* كسولًا
+  كما هي؛ نقلها فوق القلب خطوة لاحقة، وحذف Next لا يُعلن
+  حتى تخدم الواجهة من القلب أو بديله.
+- إثبات: `scripts/core-decouple-verify.mjs` في quality CI —
+  إقلاع فعلي بلا Next وصحة وغياب استيراد next عن القلب.
