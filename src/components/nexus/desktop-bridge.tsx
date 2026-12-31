@@ -129,8 +129,8 @@ export function DesktopBridge() {
     const v = sp.get("view")
     if (v) {
       const views: ViewId[] = [
-        "devices", "files", "transfers", "storage", "comms", "simulator",
-        "remote", "media", "guard", "prod", "security", "tools", "settings",
+        "home", "devices", "files", "transfers", "storage", "comms", "simulator",
+        "remote", "media", "guard", "prod", "security", "automation", "intel", "tools", "settings",
       ]
       if (views.includes(v as ViewId)) useNexus.getState().setView(v as ViewId)
     }

@@ -6,7 +6,8 @@ import { useNexus, initPolishPrefs, type ShortcutAction } from "@/lib/store"
 import { useI18n, initLang, announce, cycleLang, langMeta } from "@/lib/i18n"
 import { Toaster } from "@/components/ui/sonner"
 import { TopBar } from "@/components/nexus/top-bar"
-import { Dock } from "@/components/nexus/dock"
+import { Dock, SectionTabs } from "@/components/nexus/dock"
+import { HomeView } from "@/components/nexus/home-view"
 import { DevicesView } from "@/components/nexus/devices-view"
 import { DesktopBridge } from "@/components/nexus/desktop-bridge"
 import { useCommsBridge, syncDnd } from "@/hooks/use-comms"
@@ -249,7 +250,9 @@ export function NexusApp() {
       <div key={lang} className="contents">
         <TopBar />
         <main id="nexus-main" className="flex-1 w-full max-w-7xl mx-auto px-3 sm:px-6 pb-28 pt-4">
+          <SectionTabs />
           <div key={view} className="nexus-enter">
+            {view === "home" && <HomeView />}
             {view === "devices" && <DevicesView />}
             {view === "files" && <FilesView />}
             {view === "transfers" && <TransfersView />}
