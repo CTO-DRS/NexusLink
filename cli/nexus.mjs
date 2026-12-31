@@ -56,6 +56,7 @@ const HELP = `NexusLink CLI (عقد 2.0 — محلي حصرًا)
   wire ping <channel>         قياس NexusWire §52 لقناة (الخادم NEXUS_NEXUSWIRE=1)
   wire emit <channel> <event> ['<json args>']   إرسال حدث وانتظار ack التطبيق
   spec                        مواصفات المنصة المفتوحة وحدودها (§55)
+  measure [--quick] [--baseline <file>]   مختبر قياس §56 (loopback، خروج 2 عند تراجع)
 
 أمثلة:
   node cli/nexus.mjs status
@@ -161,6 +162,18 @@ async function main() {
       return
     }
     case "core": out(await nx.core()); return
+    case "measure": {
+      // المختبر يعمل بـbun (يستورد خادم §52)؛ غيابه خطأ صريح لا بديل صامت
+      const { spawn } = await import("node:child_process")
+      const fwd = [sub, ...rest].filter(Boolean)
+      const child = spawn("bun", ["lab/run.mjs", ...fwd], { stdio: "inherit" })
+      const code = await new Promise((resolve) => {
+        child.on("error", () => resolve(null))
+        child.on("close", resolve)
+      })
+      if (code === null) fail("bun غير موجود؛ مختبر §56 يحتاجه: bun lab/run.mjs")
+      process.exit(code)
+    }
     case "spec": {
       out({
         platform: "docs/platform.md",

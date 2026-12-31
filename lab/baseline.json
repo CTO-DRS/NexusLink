@@ -1,0 +1,94 @@
+{
+  "schema": "nexuslink.measure/1",
+  "generatedAt": "2026-12-31T23:44:31.587Z",
+  "scope": "loopback",
+  "env": {
+    "platform": "linux",
+    "arch": "x64",
+    "runtime": "bun 1.4.4",
+    "cpus": 4,
+    "quick": false
+  },
+  "metrics": {
+    "wire.ack.latency": {
+      "value": 0.077,
+      "unit": "ms",
+      "scope": "loopback",
+      "stats": {
+        "n": 200,
+        "min": 0.055,
+        "median": 0.077,
+        "p95": 0.226,
+        "max": 0.507
+      }
+    },
+    "wire.payload.throughput": {
+      "value": 112.18,
+      "unit": "MiB/s",
+      "scope": "loopback",
+      "note": "حمولة 64KiB × 60، ack لكل إطار مشفر"
+    },
+    "stream.payload.latency": {
+      "value": 0.323,
+      "unit": "ms",
+      "scope": "loopback",
+      "stats": {
+        "n": 30,
+        "min": 0.265,
+        "median": 0.323,
+        "p95": 3.648,
+        "max": 3.78
+      },
+      "note": "حمولة 128KiB على media محليًا؛ بث الجهاز خانة not-measured"
+    },
+    "transfer.loopback.throughput": {
+      "value": 476.078,
+      "unit": "MiB/s",
+      "scope": "loopback",
+      "note": "32MiB قطع 4MiB إلى sink محلي؛ كلفة خادم لا Wi-Fi"
+    },
+    "stability.successRate": {
+      "value": 100,
+      "unit": "%",
+      "scope": "loopback",
+      "note": "8 عملاء × 25 ack متزامنة"
+    },
+    "stability.errors": {
+      "value": 0,
+      "unit": "count",
+      "scope": "loopback"
+    }
+  },
+  "notMeasured": [
+    {
+      "id": "battery.drain",
+      "needs": "هاتف حقيقي بجلسة مقاسة وبطارية مرصودة قبل/بعد",
+      "status": "not-measured"
+    },
+    {
+      "id": "stream.device.latency",
+      "needs": "هاتف وكمبيوتر على شبكة واحدة وقياس p95 من الطرف للطرف",
+      "status": "not-measured"
+    },
+    {
+      "id": "transfer.wifi.throughput",
+      "needs": "جهازان على Wi-Fi واحدة ونسبة من سرعة الرابط الفعلية",
+      "status": "not-measured"
+    },
+    {
+      "id": "competitor.scrcpy",
+      "needs": "scrcpy مثبت على الجهازين نفسيهما وبنفس الشبكة والإعداد",
+      "status": "not-measured"
+    },
+    {
+      "id": "competitor.kdeconnect",
+      "needs": "KDE Connect على الجهازين نفسيهما وبنفس الشبكة",
+      "status": "not-measured"
+    },
+    {
+      "id": "competitor.localsend",
+      "needs": "LocalSend على الجهازين نفسيهما وبنفس الملف والشبكة",
+      "status": "not-measured"
+    }
+  ]
+}
