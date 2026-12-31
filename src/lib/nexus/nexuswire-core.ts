@@ -76,19 +76,28 @@ const put32 = (b: Uint8Array, o: number, v: number) => {
   b[o + 2] = (v >>> 8) & 0xff; b[o + 3] = v & 0xff
 }
 
-export function nwEncode(f: NwFrame): Uint8Array {
-  if (f.payload.length > NW_MAX_PAYLOAD) throw new Error("nexuswire: payload too large")
-  if (f.sessionId.length !== NW_SESSION_ID_BYTES) throw new Error("nexuswire: session id")
-  const out = new Uint8Array(NW_HEADER_BYTES + f.payload.length)
+/** ترويسة فقط بطول حمولة معلن — مسار الختم بلا تخصيص حمولة وهمية */
+export function nwHeader(type: NwType, channelId: number, flags: number,
+  seq: number, ack: number, sessionId: Uint8Array, payloadLen: number): Uint8Array {
+  if (payloadLen > NW_MAX_PAYLOAD) throw new Error("nexuswire: payload too large")
+  if (sessionId.length !== NW_SESSION_ID_BYTES) throw new Error("nexuswire: session id")
+  const out = new Uint8Array(NW_HEADER_BYTES)
   out[0] = 0x4e; out[1] = 0x57 // "NW"
   out[2] = NW_VERSION
-  out[3] = f.type
-  out[4] = f.channelId
-  out[5] = f.flags & 0xff
-  put32(out, 6, f.seq)
-  put32(out, 10, f.ack)
-  out.set(f.sessionId, 14)
-  put32(out, 22, f.payload.length)
+  out[3] = type
+  out[4] = channelId
+  out[5] = flags & 0xff
+  put32(out, 6, seq)
+  put32(out, 10, ack)
+  out.set(sessionId, 14)
+  put32(out, 22, payloadLen)
+  return out
+}
+
+export function nwEncode(f: NwFrame): Uint8Array {
+  const out = new Uint8Array(NW_HEADER_BYTES + f.payload.length)
+  out.set(nwHeader(f.type, f.channelId, f.flags, f.seq, f.ack,
+    f.sessionId, f.payload.length))
   out.set(f.payload, NW_HEADER_BYTES)
   return out
 }
@@ -109,8 +118,8 @@ export function nwDecode(raw: Uint8Array): NwFrame | NwDecodeError {
   return {
     type: raw[3] as NwType, channelId, flags: raw[5],
     seq: u32(raw, 6), ack: u32(raw, 10),
-    sessionId: raw.slice(14, 22),
-    payload: raw.slice(NW_HEADER_BYTES),
+    sessionId: raw.subarray(14, 22),
+    payload: raw.subarray(NW_HEADER_BYTES),
   }
 }
 
@@ -119,8 +128,8 @@ export function nwEncodeMsg(event: string, args: unknown[]): Uint8Array {
   if (!event || event.length > 128 || event.startsWith("chan:") || event.startsWith("nw:"))
     throw new Error("nexuswire: bad event")
   if (!Array.isArray(args) || args.length > 8) throw new Error("nexuswire: bad args")
-  const ev = new TextEncoder().encode(event)
-  const body = new TextEncoder().encode(JSON.stringify(args))
+  const ev = TEXT_ENCODER.encode(event)
+  const body = TEXT_ENCODER.encode(JSON.stringify(args))
   const out = new Uint8Array(1 + ev.length + body.length)
   out[0] = ev.length
   out.set(ev, 1)
@@ -133,9 +142,9 @@ export function nwDecodeMsg(payload: Uint8Array): { event: string; args: unknown
   const evLen = payload[0]
   if (evLen === 0 || evLen > 128 || payload.length < 1 + evLen) return null
   try {
-    const event = new TextDecoder().decode(payload.subarray(1, 1 + evLen))
+    const event = TEXT_DECODER.decode(payload.subarray(1, 1 + evLen))
     if (event.startsWith("chan:") || event.startsWith("nw:")) return null
-    const args = JSON.parse(new TextDecoder().decode(payload.subarray(1 + evLen)))
+    const args = JSON.parse(TEXT_DECODER.decode(payload.subarray(1 + evLen)))
     if (!Array.isArray(args) || args.length > 8) return null
     return { event, args }
   } catch {
@@ -143,10 +152,12 @@ export function nwDecodeMsg(payload: Uint8Array): { event: string; args: unknown
   }
 }
 
-export const nwEncodeJson = (v: unknown) => new TextEncoder().encode(JSON.stringify(v))
+const TEXT_ENCODER = new TextEncoder()
+const TEXT_DECODER = new TextDecoder()
+export const nwEncodeJson = (v: unknown) => TEXT_ENCODER.encode(JSON.stringify(v))
 export function nwDecodeJson(payload: Uint8Array): Record<string, unknown> | null {
   try {
-    const v = JSON.parse(new TextDecoder().decode(payload))
+    const v = JSON.parse(TEXT_DECODER.decode(payload))
     return v && typeof v === "object" && !Array.isArray(v) ? v : null
   } catch {
     return null
@@ -208,8 +219,11 @@ export class NwSessionCore {
 
   /** ack تراكمي وارد: حرّر كل seq ≤ ack في القناة */
   onAck(channelId: number, ack: number) {
-    if (ack > (this.ackedOut.get(channelId) ?? 0)) this.ackedOut.set(channelId, ack)
-    this.replay = this.replay.filter((r) => !(r.channelId === channelId && r.seq <= ack))
+    if (ack <= (this.ackedOut.get(channelId) ?? 0)) return
+    this.ackedOut.set(channelId, ack)
+    if (this.replay.length) {
+      this.replay = this.replay.filter((r) => !(r.channelId === channelId && r.seq <= ack))
+    }
   }
 
   /** إطارات لم يؤكدها الطرف الآخر بعد آخر ack معروف منه لكل قناة */

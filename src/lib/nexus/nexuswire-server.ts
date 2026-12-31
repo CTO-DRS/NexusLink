@@ -18,7 +18,7 @@ import {
   NW_TYPE, NW_FLAG_ACK_REQ, NW_FLAG_ENCRYPTED, NW_CONTROL, NW_HEADER_BYTES,
   NW_MAX_PAYLOAD, NW_RESUME_TTL_MS, NwRateBucket, NwSessionCore,
   nwChannelById, nwChannelByName, nwDecode, nwDecodeJson, nwDecodeMsg,
-  nwEncode, nwEncodeJson, nwEncodeMsg, nwSessionIdHex, type NwFrame,
+  nwEncode, nwEncodeJson, nwEncodeMsg, nwHeader, nwSessionIdHex, type NwFrame,
 } from "./nexuswire-core"
 
 const PORT = Number(process.env.NEXUS_NEXUSWIRE_PORT) || 3017
@@ -53,14 +53,19 @@ export function nexusWireStatus() {
 function seal(s: Session, type: NwFrame["type"], channelId: number, flags: number,
   seq: number, ack: number, plain: Uint8Array): Uint8Array {
   const iv = randomBytes(12)
-  const header = nwEncode({
-    type, channelId, flags: flags | NW_FLAG_ENCRYPTED, seq, ack,
-    sessionId: s.core.sessionId, payload: new Uint8Array(iv.length + plain.length + 16),
-  }).subarray(0, NW_HEADER_BYTES)
+  const header = nwHeader(type, channelId, flags | NW_FLAG_ENCRYPTED, seq, ack,
+    s.core.sessionId, iv.length + plain.length + 16)
   const cipher = createCipheriv("aes-256-gcm", s.key, iv)
   cipher.setAAD(header)
-  const ct = Buffer.concat([cipher.update(plain), cipher.final(), cipher.getAuthTag()])
-  return Buffer.concat([header, iv, ct])
+  const ct = cipher.update(plain)
+  const fin = cipher.final()
+  const out = Buffer.allocUnsafe(NW_HEADER_BYTES + 12 + ct.length + fin.length + 16)
+  out.set(header, 0)
+  out.set(iv, NW_HEADER_BYTES)
+  out.set(ct, NW_HEADER_BYTES + 12)
+  out.set(fin, NW_HEADER_BYTES + 12 + ct.length)
+  out.set(cipher.getAuthTag(), out.length - 16)
+  return out
 }
 
 function open(s: Session, raw: Uint8Array): NwFrame | null {
@@ -75,7 +80,9 @@ function open(s: Session, raw: Uint8Array): NwFrame | null {
     const decipher = createDecipheriv("aes-256-gcm", s.key, iv)
     decipher.setAAD(raw.subarray(0, NW_HEADER_BYTES))
     decipher.setAuthTag(tag)
-    const plain = Buffer.concat([decipher.update(ct), decipher.final()])
+    const body = decipher.update(ct)
+    const fin = decipher.final()
+    const plain = fin.length ? Buffer.concat([body, fin]) : body
     return { ...f, payload: plain }
   } catch {
     return null
@@ -85,10 +92,14 @@ function open(s: Session, raw: Uint8Array): NwFrame | null {
 // ── WebSocket خام RFC 6455: ترقية + إطارات مقنّعة من العميل ──
 function wsSend(ws: Socket, data: Uint8Array) {
   const len = data.length
-  const head = len < 126 ? Buffer.from([0x82, len])
-    : len < 65536 ? Buffer.from([0x82, 126, len >> 8, len & 0xff])
-    : (() => { const b = Buffer.alloc(10); b[0] = 0x82; b[1] = 127; b.writeBigUInt64BE(BigInt(len), 2); return b })()
-  ws.write(Buffer.concat([head, data]))
+  const headLen = len < 126 ? 2 : len < 65536 ? 4 : 10
+  const frame = Buffer.allocUnsafe(headLen + len)
+  frame[0] = 0x82
+  if (headLen === 2) frame[1] = len
+  else if (headLen === 4) { frame[1] = 126; frame.writeUInt16BE(len, 2) }
+  else { frame[1] = 127; frame.writeBigUInt64BE(BigInt(len), 2) }
+  frame.set(data, headLen)
+  ws.write(frame)
 }
 
 function wsParser(onMessage: (d: Buffer) => void, onClose: () => void, ws: Socket) {
@@ -96,7 +107,7 @@ function wsParser(onMessage: (d: Buffer) => void, onClose: () => void, ws: Socke
   let frag: Buffer[] = []
   let fragBytes = 0
   return (chunk: Buffer) => {
-    buf = Buffer.concat([buf, chunk])
+    buf = buf.length ? Buffer.concat([buf, chunk]) : chunk
     for (;;) {
       if (buf.length < 2) return
       const fin = (buf[0] & 0x80) !== 0
@@ -114,7 +125,7 @@ function wsParser(onMessage: (d: Buffer) => void, onClose: () => void, ws: Socke
       if (!masked) { ws.destroy(); return } // RFC: إطار عميل بلا قناع = إغلاق
       if (buf.length < off + 4 + len) return
       const mask = buf.subarray(off, off + 4)
-      const payload = Buffer.from(buf.subarray(off + 4, off + 4 + len))
+      const payload = buf.subarray(off + 4, off + 4 + len)
       for (let i = 0; i < payload.length; i++) payload[i] ^= mask[i & 3]
       buf = buf.subarray(off + 4 + len)
       if (op === 8) { onClose(); ws.end(); return }
@@ -128,7 +139,7 @@ function wsParser(onMessage: (d: Buffer) => void, onClose: () => void, ws: Socke
       frag.push(payload); fragBytes += payload.length
       if (fragBytes > NW_MAX_PAYLOAD + 65_536) { ws.destroy(); return }
       if (fin) {
-        const msg = Buffer.concat(frag)
+        const msg = frag.length === 1 ? frag[0] : Buffer.concat(frag)
         frag = []; fragBytes = 0
         onMessage(msg)
       }
@@ -157,6 +168,7 @@ export function ensureNexusWire() {
     ws.write(
       "HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\n" +
       `Connection: Upgrade\r\nSec-WebSocket-Accept: ${accept}\r\n\r\n`)
+    ws.setNoDelay(true) // إطارات صغيرة متسلسلة: لا انتظار Nagle
     const handshake = { address: req.socket.remoteAddress, headers: req.headers }
     const clientIp = realClientIp(handshake)
     const local = isLocalSocket(handshake)
@@ -309,12 +321,13 @@ export function ensureNexusWire() {
           break
         case NW_TYPE.msg: {
           if (!def) return sendError(s, NW_CONTROL, "unknown-channel")
+          if (f.ack) s.core.onAck(def.id, f.ack) // ack محمول من العميل
           const entry = s.joined.get(def.name)
           const reject = (error: string) => {
             sendError(s, def.id, error)
             if (f.flags & NW_FLAG_ACK_REQ) { // ack التطبيق لا يعلّق أبدًا
               const seq = s.core.nextSeq(def.id)
-              sendSealed(s, NW_TYPE.msg, def.id, 0, seq, 0,
+              sendSealed(s, NW_TYPE.msg, def.id, 0, seq, f.seq,
                 nwEncodeMsg("$ack", [f.seq, [{ ok: false, error }]]))
             }
           }
@@ -328,11 +341,14 @@ export function ensureNexusWire() {
           }
           const msg = nwDecodeMsg(f.payload)
           if (!msg) return sendError(s, def.id, "bad-event")
-          sendSealed(s, NW_TYPE.ack, def.id, 0, 0, f.seq, new Uint8Array(0))
+          // ack النقل محمول على إطار $ack عند طلب ack تطبيق؛ بلا طلب يُرسل وحده
+          if (!(f.flags & NW_FLAG_ACK_REQ)) {
+            sendSealed(s, NW_TYPE.ack, def.id, 0, 0, f.seq, new Uint8Array(0))
+          }
           if (f.flags & NW_FLAG_ACK_REQ) {
             entry.inner.emit(msg.event, ...msg.args, (...res: unknown[]) => {
               const seq = s.core.nextSeq(def.id)
-              const frame = seal(s, NW_TYPE.msg, def.id, 0, seq, 0,
+              const frame = seal(s, NW_TYPE.msg, def.id, 0, seq, f.seq,
                 nwEncodeMsg("$ack", [f.seq, res]))
               s.core.trackOutbound(def.id, seq, frame)
               if (s.ws && !s.ws.destroyed) wsSend(s.ws, frame)
