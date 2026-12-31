@@ -884,5 +884,55 @@
       "escape": "Chemin non sûr rejeté par l'ordinateur",
       "badArgs": "Arguments invalides"
     }
+  },
+  "setup": {
+    "title": "Préparez votre téléphone pour le PC",
+    "intro": "Pour mettre votre téléphone dans le PC (écran, contrôle, fichiers, notifications), Android demande votre accord une seule fois.",
+    "progress": "{} sur {} prêts",
+    "grantAll": "Tout autoriser étape par étape",
+    "grant": "Autoriser",
+    "done": "Terminé, démarrer",
+    "later": "Plus tard",
+    "screenNote": "Le partage d'écran est demandé à la première ouverture depuis le PC (Android l'exige à chaque session).",
+    "notifications": {
+      "t": "Notifications",
+      "d": "État de connexion et des transferts"
+    },
+    "camera": {
+      "t": "Caméra",
+      "d": "Utiliser la caméra du téléphone sur le PC"
+    },
+    "mic": {
+      "t": "Micro",
+      "d": "Son pour la caméra et les appels"
+    },
+    "photos": {
+      "t": "Photos et fichiers",
+      "d": "Parcourir et transférer les fichiers depuis le PC"
+    },
+    "accessibility": {
+      "t": "Contrôle total",
+      "d": "Accessibilité : piloter le téléphone à la souris et au clavier"
+    },
+    "notifAccess": {
+      "t": "Accès aux notifications",
+      "d": "Afficher notifications et messages sur le PC"
+    },
+    "battery": {
+      "t": "Arrière-plan",
+      "d": "Empêche Android de couper la liaison au verrouillage"
+    },
+    "overlay": {
+      "t": "Superposition",
+      "d": "Ouvrir les pages demandées par le PC"
+    },
+    "writeSettings": {
+      "t": "Modifier les paramètres",
+      "d": "Luminosité et rotation depuis le PC"
+    },
+    "dnd": {
+      "t": "Ne pas déranger",
+      "d": "Activer Ne pas déranger depuis le PC"
+    }
   }
 }

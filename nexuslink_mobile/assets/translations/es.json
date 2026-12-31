@@ -884,5 +884,55 @@
       "escape": "Ruta insegura rechazada por el ordenador",
       "badArgs": "Argumentos no válidos"
     }
+  },
+  "setup": {
+    "title": "Prepara tu teléfono para el PC",
+    "intro": "Para tener tu teléfono dentro del PC (pantalla, control, archivos y notificaciones), Android necesita tu permiso una sola vez.",
+    "progress": "{} de {} listos",
+    "grantAll": "Conceder todo paso a paso",
+    "grant": "Conceder",
+    "done": "Listo, empezar",
+    "later": "Más tarde",
+    "screenNote": "Compartir pantalla se pide la primera vez que el PC abre tu pantalla (Android lo exige por sesión).",
+    "notifications": {
+      "t": "Notificaciones",
+      "d": "Estado de conexión y transferencias"
+    },
+    "camera": {
+      "t": "Cámara",
+      "d": "Usar la cámara del teléfono en el PC"
+    },
+    "mic": {
+      "t": "Micrófono",
+      "d": "Audio para cámara y llamadas"
+    },
+    "photos": {
+      "t": "Fotos y archivos",
+      "d": "Explorar y transferir archivos desde el PC"
+    },
+    "accessibility": {
+      "t": "Control total",
+      "d": "Accesibilidad: controla el teléfono con ratón y teclado"
+    },
+    "notifAccess": {
+      "t": "Acceso a notificaciones",
+      "d": "Ver notificaciones y mensajes en el PC"
+    },
+    "battery": {
+      "t": "Segundo plano",
+      "d": "Evita que Android corte la conexión al bloquear"
+    },
+    "overlay": {
+      "t": "Mostrar sobre apps",
+      "d": "Abrir páginas que pide el PC"
+    },
+    "writeSettings": {
+      "t": "Modificar ajustes",
+      "d": "Brillo y rotación desde el PC"
+    },
+    "dnd": {
+      "t": "No molestar",
+      "d": "Activar No molestar desde el PC"
+    }
   }
 }

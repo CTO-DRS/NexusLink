@@ -884,5 +884,55 @@
       "escape": "Unsafe path rejected by the computer",
       "badArgs": "Invalid arguments"
     }
+  },
+  "setup": {
+    "title": "Set up your phone for the PC",
+    "intro": "To put your phone inside your PC (screen, control, files and notifications), Android needs your one-time consent for these permissions.",
+    "progress": "{} of {} ready",
+    "grantAll": "Grant all, step by step",
+    "grant": "Grant",
+    "done": "Done, start",
+    "later": "Later",
+    "screenNote": "Screen sharing is asked the first time the PC opens your phone screen (Android requires it per session).",
+    "notifications": {
+      "t": "Notifications",
+      "d": "Show connection and transfer status"
+    },
+    "camera": {
+      "t": "Camera",
+      "d": "Use the phone camera on the PC"
+    },
+    "mic": {
+      "t": "Microphone",
+      "d": "Audio for camera and calls"
+    },
+    "photos": {
+      "t": "Photos & files",
+      "d": "Browse and transfer phone files from the PC"
+    },
+    "accessibility": {
+      "t": "Full control",
+      "d": "Accessibility: control the phone with mouse and keyboard"
+    },
+    "notifAccess": {
+      "t": "Notification access",
+      "d": "Show your notifications and messages on the PC"
+    },
+    "battery": {
+      "t": "Run in background",
+      "d": "Keeps Android from cutting the link when the screen locks"
+    },
+    "overlay": {
+      "t": "Display over apps",
+      "d": "Open pages the PC asks for"
+    },
+    "writeSettings": {
+      "t": "Modify system settings",
+      "d": "Brightness and rotation from the PC"
+    },
+    "dnd": {
+      "t": "Do Not Disturb",
+      "d": "Toggle Do Not Disturb from the PC"
+    }
   }
 }

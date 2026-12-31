@@ -884,5 +884,55 @@
       "escape": "Unsicherer Pfad vom Computer abgelehnt",
       "badArgs": "Ungültige Argumente"
     }
+  },
+  "setup": {
+    "title": "Telefon für den PC einrichten",
+    "intro": "Damit dein Telefon im PC lebt (Bildschirm, Steuerung, Dateien, Benachrichtigungen), braucht Android einmalig deine Zustimmung.",
+    "progress": "{} von {} bereit",
+    "grantAll": "Alle Schritt für Schritt erlauben",
+    "grant": "Erlauben",
+    "done": "Fertig, starten",
+    "later": "Später",
+    "screenNote": "Bildschirmfreigabe wird beim ersten Öffnen vom PC abgefragt (Android verlangt das pro Sitzung).",
+    "notifications": {
+      "t": "Benachrichtigungen",
+      "d": "Verbindungs- und Übertragungsstatus"
+    },
+    "camera": {
+      "t": "Kamera",
+      "d": "Telefonkamera am PC nutzen"
+    },
+    "mic": {
+      "t": "Mikrofon",
+      "d": "Ton für Kamera und Anrufe"
+    },
+    "photos": {
+      "t": "Fotos & Dateien",
+      "d": "Telefondateien vom PC durchsuchen und übertragen"
+    },
+    "accessibility": {
+      "t": "Volle Steuerung",
+      "d": "Bedienungshilfe: Telefon mit Maus und Tastatur steuern"
+    },
+    "notifAccess": {
+      "t": "Benachrichtigungszugriff",
+      "d": "Benachrichtigungen und Nachrichten am PC zeigen"
+    },
+    "battery": {
+      "t": "Im Hintergrund laufen",
+      "d": "Verhindert Abbruch beim Sperren"
+    },
+    "overlay": {
+      "t": "Über anderen Apps",
+      "d": "Vom PC angeforderte Seiten öffnen"
+    },
+    "writeSettings": {
+      "t": "Systemeinstellungen ändern",
+      "d": "Helligkeit und Drehung vom PC"
+    },
+    "dnd": {
+      "t": "Nicht stören",
+      "d": "Nicht stören vom PC schalten"
+    }
   }
 }

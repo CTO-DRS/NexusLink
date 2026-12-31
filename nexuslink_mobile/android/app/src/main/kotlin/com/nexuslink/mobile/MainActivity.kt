@@ -477,6 +477,67 @@ class MainActivity : FlutterFragmentActivity() {
 
                 // صفحة التطبيق في الإعدادات (App Info) — بوابة «السماح بالإعدادات
                 // المقيّدة» (⋮) لأندرويد 13+ عند التثبيت خارج متجر (عقد §25).
+                // ---------- إعداد ما بعد الاقتران: حالة كل الأذونات + فتح صفحة كل إذن ----------
+                "setupStatus" -> {
+                    val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+                    val pm = getSystemService(Context.POWER_SERVICE) as android.os.PowerManager
+                    val accSetting = try {
+                        Settings.Secure.getString(contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES) ?: ""
+                    } catch (_: Exception) { "" }
+                    val accFlat = ComponentName(packageName, NexusAccessibilityService::class.java.name).flattenToString()
+                    result.success(mapOf(
+                        "notifications" to (Build.VERSION.SDK_INT < 33 ||
+                            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED),
+                        "notifAccess" to try {
+                            androidx.core.app.NotificationManagerCompat.getEnabledListenerPackages(this).contains(packageName)
+                        } catch (_: Exception) { false },
+                        "accessibility" to (accSetting.split(':').any { it.equals(accFlat, true) } || NexusAccessibilityService.isReady),
+                        "overlay" to Settings.canDrawOverlays(this),
+                        "writeSettings" to Settings.System.canWrite(this),
+                        "dnd" to nm.isNotificationPolicyAccessGranted,
+                        "battery" to pm.isIgnoringBatteryOptimizations(packageName),
+                        "camera" to (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED),
+                        "mic" to (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED),
+                        "photos" to (ContextCompat.checkSelfPermission(this,
+                            if (Build.VERSION.SDK_INT >= 33) Manifest.permission.READ_MEDIA_IMAGES else Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED),
+                    ))
+                }
+                "openSetupPage" -> {
+                    val which = call.argument<String>("which") ?: ""
+                    val pkg = Uri.parse("package:$packageName")
+                    val intent = when (which) {
+                        "notifAccess" -> Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS")
+                        "accessibility" -> Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)
+                        "overlay" -> Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, pkg)
+                        "writeSettings" -> Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS, pkg)
+                        "dnd" -> Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS)
+                        "battery" -> Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, pkg)
+                        else -> Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, pkg)
+                    }
+                    try {
+                        startActivity(intent)
+                        result.success(true)
+                    } catch (_: Exception) {
+                        try {
+                            startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, pkg))
+                            result.success(true)
+                        } catch (e: Exception) {
+                            result.error("open_failed", e.message, null)
+                        }
+                    }
+                }
+                "requestRuntimePerms" -> {
+                    val perms = mutableListOf(Manifest.permission.CAMERA, Manifest.permission.RECORD_AUDIO)
+                    if (Build.VERSION.SDK_INT >= 33) {
+                        perms += Manifest.permission.POST_NOTIFICATIONS
+                        perms += Manifest.permission.READ_MEDIA_IMAGES
+                    } else {
+                        perms += Manifest.permission.READ_EXTERNAL_STORAGE
+                    }
+                    requestPermissions(perms.toTypedArray(), 4711)
+                    result.success(true)
+                }
+
                 "openAppDetails" -> {
                     try {
                         startActivity(

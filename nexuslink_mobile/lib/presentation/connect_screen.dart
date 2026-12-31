@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -10,6 +12,7 @@ import '../domain/models.dart';
 import '../domain/network_hint.dart';
 import '../state/control_providers.dart';
 import '../state/providers.dart';
+import 'setup_after_pair_screen.dart';
 
 /// شاشة «الاتصال بالسيرفر»: اكتشاف تلقائي mDNS + مسح QR + إدخال يدوي.
 /// اختبار النجاح: مسح QR من الويب ← ظهور الجهاز فورًا في قائمة أجهزة الويب.
@@ -50,6 +53,8 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('connect.done'.tr())),
       );
+      // بعد الاقتران مباشرة: كل الأذونات في شاشة واحدة (إن نقص شيء)
+      unawaited(SetupAfterPairScreen.showIfNeeded(context, ref));
     }
     return ok;
   }
