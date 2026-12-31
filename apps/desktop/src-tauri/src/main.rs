@@ -125,7 +125,7 @@ fn main() {
             // الجولة 4 (عقد §18) — NexusLive: مستقبل UDP الحي على loopback
             live::spawn(handle.clone());
             // بث عتادي §47 — إيقاف افتراضي، NEXUS_HW_STREAM=1 فقط
-            hw_stream::spawn();
+            hw_stream::spawn(handle.clone());
             // -----------------------------------------------------------------
             // FA-harden (عقد §16):
             //  بند 6 — سحب سياسات المخزن المشترك كل 10ث (نفس SQLite)
@@ -188,6 +188,8 @@ fn main() {
             media::media_status,
             live::live_state,
             hw_stream::hw_stream_state,
+            hw_stream::hw_stream_set_key,
+            hw_stream::hw_stream_clear_key,
             vdisplay::vdisplay_status,
             vdisplay::vdisplay_enable,
             vdisplay::vdisplay_disable,

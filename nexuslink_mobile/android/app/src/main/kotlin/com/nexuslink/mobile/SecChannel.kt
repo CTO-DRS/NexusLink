@@ -254,6 +254,16 @@ class SecChannel(
     // الإطارات المشفرة
     // ------------------------------------------------------------------
 
+    /**
+     * مفاتيح بث §47 من مفتاح العصر الحالي — داخلي فقط، null بلا مصافحة.
+     * لا تمر عبر Dart ولا واجهة ولا سجل.
+     */
+    fun hwStreamKeys(): Array<ByteArray>? {
+        val key = synchronized(keyring) { keyring[epoch] } ?: return null
+        if (!kexDone) return null
+        return SecCrypto.deriveHwStreamKeys(key)
+    }
+
     fun sendFrame(kind: String, payload: JSONObject): Boolean {
         val key = synchronized(keyring) { keyring[epoch] } ?: return false
         val p = peer ?: return false

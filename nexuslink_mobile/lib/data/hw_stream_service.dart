@@ -3,7 +3,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 /// بث الشاشة العتادي (عقد §47) — إيقاف افتراضي صريح: لا يبدأ إلا
 /// بتمكين المستخدم الخيار ثم أمر بدء، ولا يمس بث WebRTC الحالي.
-/// المفاتيح تأتي من جلسة قناة الأمان عند المستدعي ولا تُحفظ هنا.
+/// المفتاح يشتقه SecChannel داخليًا في Kotlin ولا يمر هنا إطلاقًا؛
+/// بلا مصافحة أمان يرفض البدء.
 class HwStreamService {
   static const MethodChannel _ch = MethodChannel('nexuslink/agent');
   static const String _prefKey = 'hw_stream_enabled';
@@ -22,8 +23,6 @@ class HwStreamService {
   static Future<bool> start({
     required String host,
     int port = 3013,
-    required String sessionKeyB64,
-    required String encKeyB64,
     int width = 1280,
     int height = 720,
     int fps = 60,
@@ -36,8 +35,6 @@ class HwStreamService {
       return await _ch.invokeMethod<bool>('startHwStream', {
             'host': host,
             'port': port,
-            'sessionKey': sessionKeyB64,
-            'encKey': encKeyB64,
             'width': width,
             'height': height,
             'fps': fps,

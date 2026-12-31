@@ -349,6 +349,9 @@ class AgentForegroundService : Service() {
 
     // ---------- FA-10: وكلاء الواجهة إلى قناة الأمان (MethodChannel) ----------
 
+    /** مفاتيح بث §47 داخليًا من SecChannel — null بلا مصافحة. */
+    fun hwStreamKeys(): Array<ByteArray>? = sec?.hwStreamKeys()
+
     fun secSnapshot(): Map<String, Any?> = sec?.snapshot() ?: mapOf(
         "online" to false, "kexDone" to false, "sasEmoji" to "", "sasHex" to "",
         "fingerprint" to SecCrypto.fingerprintOf(SecCrypto.loadOrGenerateIdentity(this).pub),
