@@ -45,8 +45,8 @@ function openRaw(path: string): Driver {
   }
 }
 
-// DATABASE_URL بأسلوب Prisma: file:مسار. النسبي يُحسم من مجلد
-// prisma/ كما يفعل Prisma، والمطلق كما تضعه الحزمة الموزعة.
+// DATABASE_URL: file:… — النسبي يُحسم من مجلد prisma/
+// توافقًا مع القواعد القائمة، والمطلق كما تضعه الحزمة الموزعة.
 export function resolveDbPath(url: string | undefined): string {
   const raw = url && url.trim() ? url.trim() : "file:../db/custom.db"
   if (!raw.startsWith("file:")) throw new Error("store: DATABASE_URL must be file:… (SQLite)")

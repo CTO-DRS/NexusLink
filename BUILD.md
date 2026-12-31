@@ -50,7 +50,6 @@
 ```bash
 # (أ) الوِب والسيرفر المضمّن
 bun install --frozen-lockfile
-bunx prisma generate
 bunx next build
 cp -r .next/static .next/standalone/.next/
 cp -r public .next/standalone/

@@ -132,8 +132,7 @@ reserved; a declared open set (SDK · CLI · pairing math · oplog · docs) unde
 
 ```bash
 bun install                 # تبعيات الوِب والسيرفر
-bun run db:generate         # عميل Prisma (بعد أي bun install جديد)
-bun run db:push             # إنشاء/تحديث قاعدة البيانات
+bun run db:ensure           # ضمان مخطط قاعدة البيانات إضافيًا (محرك تخزين خاص §57)
 bun run dev                 # next dev على 3000 + كل الجسور داخل نفس العملية
 ```
 
