@@ -2718,3 +2718,27 @@ E2E حي (scripts/sign-core-e2e.mjs) ‏32 فحصًا مرتين متتاليت�
 - إثبات: `scripts/core-decouple-verify.mjs` و
   `scripts/core-api-verify.mjs` في quality CI — إقلاع فعلي
   بلا Next وردود مسارات من القلب وغياب استيراد next.
+
+## §54 نظام تصميم خاص — نواة مكوّنات بلا Radix تدريجياً
+
+- نواة خاصة `src/components/ui/nexus-core.ts` (منطق نقي بلا
+  React: حالة checked، نسبة progress وحالته، سمات separator،
+  دمج خصائص Slot) وبدائيات `nexus-primitives.tsx` على عناصر
+  أصلية: زر بدور switch/checkbox وaria-checked، شريط بدور
+  progressbar، فاصل بدور separator أو زخرفي مخفي، وسم أصلي،
+  وSlot يدمج className وstyle وسلاسل المعالجات وref.
+- المهاجر في هذه الشريحة: Button وBadge (Slot) وSwitch
+  وCheckbox وProgress وSeparator وLabel — الأكثر استعمالاً
+  (81 و68 و26 ملفاً للزر والشارة والمفتاح) — بنفس الواجهة
+  والفئات فلا شاشة تتغير. خرجت ست حزم Radix من
+  الاعتماديات المباشرة؛ الباقي (dialog وtabs وselect وslider
+  وtooltip وقوائم وscroll-area وغيرها) يبقى Radix حتى هجرته.
+- إتاحة ولوحة مفاتيح: تفعيل المفتاح ومربع الاختيار سلوك
+  الزر الأصلي (مسافة وEnter)، وحالة indeterminate تظهر
+  aria-checked=mixed، واسم/قيمة النموذج عبر مدخل مخفي كما
+  كان. RTL: إبهام المفتاح ينعكس، وشريط التقدم يمتلئ من
+  الحافة المنطقية (يمين في العربية).
+- إثبات: `scripts/design-system-verify.mjs` في quality CI —
+  منطق النواة وغياب استيراد Radix من المهاجر وحزمها من
+  package.json وصياغة الملفات وسمات الإتاحة وRTL نصياً.
+  لا متصفح ولا قارئ شاشة هنا؛ CI والجهاز الحكمان.
