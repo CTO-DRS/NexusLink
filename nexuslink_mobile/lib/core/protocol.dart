@@ -7,7 +7,9 @@ class NexusPorts {
   static const int media = 3005; // الوسائط والكاميرا (WebRTC)
   static const int guard = 3006; // الحماية: منارة القرب + أوامر الجهاز
   static const int prod = 3007; // الإنتاجية: الحافظة الموحدة/التسليم
+  static const int automation = 3008; // جسر الأتمتة
   static const int sec = 3009; // قناة E2E المشفرة
+  static const int unified = 3012; // القناة الموحدة خلف البوابة (عقد §46)
   static const int liveUdp = 3010; // الجولة 4 — NexusLive: قناة الإدخال الحي (UDP)
   static const int liveSink = 3011; // حوض Rust على loopback حصرًا (داخلي بالكمبيوتر)
   static const int gateway = 81; // بوابة Caddy: ?XTransformPort=<port>

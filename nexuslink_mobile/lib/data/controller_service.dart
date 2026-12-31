@@ -2,9 +2,9 @@ import 'dart:async';
 
 import 'package:flutter/services.dart';
 import 'package:sensors_plus/sensors_plus.dart';
-import 'package:socket_io_client/socket_io_client.dart' as sio;
 
 import '../core/protocol.dart';
+import 'unified_socket.dart';
 import 'clipboard_guard.dart';
 import 'live_channel.dart';
 
@@ -185,7 +185,7 @@ class ControllerService {
     });
   }
 
-  sio.Socket? _socket;
+  ChanSocket? _socket;
   StreamSubscription<GyroscopeEvent>? _gyroSub;
   Timer? _clipTimer;
   Timer? _pingTimer;
@@ -377,14 +377,8 @@ class ControllerService {
     try {
       const bridgePort = NexusPorts.remote;
       _host = host;
-      final url = mode == 'gateway' ? 'http://$host:$port' : 'http://$host:$bridgePort';
-      final builder = sio.OptionBuilder()
-          .enableReconnection()
-          .setReconnectionDelay(2000)
-          .setReconnectionDelayMax(15000)
-          .setTimeout(Timeouts.socketConnect.inMilliseconds);
-      if (mode == 'gateway') builder.setQuery({'XTransformPort': '$bridgePort', if (pairToken != null && pairToken.isNotEmpty) 'pair': pairToken});
-      final socket = sio.io(url, builder.build());
+      // §46: gateway → قناة منطقية فوق الاتصال الموحد 3012، direct → الجسر القديم
+      final socket = chanSocket(host: host, port: port, mode: mode, bridgePort: bridgePort, pairToken: pairToken);
 
       void bind(String event, void Function(dynamic) fn) => socket.on(event, fn);
 

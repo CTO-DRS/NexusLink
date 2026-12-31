@@ -16,7 +16,6 @@ import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import android.os.PowerManager
-import io.socket.client.IO
 import io.socket.client.Socket
 import io.socket.emitter.Emitter
 import org.json.JSONObject
@@ -181,10 +180,11 @@ class AgentForegroundService : Service() {
         }
     }
 
-    private var socket: Socket? = null
-    private var prodSocket: Socket? = null
-    private var mediaSocket: Socket? = null
-    private var commsSocket: Socket? = null // §45 جسر الاتصالات 3003 (مرآة الإشعارات)
+    // §46: قنوات منطقية فوق اتصال موحد واحد في gateway، جسور قديمة في direct
+    private var socket: ChanSocket? = null
+    private var prodSocket: ChanSocket? = null
+    private var mediaSocket: ChanSocket? = null
+    private var commsSocket: ChanSocket? = null // §45 جسر الاتصالات 3003 (مرآة الإشعارات)
 
     /** FA-10: عميل قناة الأمان المشفرة 3009 — يعمل بلا واجهة إطلاقًا. */
     private var sec: SecChannel? = null
@@ -399,19 +399,9 @@ class AgentForegroundService : Service() {
     // ------------------------------------------------------------------
 
     private fun connect() {
-        val url = if (mode == "gateway") "http://$host:$port" else "http://$host:$bridgePort"
         try {
-            val opts = IO.Options()
-            opts.reconnection = true
-            opts.reconnectionDelay = 2_000
-            opts.reconnectionDelayMax = 15_000
-            opts.timeout = 10_000
-            if (mode == "gateway") {
-                // نفس نمط عميل الويب: Caddy يوجّه ?XTransformPort إلى منفذ الجسر
-                opts.query = AgentServicePrefs.gatewayQuery(bridgePort, pairToken)
-            }
-
-            val s = IO.socket(url, opts)
+            // §46: gateway → قناة guard منطقية فوق الاتصال الموحد 3012
+            val s = chanSocket(host, port, mode, bridgePort, pairToken)
             socket = s
 
             s.on(Socket.EVENT_CONNECT, onConnect)
@@ -501,17 +491,8 @@ class AgentForegroundService : Service() {
 
     private fun connectProd() {
         val prodPort = AgentBridge.PROD_PORT
-        val url = if (mode == "gateway") "http://$host:$port" else "http://$host:$prodPort"
         try {
-            val opts = IO.Options()
-            opts.reconnection = true
-            opts.reconnectionDelay = 2_000
-            opts.reconnectionDelayMax = 15_000
-            opts.timeout = 10_000
-            if (mode == "gateway") {
-                opts.query = AgentServicePrefs.gatewayQuery(prodPort, pairToken)
-            }
-            val s = IO.socket(url, opts)
+            val s = chanSocket(host, port, mode, prodPort, pairToken)
             prodSocket = s
 
             s.on(Socket.EVENT_CONNECT) {
@@ -609,18 +590,9 @@ class AgentForegroundService : Service() {
 
     private fun connectComms() {
         val commsPort = AgentBridge.COMMS_PORT
-        val url = if (mode == "gateway") "http://$host:$port" else "http://$host:$commsPort"
         try {
             commsSocket?.off(); commsSocket?.disconnect()
-            val opts = IO.Options()
-            opts.reconnection = true
-            opts.reconnectionDelay = 2_000
-            opts.reconnectionDelayMax = 15_000
-            opts.timeout = 10_000
-            if (mode == "gateway") {
-                opts.query = AgentServicePrefs.gatewayQuery(commsPort, pairToken)
-            }
-            val s = IO.socket(url, opts)
+            val s = chanSocket(host, port, mode, commsPort, pairToken)
             commsSocket = s
             s.on(Socket.EVENT_CONNECT) {
                 s.emit(
@@ -646,17 +618,8 @@ class AgentForegroundService : Service() {
 
     private fun connectMedia() {
         val mediaPort = 3005
-        val url = if (mode == "gateway") "http://$host:$port" else "http://$host:$mediaPort"
         try {
-            val opts = IO.Options()
-            opts.reconnection = true
-            opts.reconnectionDelay = 2_000
-            opts.reconnectionDelayMax = 15_000
-            opts.timeout = 10_000
-            if (mode == "gateway") {
-                opts.query = AgentServicePrefs.gatewayQuery(mediaPort, pairToken)
-            }
-            val s = IO.socket(url, opts)
+            val s = chanSocket(host, port, mode, mediaPort, pairToken)
             mediaSocket = s
             s.on("cam:shutter") { args ->
                 val data = args.firstOrNull() as? JSONObject

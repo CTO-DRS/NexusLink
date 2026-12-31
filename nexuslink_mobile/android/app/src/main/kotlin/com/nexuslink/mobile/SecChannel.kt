@@ -1,7 +1,6 @@
 package com.nexuslink.mobile
 
 import android.content.Context
-import io.socket.client.IO
 import io.socket.client.Socket
 import org.json.JSONArray
 import org.json.JSONObject
@@ -25,7 +24,7 @@ class SecChannel(
 
     class PeerKeys(val id: String, val name: String, val pub: String, val eph: String)
 
-    private var socket: Socket? = null
+    private var socket: ChanSocket? = null // §46: قناة security منطقية في gateway
 
     // ---- حالة التشفير (مرآة S في use-sec-bridge.ts) ----
     private val identity: SecCrypto.Identity = SecCrypto.loadOrGenerateIdentity(ctx)
@@ -67,17 +66,9 @@ class SecChannel(
     // ------------------------------------------------------------------
 
     fun connect(host: String, port: Int, mode: String, secPort: Int, pairToken: String = "") {
-        val url = if (mode == "gateway") "http://$host:$port" else "http://$host:$secPort"
         try {
-            val opts = IO.Options()
-            opts.reconnection = true
-            opts.reconnectionDelay = 2_000
-            opts.reconnectionDelayMax = 15_000
-            opts.timeout = 10_000
-            if (mode == "gateway") {
-                opts.query = AgentServicePrefs.gatewayQuery(secPort, pairToken)
-            }
-            val s = IO.socket(url, opts)
+            // §46: الحمولات المشفرة تمر مغلفة فقط — الترحيل لا يفك شيئًا
+            val s = chanSocket(host, port, mode, secPort, pairToken)
             socket = s
 
             s.on(Socket.EVENT_CONNECT) {

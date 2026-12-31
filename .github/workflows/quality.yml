@@ -70,6 +70,9 @@ jobs:
       - name: Unified clients E2E (UI facades, queue, ack, rejoin)
         run: bun scripts/unified-clients-e2e.mjs
 
+      - name: Unified phone E2E (agent channels, opaque security, rejoin)
+        run: bun scripts/unified-phone-e2e.mjs
+
       - name: Windows — no console windows from subprocesses (winproc::cmd)
         run: node scripts/win-console-check.mjs
 

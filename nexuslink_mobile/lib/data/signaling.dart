@@ -1,11 +1,11 @@
 import 'dart:async';
 
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:socket_io_client/socket_io_client.dart' as sio;
 
 import '../core/protocol.dart';
 import '../domain/models.dart';
 import 'transfer_engine.dart';
+import 'unified_socket.dart';
 
 /// حدث أمر تحكم من الكمبيوتر على مهمة تنزيل (pause/resume/cancel).
 class TxCommand {
@@ -21,8 +21,8 @@ class TxCommand {
 /// تعمل أثناء حياة الواجهة؛ الخدمة الخلفية (Kotlin) تحمل القناة نفسها
 /// أثناء غياب الواجهة وتنشر الإشعارات.
 class AgentSignaling implements TxSignaling {
-  sio.Socket? _guard;
-  sio.Socket? _prod;
+  ChanSocket? _guard;
+  ChanSocket? _prod;
 
   final _offers = StreamController<TxOfferEvent>.broadcast();
   final _clips = StreamController<ClipItem>.broadcast();
@@ -58,25 +58,15 @@ class AgentSignaling implements TxSignaling {
     );
   }
 
-  sio.Socket _open({
+  ChanSocket _open({
     required String host,
     required int port,
     required String mode,
     required int bridgePort,
     required void Function(String event, dynamic data) onEvent,
   }) {
-    final url = mode == 'gateway' ? 'http://$host:$port' : 'http://$host:$bridgePort';
-    final builder = sio.OptionBuilder()
-        .enableReconnection()
-        .setReconnectionDelay(2000)
-        .setReconnectionDelayMax(15000)
-        .setTimeout(Timeouts.socketConnect.inMilliseconds);
-    if (mode == 'gateway') {
-      // نفس نمط عميل الويب: Caddy يوجّه ?XTransformPort إلى منفذ الجسر
-      final tok = _pairToken;
-      builder.setQuery({'XTransformPort': '$bridgePort', if (tok != null && tok.isNotEmpty) 'pair': tok});
-    }
-    final socket = sio.io(url, builder.build());
+    // §46: gateway → قناتا guard/prod منطقيتان فوق الاتصال الموحد 3012
+    final socket = chanSocket(host: host, port: port, mode: mode, bridgePort: bridgePort, pairToken: _pairToken);
 
     void bind(String event) {
       socket.on(event, (data) => onEvent(event, data));
@@ -133,7 +123,7 @@ class AgentSignaling implements TxSignaling {
   // المؤشر محفوظ محليًا (shared_preferences) — عند العودة يُرسل prod:resume
   // ويرد prod:replay بالعمليات الفائتة بترتيبها؛ الحمولات للهاتف بيانات وصفية
   // حصرًا (حرس F6 نفسه) والمحتوى الكامل يصل عبر قناة 3009 المشفرة.
-  Future<void> _resumeProd(sio.Socket socket) async {
+  Future<void> _resumeProd(ChanSocket socket) async {
     int since = 0;
     try {
       final sp = await SharedPreferences.getInstance();
