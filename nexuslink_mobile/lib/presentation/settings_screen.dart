@@ -232,6 +232,7 @@ class SettingsScreen extends ConsumerWidget {
           const _NotifMirrorCard(),
           const _NotifReplyCard(),
           const _ClipBinaryCard(),
+          const _BleBeaconCard(),
           const SizedBox(height: 14),
 
           // ==== هوية الجهاز ====
@@ -409,6 +410,39 @@ class _ClipBinaryCardState extends ConsumerState<_ClipBinaryCard> {
         value: _on,
         onChanged: (v) async {
           await ref.read(nativeBridgeProvider).setClipBinaryConsent(v);
+          if (mounted) setState(() => _on = v);
+        },
+      ),
+    );
+  }
+}
+
+
+class _BleBeaconCard extends ConsumerStatefulWidget {
+  const _BleBeaconCard();
+  @override
+  ConsumerState<_BleBeaconCard> createState() => _BleBeaconCardState();
+}
+
+class _BleBeaconCardState extends ConsumerState<_BleBeaconCard> {
+  bool _on = false;
+  @override
+  void initState() {
+    super.initState();
+    ref.read(nativeBridgeProvider).bleBeaconConsent().then((v) {
+      if (mounted) setState(() => _on = v);
+    });
+  }
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: SwitchListTile(
+        secondary: const Icon(Icons.bluetooth_searching_rounded),
+        title: const Text('إيقاظ BLE وإعادة الاتصال'),
+        subtitle: const Text('مغلق افتراضياً. عند التفعيل يُطلب إذن مسح البلوتوث، ويوقظ النظام الوكيل عند رصد منارة كمبيوترك المقترن بمعرّف دوّار لا يكشف هوية ولا موقعاً.'),
+        value: _on,
+        onChanged: (v) async {
+          await ref.read(nativeBridgeProvider).setBleBeaconConsent(v);
           if (mounted) setState(() => _on = v);
         },
       ),

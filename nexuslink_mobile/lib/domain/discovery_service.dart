@@ -8,7 +8,11 @@ import 'models.dart';
 class DiscoveryService {
   static const String serviceType = '_nexuslink._tcp';
 
+  static const int maxFound = 32;
+  static const int maxRestarts = 5;
   BonsoirDiscovery? _discovery;
+  int _restarts = 0;
+  bool _wanted = false;
   final List<DiscoveredServer> _found = [];
   final List<void Function(DiscoveredServer)> _onFound = [];
 
@@ -25,6 +29,9 @@ class DiscoveryService {
 
   /// إضافة خادم من مصدر آخر (منارة UDP — P1) بنفس منطق إزالة التكرار.
   void ingest(DiscoveredServer server) {
+    // §50: حدود اكتشاف — منفذ صالح وسقف نتائج، فإعلان غريب لا يغرق القائمة.
+    if (server.port < 1 || server.port > 65535 || server.host.isEmpty) return;
+    if (_found.length >= maxFound) return;
     final exists = _found.any((s) => s.host == server.host && s.port == server.port);
     if (exists) return;
     _found.add(server);
@@ -34,6 +41,7 @@ class DiscoveryService {
   }
 
   Future<void> start() async {
+    _wanted = true;
     if (_discovery != null) return;
     try {
       final discovery = BonsoirDiscovery(type: serviceType);
@@ -43,7 +51,8 @@ class DiscoveryService {
       await discovery.start();
       discovery.eventStream?.listen(_onEvent, onError: (Object e) {
         debugPrint('[mdns] stream error: $e');
-        stop();
+        _discovery = null;
+        _restartWithBackoff();
       });
       debugPrint('[mdns] searching $serviceType …');
     } catch (e) {
@@ -63,9 +72,16 @@ class DiscoveryService {
         final attrs = <String, String>{
           for (final e in svc.attributes.entries) e.key: e.value,
         };
+        // §50: إعلان بلا بروتوكول Nexus المعلن يُرفض؛ الاسم يُنظَّف ويُسقَّف.
+        final proto = attrs['proto'] ?? '';
+        if (!proto.startsWith('Nexus/')) return;
+        final cleanName = svc.name
+            .replaceAll(RegExp(r'[\u0000-\u001f]'), '')
+            .trim();
+        if (cleanName.isEmpty) return;
         // تجاهل خدماتنا السابقة بنفس الاسم+العنوان
         final server = DiscoveredServer(
-          name: svc.name,
+          name: cleanName.length > 64 ? cleanName.substring(0, 64) : cleanName,
           host: host,
           port: svc.port,
           txt: attrs,
@@ -80,7 +96,19 @@ class DiscoveryService {
     }
   }
 
+  /// إعادة بدء بتراجع أُسي 1s→16s وبسقف محاولات، لا حلقة مسح حارة.
+  void _restartWithBackoff() {
+    if (!_wanted || _restarts >= maxRestarts) return;
+    final delay = Duration(seconds: 1 << _restarts);
+    _restarts++;
+    Future<void>.delayed(delay, () {
+      if (_wanted && _discovery == null) start();
+    });
+  }
+
   Future<void> stop() async {
+    _wanted = false;
+    _restarts = 0;
     try {
       await _discovery?.stop();
     } catch (_) {/* تجاهل */}
