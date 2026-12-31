@@ -1,7 +1,7 @@
 "use client"
 // NexusLink — التحكم في منبهات الهاتف وإعداداته السريعة من الكمبيوتر
 import { useState } from "react"
-import { toast } from "sonner"
+import { toast } from "@/components/ui/sonner"
 import {
   AlarmClock, Plus, Trash2, Wifi, Bluetooth, Flashlight, BellOff, RotateCcw,
   Signal, Router, BatteryCharging, Sun, Volume2, BellRing, SlidersHorizontal,

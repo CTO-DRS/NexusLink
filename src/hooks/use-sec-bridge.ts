@@ -3,7 +3,7 @@
 // مصافحة X25519 حقيقية → مفتاح جلسة AES-256-GCM → كل الإطارات مشفرة
 // + تدوير مفاتيح بعصور (epochs) + حماية إعادة + نقل ملفات + أوامر + لصق آمن
 import { useEffect, useRef } from "react"
-import { toast } from "sonner"
+import { toast } from "@/components/ui/sonner"
 import { getSecSocket } from "@/lib/sec-socket"
 import { useSec, type PermRow } from "@/lib/sec-store"
 import { useGuard } from "@/lib/guard-store"

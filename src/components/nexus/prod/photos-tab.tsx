@@ -1,7 +1,7 @@
 "use client"
 // مزامنة الصور التلقائية — صور جديدة على الهاتف تنسخ نفسها للكمبيوتر عند الاتصال
 import { useState } from "react"
-import { toast } from "sonner"
+import { toast } from "@/components/ui/sonner"
 import {
   Images, Camera, RefreshCcw, FolderInput, Sparkles, Loader2,
 } from "lucide-react"

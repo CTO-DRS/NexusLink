@@ -1,7 +1,7 @@
 "use client"
 // مزامنة المجلدات ثنائية الاتجاه — أزواج دائمة بنسخ بايتات حقيقي
 import { useEffect, useState } from "react"
-import { toast } from "sonner"
+import { toast } from "@/components/ui/sonner"
 import {
   FolderSync, Plus, Play, Pause, Trash2, RefreshCcw, FolderOpen,
   ArrowRightLeft, AlertTriangle, ChevronLeft, Loader2, CheckCircle2,

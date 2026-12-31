@@ -1,7 +1,7 @@
 "use client"
 // ملفات التعريف حسب الشبكة — (البيت = مزامنة صور + إشعارات) / (العمل = إشعارات فقط)
 import { useState } from "react"
-import { toast } from "sonner"
+import { toast } from "@/components/ui/sonner"
 import { Home, Briefcase, Coffee, Laptop, Plus, Trash2, Wifi, Loader2, Images, BellRing, ClipboardCheck, FolderSync, Wand2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"

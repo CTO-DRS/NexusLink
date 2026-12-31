@@ -1,7 +1,7 @@
 "use client"
 // NexusLink — إدارة التطبيقات: تثبيت · حذف · فتح · نسخ احتياطي APK (ملف حقيقي)
 import { useEffect, useRef, useState } from "react"
-import { toast } from "sonner"
+import { toast } from "@/components/ui/sonner"
 import {
   PackageOpen, Search, Upload, FolderDown, Trash2, Play, Loader2,
   ShieldCheck, CheckCircle2, Smartphone,

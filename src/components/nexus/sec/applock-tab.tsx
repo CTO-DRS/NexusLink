@@ -1,7 +1,7 @@
 "use client"
 // تبويب قفل التطبيق — حالة قفل الهاتف + قفل عن بُعد + قفل الكمبيوتر
 import { useState } from "react"
-import { toast } from "sonner"
+import { toast } from "@/components/ui/sonner"
 import {
   LockKeyhole, Smartphone, MonitorSmartphone, Fingerprint, Timer, ShieldCheck, Info,
 } from "lucide-react"

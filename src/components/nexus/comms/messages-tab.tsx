@@ -1,7 +1,7 @@
 "use client"
 // الرسائل النصية SMS — قراءة وإرسال من الكمبيوتر مع سجل محادثات كامل
 import { useEffect, useMemo, useRef, useState } from "react"
-import { toast } from "sonner"
+import { toast } from "@/components/ui/sonner"
 import { useComms, initials, avatarColor, relTime, clockTime } from "@/lib/comms-store"
 import { loadThread, sendSms } from "@/hooks/use-comms"
 import { Button } from "@/components/ui/button"

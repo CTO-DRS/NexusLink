@@ -3,7 +3,7 @@
 // قفل التطبيق: PIN + نمط + بصمة/وجه (WebAuthn حقيقي عبر HTTPS)
 // + صلاحيات لكل ميزة (الإنفاذ محلي هنا) + إرسال مشفر (لصق/تخفي) + استقبال الأوامر
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react"
-import { toast } from "sonner"
+import { toast } from "@/components/ui/sonner"
 import {
   ShieldCheck, LockKeyhole, Fingerprint, Delete, Ghost, Send, KeyRound,
   ScanFace, Grip, Timer, Unlock, EyeOff, CheckCircle2,

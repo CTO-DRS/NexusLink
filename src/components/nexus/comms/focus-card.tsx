@@ -3,7 +3,7 @@
 // مفتاح واحد يكتم: تعكيس إشعارات الهاتف + «عدم الإزعاج» المكتبي — بانتهاء
 // ذاتي واستعادة الحالة السابقة، وعدّاد ما كُتم أثناءه (لا شيء يُفقد أبدًا).
 import { useCallback, useEffect, useRef, useState } from "react"
-import { toast } from "sonner"
+import { toast } from "@/components/ui/sonner"
 import { Focus, Plus, Square, TimerReset, BellOff } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"

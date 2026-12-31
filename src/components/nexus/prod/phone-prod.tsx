@@ -2,7 +2,7 @@
 // NexusLink — تبويب الإنتاجية في صفحة الهاتف الحقيقي (/phone)
 // نسخ نص من هاتفك ← Ctrl+V على الكمبيوتر · إرسال روابطك بضغطة · التقاط صور تُتزامن تلقائياً
 import { useEffect, useRef, useState } from "react"
-import { toast } from "sonner"
+import { toast } from "@/components/ui/sonner"
 import {
   ClipboardCopy, Copy, Send, Monitor, CheckCircle2, Camera, Wifi,
   ClipboardList, ArrowUpRight, Loader2,

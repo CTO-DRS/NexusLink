@@ -1,13 +1,16 @@
 "use client"
 
 import { useTheme } from "next-themes"
-import { Toaster as Sonner, ToasterProps } from "sonner"
+import {
+  ToasterPrimitive,
+  type ToasterProps,
+} from "./nexus-sonner"
 
 const Toaster = ({ ...props }: ToasterProps) => {
   const { theme = "system" } = useTheme()
 
   return (
-    <Sonner
+    <ToasterPrimitive
       theme={theme as ToasterProps["theme"]}
       className="toaster group"
       style={
@@ -23,3 +26,9 @@ const Toaster = ({ ...props }: ToasterProps) => {
 }
 
 export { Toaster }
+export { toast } from "./nexus-sonner"
+export type {
+  NexusToast,
+  NexusToastOptions,
+  ToasterProps,
+} from "./nexus-sonner"

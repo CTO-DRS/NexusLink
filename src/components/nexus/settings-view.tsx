@@ -25,7 +25,7 @@ import {
   Lock, Fingerprint, ScrollText, History, Type, Store, RefreshCw, Building2,
   Ban, Tag, Network, CloudOff, ArrowUpDown, Search, ChevronLeft, ChevronRight,
 } from "lucide-react"
-import { toast } from "sonner"
+import { toast } from "@/components/ui/sonner"
 import { pickFolder } from "@/lib/desktop-files"
 import { tauriInvoke } from "@/lib/tauri"
 import { BackupShieldCard } from "@/components/nexus/settings/backup-shield-card"

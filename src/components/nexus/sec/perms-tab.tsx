@@ -1,7 +1,7 @@
 "use client"
 // تبويب الصلاحيات — مفتاح تشغيل/إيقاف لكل ميزة + اختبار الإنفاذ الفعلي
 import { useEffect } from "react"
-import { toast } from "sonner"
+import { toast } from "@/components/ui/sonner"
 import { ToggleLeft, Send, ShieldBan, ShieldCheck, Info } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"

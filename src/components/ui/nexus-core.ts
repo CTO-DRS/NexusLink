@@ -610,3 +610,116 @@ export function toastLiveAttrs(type: "foreground" | "background"): {
     ? { role: "status", "aria-live": "polite" }
     : { role: "alert", "aria-live": "assertive" };
 }
+
+// --- Command palette search (Arabic-aware) ---
+
+/**
+ * Search normalization: strips Arabic diacritics and tatweel, folds
+ * ة/ه, ى/ي, hamza forms and Arabic-Indic digits, lowercases Latin.
+ * «الإعدادات» and «الاعدادات» normalize alike.
+ */
+export function normalizeSearchText(text: string): string {
+  return text
+    .replace(/[ً-ٰٟـ]/g, "")
+    .replace(/[إأآ]/g, "ا")
+    .replace(/ة/g, "ه")
+    .replace(/ى/g, "ي")
+    .replace(/ؤ/g, "و")
+    .replace(/ئ/g, "ي")
+    .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x660))
+    .replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x6f0))
+    .toLowerCase()
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/**
+ * Command match score: 0 = hidden. Exact > prefix > word prefix >
+ * substring > all query tokens present (any order) > subsequence.
+ * Empty query matches everything at 1. Keywords join the haystack.
+ */
+export function commandScore(
+  query: string,
+  value: string,
+  keywords: string[] = [],
+): number {
+  const q = normalizeSearchText(query);
+  if (!q) return 1;
+  const hay = normalizeSearchText([value, ...keywords].join(" "));
+  if (!hay) return 0;
+  if (hay === q) return 1;
+  if (hay.startsWith(q)) return 0.95;
+  if (hay.split(" ").some((w) => w.startsWith(q))) return 0.9;
+  if (hay.includes(q)) return 0.8;
+  const tokens = q.split(" ");
+  if (tokens.length > 1 && tokens.every((t) => hay.includes(t))) return 0.7;
+  let i = 0;
+  for (const ch of hay) if (ch === q[i]) i++;
+  return i === q.length ? 0.4 : 0;
+}
+
+/** Next selectable command index; wraps only when loop is on. */
+export function commandNextIndex(
+  current: number,
+  count: number,
+  delta: number,
+  loop = true,
+): number {
+  if (count <= 0) return -1;
+  if (current < 0) return delta >= 0 ? 0 : count - 1;
+  const next = current + delta;
+  if (loop) return ((next % count) + count) % count;
+  return Math.min(count - 1, Math.max(0, next));
+}
+
+// --- Sonner-style toast queue ---
+
+export type NexusToastType =
+  | "default"
+  | "success"
+  | "error"
+  | "info"
+  | "warning"
+  | "loading";
+
+export interface NexusToastItem {
+  id: string | number;
+  type: NexusToastType;
+  title?: unknown;
+  description?: unknown;
+  duration?: number;
+  [key: string]: unknown;
+}
+
+/** Default lifetimes: loading stays until replaced or dismissed. */
+export function toastDurationFor(
+  type: NexusToastType,
+  duration?: number,
+): number {
+  if (duration !== undefined) return duration;
+  return type === "loading" ? Number.POSITIVE_INFINITY : 4000;
+}
+
+/**
+ * Insert or replace by id (same id updates in place, keeping its
+ * slot), newest last, capped at max visible by dropping oldest.
+ */
+export function upsertToast<T extends NexusToastItem>(
+  list: T[],
+  item: T,
+  max = 3,
+): T[] {
+  const at = list.findIndex((t) => t.id === item.id);
+  const next =
+    at >= 0
+      ? list.map((t, i) => (i === at ? { ...t, ...item } : t))
+      : [...list, item];
+  return next.length > max ? next.slice(next.length - max) : next;
+}
+
+export function dismissToast<T extends NexusToastItem>(
+  list: T[],
+  id?: string | number,
+): T[] {
+  return id === undefined ? [] : list.filter((t) => t.id !== id);
+}

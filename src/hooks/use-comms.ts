@@ -1,7 +1,7 @@
 "use client"
 // NexusLink — خطاف ربط الأحداث الفورية (يُستدعى مرة واحدة في الصفحة)
 import { useEffect } from "react"
-import { toast } from "sonner"
+import { toast } from "@/components/ui/sonner"
 import { useComms } from "@/lib/comms-store"
 import { getCommsSocket } from "@/lib/comms-socket"
 import { playNotifSound, playSendSound, stopRingtone, playConnectSound } from "@/lib/nexus/sounds"

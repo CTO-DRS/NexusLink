@@ -2815,3 +2815,22 @@ E2E حي (scripts/sign-core-e2e.mjs) ‏32 فحصًا مرتين متتاليت�
   لا يستوردها كود المشروع. حد صريح: محتوى الإفصاح المغلق
   مخفي فوراً فلا أنيميشن إغلاق، ومقبض التمرير يظهر بعد
   أول قياس في المتصفح.
+- شريحة command وsonner (آخر مكتبات الواجهة الجاهزة):
+  بدائية خاصة `nexus-command.tsx` (combobox/listbox/option،
+  aria-activedescendant، أسهم وHome/End وPageUp/PageDown
+  وCtrl+N/P وEnter، مجموعات تخفى بلا نتائج، فواصل تخفى عند
+  البحث) وبحث عربي في النواة `normalizeSearchText` (حذف
+  التشكيل والتطويل، طي ة/ه وى/ي والهمزات والأرقام العربية،
+  ف«الاعدادات» تجد «الإعدادات») و`commandScore` (مطابق ثم
+  بادئة ثم كلمة ثم احتواء ثم رموز بأي ترتيب ثم تتابع).
+  و`nexus-sonner.tsx` بنفس سطح sonner المستعمل
+  (toast.success/error/info/warning/loading/message ووصف
+  ومعرّف يستبدل في مكانه ومدة وإجراء وإلغاء وpromise وdismiss،
+  تكديس بحد 3، إيقاف المؤقّت عند hover/focus، سحب للإغلاق،
+  Escape، إعلان assertive للخطأ وpolite لغيره، مواضع وrichColors).
+  استيرادات toast في 55 ملفاً صارت من الغلاف الخاص. خرجت
+  cmdk وsonner من الاعتماديات وأعيد توليد bun.lock؛ صفر
+  Radix في bun.lock كله بعد خروج نسخ cmdk العابرة، وصفر
+  استيراد cmdk/sonner/Radix في src، مثبت بمسح في الفحص.
+  حد صريح: ترتيب النتائج ترتيب التسجيل لا إعادة ترتيب بالنقاط،
+  وtoast بلا أنيميشن تكديس sonner، والإغلاق فوري.

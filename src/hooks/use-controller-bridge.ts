@@ -1,7 +1,7 @@
 "use client"
 // NexusLink — خطاف جهة الهاتف: إرسال الأوامر + مرآة حالة الكمبيوتر
 import { useEffect } from "react"
-import { toast } from "sonner"
+import { toast } from "@/components/ui/sonner"
 import { useRcMirror } from "@/lib/remote-store"
 import { usePerf } from "@/lib/perf-store"
 import { getRemoteSocket, rcPing, consumeAck } from "@/lib/remote-socket"

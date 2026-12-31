@@ -6,7 +6,7 @@
 // الست معلنة على المالك قبل أي ضغطة. لا زر إلغاء قتل في أي مكان — أحادي
 // الاتجاه بنيويًا (الحد 48.و.3).
 import { useEffect, useState, useCallback } from "react"
-import { toast } from "sonner"
+import { toast } from "@/components/ui/sonner"
 import {
   OctagonAlert, ShieldCheck, Fingerprint, Ban, Radio, Cpu, KeyRound, Loader2,
   AlertTriangle, CheckCircle2, ListX, RotateCw,

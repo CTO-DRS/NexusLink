@@ -17,7 +17,7 @@ import {
   ContextMenuSeparator,
 } from "@/components/ui/context-menu"
 import { LayoutGrid, List, Search, FolderPlus, ArrowUpDown, ChevronLeft, Home, Copy, Move, Trash2, FileArchive, PackageOpen, X, Loader2, ArrowDownToLine, Smartphone, Monitor, HardDrive, FolderOpen, CheckSquare, FileArchive as ZipIcon, ExternalLink } from "lucide-react"
-import { toast } from "sonner"
+import { toast } from "@/components/ui/sonner"
 import type { FsEntry } from "@/lib/nexus/types"
 import { pickSendTarget } from "@/lib/nexus/pick-target"
 import { revealEntry, dragOutEntry, realPathOf, isDesktopShell, fetchAgentMedia } from "@/lib/desktop-files"

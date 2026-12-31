@@ -2,7 +2,7 @@
 // الهاتف الافتراضي — محاكي أندرويد متصل عبر Nexus Protocol
 // يُظهر ما يصل للهاتف: ردود سريعة، رسائل SMS من الكمبيوتر، أوامر المكالمات وعدم الإزعاج
 import { useEffect, useState } from "react"
-import { toast } from "sonner"
+import { toast } from "@/components/ui/sonner"
 import { useComms, relTime } from "@/lib/comms-store"
 import { simulate, setAutoMode } from "@/lib/comms-socket"
 import { syncDnd } from "@/hooks/use-comms"

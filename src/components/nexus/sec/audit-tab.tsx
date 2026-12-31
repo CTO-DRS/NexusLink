@@ -1,7 +1,7 @@
 "use client"
 // تبويب سجل التدقيق — كل عملية موثقة وقابلة للمراجعة والتصدير
 import { useEffect, useMemo, useState } from "react"
-import { toast } from "sonner"
+import { toast } from "@/components/ui/sonner"
 import {
   ScrollText, Download, Trash2, KeyRound, ArrowLeftRight, Lock, Flame,
   ShieldAlert, Settings2, Search, EyeOff, Info, QrCode,

@@ -2,7 +2,7 @@
 // NexusLink — خطاف جهة الكمبيوتر لطبقة الإنتاجية (المرحلة 9)
 // الحافظة الموحدة (كتابة حافظة النظام تلقائياً) · التسليم · المزامنة · الشبكات
 import { useEffect } from "react"
-import { toast } from "sonner"
+import { toast } from "@/components/ui/sonner"
 import { useProd } from "@/lib/prod-store"
 import { getProdSocket } from "@/lib/prod-socket"
 

@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Input } from "@/components/ui/input"
 import { useI18n } from "@/lib/i18n"
-import { toast } from "sonner"
+import { toast } from "@/components/ui/sonner"
 import { ScanLine, RotateCw, ArrowUp, ArrowDown, Trash2, FileCheck2, X, Plus, Image as ImageIcon, Wand2 } from "lucide-react"
 
 interface ScanPageView { n: number; name: string; size: number; rotate: number; at: number; filter: string; thr: number | null }

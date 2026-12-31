@@ -23,7 +23,7 @@ import {
 } from "lucide-react"
 import type { TriggerKind, ActionKind, AutoRule, AutoTestResult } from "@/lib/nexus/automation-types"
 import { SUSTAINED_TRIGGER_KINDS, COMPOSITE_STATE_KINDS } from "@/lib/nexus/automation-types"
-import { toast } from "sonner"
+import { toast } from "@/components/ui/sonner"
 
 type TFn = (s: string) => string
 

@@ -4,7 +4,7 @@ import { useState } from "react"
 import {
   Power, RotateCcw, MoonStar, BatteryCharging, Lock, Zap, Info, ShieldAlert,
 } from "lucide-react"
-import { toast } from "sonner"
+import { toast } from "@/components/ui/sonner"
 import { rcPower, rcWakeLan } from "@/lib/remote-socket"
 import { useRcMirror } from "@/lib/remote-store"
 import { Button } from "@/components/ui/button"

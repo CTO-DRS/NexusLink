@@ -2,7 +2,7 @@
 // الحافظة المشتركة — إرسال نص من الهاتف إلى الكمبيوتر والعكس مع سجل مزامنة
 import { useState } from "react"
 import { ClipboardPaste, ClipboardCopy, Copy, ArrowUpRight, ArrowDownLeft, Send } from "lucide-react"
-import { toast } from "sonner"
+import { toast } from "@/components/ui/sonner"
 import { rcClipboard } from "@/lib/remote-socket"
 import { useRcMirror } from "@/lib/remote-store"
 import { Button } from "@/components/ui/button"
