@@ -1,5 +1,5 @@
 "use client"
-// NexusLink — عميل NexusWire §52 للواجهة: guard وautomation وcomms
+// NexusLink — عميل NexusWire §52 للواجهة: guard وautomation وcomms وprod
 // ============================================================
 // إيقاف افتراضي: لا يُستعمل إلا بمفتاح محلي
 // localStorage["nexuslink.nexuswire.<channel>"]="1" وخادم مفعّل
@@ -21,7 +21,7 @@ const LIFECYCLE = new Set(["connect", "disconnect", "connect_error"])
 const QUEUE_CAP = 512
 const MAX_ATTEMPTS = 30
 
-export type NexusWireChannel = "guard" | "automation" | "comms"
+export type NexusWireChannel = "guard" | "automation" | "comms" | "prod"
 
 export function nexusWireEnabled(channel: NexusWireChannel): boolean {
   try {

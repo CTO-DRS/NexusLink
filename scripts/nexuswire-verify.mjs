@@ -1,6 +1,6 @@
 #!/usr/bin/env bun
 // §52 NexusWire — تحقق محلي: نواة نقية + خادم حقيقي + معالجات مباشرة وهمية
-// guard/automation/comms مسجلة في سجل المعالجات فلا قفزة socket.io داخلية؛
+// guard/automation/comms/prod مسجلة في سجل المعالجات فلا قفزة socket.io داخلية؛
 // جسرا socket.io الوهميان يخدمان القناة الموحدة للمقارنة فقط.
 // مصافحة X25519 وتشفير وعبث وتكرار واستئناف وحدود، وقياس محلي
 // مقارنة بالقناة الموحدة socket.io (loopback، لا ادعاء جهاز).
@@ -18,12 +18,13 @@ import {
 import { CHANNELS } from "../src/lib/nexus/unified-channel-core.ts"
 import { BridgeHub, registerDirectHub } from "../src/lib/nexus/bridge-hub.ts"
 
-const NW_PORT = 31917, GUARD_PORT = 31906, AUTO_PORT = 31908, COMMS_PORT = 31903, UNIFIED_PORT = 31912
+const NW_PORT = 31917, GUARD_PORT = 31906, AUTO_PORT = 31908, COMMS_PORT = 31903, PROD_PORT = 31907, UNIFIED_PORT = 31912
 process.env.NEXUS_NEXUSWIRE = "1"
 process.env.NEXUS_NEXUSWIRE_PORT = String(NW_PORT)
 process.env.NEXUS_CHAN_PORT_GUARD = String(GUARD_PORT)
 process.env.NEXUS_CHAN_PORT_AUTOMATION = String(AUTO_PORT)
 process.env.NEXUS_CHAN_PORT_COMMS = String(COMMS_PORT)
+process.env.NEXUS_CHAN_PORT_PROD = String(PROD_PORT)
 process.env.NEXUS_UNIFIED_PORT = String(UNIFIED_PORT)
 
 let pass = 0, fail = 0
@@ -136,6 +137,30 @@ const commsCore = createCommsCore({
 })
 commsHub.onConnection((peer) => commsCore.onConnection(peer))
 registerDirectHub("comms", commsHub)
+
+// ── جسر prod وهمي للقناة الموحدة + مركز prod مباشر ──
+// معالجات prod الحقيقية تعتمد db فلا تُقلع هنا؛ المركز الوهمي بنفس
+// أحداثها (prod:hello وclip:push ack وبث clip:new) يثبت الترحيل
+// المباشر وغياب قفزة socket.io، ودلالة F6 في productivity-bridge.
+let prodSocketIoConns = 0, prodDirectCount = 0
+const prodHttp = createServer()
+const prodBridge = new Server(prodHttp, { path: "/" })
+prodBridge.on("connection", (s) => {
+  prodSocketIoConns++
+  s.emit("prod:hello", { at: Date.now() })
+  s.on("clip:push", (d, ack) => { s.emit("clip:new", { content: d?.content ?? "" }); ack?.({ ok: true }) })
+})
+await new Promise((r) => prodHttp.listen(PROD_PORT, "127.0.0.1", r))
+const prodHub = new BridgeHub()
+prodHub.onConnection((peer) => {
+  peer.emit("prod:hello", { at: Date.now(), ip: peer.handshake.address ?? null })
+  peer.on("clip:push", (d, ack) => {
+    prodDirectCount++
+    prodHub.emit("clip:new", { content: d?.content ?? "", deviceId: d?.deviceId ?? null })
+    if (typeof ack === "function") ack({ ok: true })
+  })
+})
+registerDirectHub("prod", prodHub)
 
 const { ensureNexusWire } = await import("../src/lib/nexus/nexuswire-server.ts")
 const { ensureUnifiedChannel } = await import("../src/lib/nexus/unified-channel.ts")
@@ -468,6 +493,60 @@ console.log(`قياس comms محلي loopback ${N} أمر متسلسل: NexusWir
   `(${(commsUniMs / N).toFixed(3)}ms/رسالة) — محلي فقط، لا ادعاء جهاز أو شبكة`)
 check("قياس مقارنة comms اكتمل بالمسارين", commsNwMs > 0 && commsUniMs > 0)
 
+// ── prod عبر NexusWire: مركز مباشر، ack حافظة، عبث ──
+const PROD_ID = nwChannelByName("prod").id
+const pd = new Client()
+await pd.connect()
+await pd.join("prod")
+check("انضمام prod عبر NexusWire وprod:hello من المركز المباشر",
+  pd.joined === true && pd.msgs.some((m) => m.event === "prod:hello"))
+check("prod مباشر: لا اتصال socket.io داخلي قبل قياس القناة الموحدة",
+  prodSocketIoConns === 0)
+const pdAck = await new Promise((res) => pd.emit("clip:push",
+  [{ deviceId: "pc", kind: "text", content: "مرحبا" }], res, PROD_ID))
+await pd.until(() => pd.msgs.some((m) => m.event === "clip:new" && m.args[0]?.content === "مرحبا"))
+check("clip:push عبر prod المباشر يؤكد ack ويبث clip:new",
+  pdAck?.ok === true && prodDirectCount === 1)
+const clipBefore = pd.msgs.filter((m) => m.event === "clip:new").length
+const pdTampered = Buffer.from(pd.seal(NW_TYPE.msg, PROD_ID, 0, 999, 0,
+  nwEncodeMsg("clip:push", [{ deviceId: "pc", kind: "text", content: "عبث" }])))
+pdTampered[pdTampered.length - 1] ^= 0xff
+pd.ws.send(pdTampered)
+await wait(250)
+check("حمولة prod معبث بها لا تصل المركز",
+  prodDirectCount === 1 &&
+  pd.msgs.filter((m) => m.event === "clip:new").length === clipBefore)
+
+// قياس prod: 200 clip:push متسلسلة بack، NexusWire مقابل الموحدة
+async function benchProdNexusWire(n) {
+  const t0 = performance.now()
+  for (let i = 0; i < n; i++) {
+    await new Promise((res) => pd.emit("clip:push",
+      [{ deviceId: "pc", kind: "text", content: "x" }], res, PROD_ID))
+  }
+  return performance.now() - t0
+}
+async function benchProdUnified(n) {
+  const s = io(`http://127.0.0.1:${UNIFIED_PORT}`, { path: "/", transports: ["websocket"] })
+  await new Promise((res) => s.on("connect", res))
+  await new Promise((res) => s.emit("chan:join", { channel: "prod" }, res))
+  const t0 = performance.now()
+  for (let i = 0; i < n; i++) {
+    await new Promise((res) => s.emit("chan:msg",
+      { channel: "prod", event: "clip:push", args: [{ deviceId: "pc", kind: "text", content: "x" }] }, res))
+  }
+  const ms = performance.now() - t0
+  s.disconnect()
+  return ms
+}
+const prodNwMs = await benchProdNexusWire(N)
+const prodUniMs = await benchProdUnified(N)
+console.log(`قياس prod محلي loopback ${N} ack متسلسلة: NexusWire ‏${prodNwMs.toFixed(1)}ms ` +
+  `(${(prodNwMs / N).toFixed(3)}ms/رسالة) مقابل قناة موحدة socket.io ‏${prodUniMs.toFixed(1)}ms ` +
+  `(${(prodUniMs / N).toFixed(3)}ms/رسالة) — محلي فقط، لا ادعاء جهاز أو شبكة`)
+check("قياس مقارنة prod اكتمل بالمسارين", prodNwMs > 0 && prodUniMs > 0)
+
+pd.ws.close(); prodBridge.close(); prodHttp.close()
 cm.ws.close(); commsBridge.close(); commsHttp.close(); c.ws.close(); a.ws.close(); bridge.close(); bridgeHttp.close(); autoBridge.close(); autoHttp.close()
 console.log(`\nnexuswire-verify: ${pass} ناجح، ${fail} فاشل`)
 process.exit(fail ? 1 : 0)
