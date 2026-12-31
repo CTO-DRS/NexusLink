@@ -5,9 +5,9 @@ import 'dart:math' as math;
 import 'package:flutter_webrtc/flutter_webrtc.dart';
 import 'package:image/image.dart' as img;
 import 'package:sensors_plus/sensors_plus.dart';
-import 'package:socket_io_client/socket_io_client.dart' as sio;
 
 import '../core/protocol.dart';
+import 'unified_socket.dart';
 import 'native_bridge.dart';
 import 'transfer_api.dart';
 
@@ -218,7 +218,7 @@ class MediaService {
     required this.native,
   });
 
-  sio.Socket? _socket;
+  ChanSocket? _socket;
   /// FA-media (§15) — اتصال عرض شاشة الكمبيوتر (الكمبيوتر صاحب الوسائط)
   RTCPeerConnection? _screenPc;
   /// الجولة 5 (§24) — مرآة الهاتف هاتف→هاتف (ناشر kind=mirror أو عارضه)
@@ -296,14 +296,8 @@ class MediaService {
     disconnect();
     try {
       const bridgePort = NexusPorts.media;
-      final url = mode == 'gateway' ? 'http://$host:$port' : 'http://$host:$bridgePort';
-      final builder = sio.OptionBuilder()
-          .enableReconnection()
-          .setReconnectionDelay(2000)
-          .setReconnectionDelayMax(15000)
-          .setTimeout(Timeouts.socketConnect.inMilliseconds);
-      if (mode == 'gateway') builder.setQuery({'XTransformPort': '$bridgePort', if (pairToken != null && pairToken.isNotEmpty) 'pair': pairToken});
-      final socket = sio.io(url, builder.build());
+      // §46: gateway → قناة منطقية فوق الاتصال الموحد 3012، direct → الجسر القديم
+      final socket = chanSocket(host: host, port: port, mode: mode, bridgePort: bridgePort, pairToken: pairToken);
 
       void bind(String event, void Function(dynamic) fn) => socket.on(event, fn);
 
