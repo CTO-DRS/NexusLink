@@ -8,7 +8,7 @@
 import { NexusLink, NexusError } from "../sdk/index.mjs"
 
 const argv = process.argv.slice(2)
-const flags = { port: 3000, url: "", json: false, timeout: 0 }
+const flags = { port: 3000, url: "", json: false, timeout: 0, corePort: 0, wirePort: 0 }
 const args = []
 for (let i = 0; i < argv.length; i++) {
   const a = argv[i]
@@ -16,6 +16,8 @@ for (let i = 0; i < argv.length; i++) {
   else if (a === "--url") flags.url = argv[++i]
   else if (a === "--json") flags.json = true
   else if (a === "--timeout") flags.timeout = Number(argv[++i])
+  else if (a === "--core-port") flags.corePort = Number(argv[++i])
+  else if (a === "--wire-port") flags.wirePort = Number(argv[++i])
   else args.push(a)
 }
 
@@ -50,6 +52,10 @@ const HELP = `NexusLink CLI (عقد 2.0 — محلي حصرًا)
   market install <id>         تثبيت تكامل من القناة
   market uninstall <id>       إزالة تكامل
   market sign <file.json>     توقيع manifest بمفتاح القناة المحلية (للمؤلفين)
+  core                        حالة القلب المستقل §53 (جسور بلا Next، :3018)
+  wire ping <channel>         قياس NexusWire §52 لقناة (الخادم NEXUS_NEXUSWIRE=1)
+  wire emit <channel> <event> ['<json args>']   إرسال حدث وانتظار ack التطبيق
+  spec                        مواصفات المنصة المفتوحة وحدودها (§55)
 
 أمثلة:
   node cli/nexus.mjs status
@@ -67,6 +73,8 @@ async function main() {
     nx = new NexusLink({
       ...(flags.url ? { url: flags.url } : { port: flags.port }),
       ...(flags.timeout ? { timeoutMs: flags.timeout } : {}),
+      ...(flags.corePort ? { corePort: flags.corePort } : {}),
+      ...(flags.wirePort ? { wirePort: flags.wirePort } : {}),
     })
   } catch (e) {
     fail(e instanceof NexusError ? e.message : String(e))
@@ -150,6 +158,47 @@ async function main() {
         out(await nx.market.sign(manifest)); return
       }
       fail(`أمر سوق غير معروف: ${sub ?? "(فارغ)"}`)
+      return
+    }
+    case "core": out(await nx.core()); return
+    case "spec": {
+      out({
+        platform: "docs/platform.md",
+        nexuswire: "docs/nexuswire.md (§52)",
+        core: "docs/protocol-contract.md §53",
+        designSystem: "docs/protocol-contract.md §54",
+        sdk: "sdk/index.mjs + sdk/nexuswire.mjs (docs/sdk-guide.md)",
+        boundary: "محلي حصرًا — لا حساب ولا سحابة ولا مفاتيح API",
+      })
+      return
+    }
+    case "wire": {
+      const wire = await nx.wire()
+      try {
+        await wire.connect()
+        if (sub === "ping") {
+          const channel = rest[0]
+          if (!channel) fail("الاستخدام: wire ping <channel>")
+          await wire.join(channel)
+          out({ channel, session: wire.sessionHex, pingMs: await wire.ping(channel) })
+          return
+        }
+        if (sub === "emit") {
+          const [channel, event, raw] = rest
+          if (!channel || !event) fail("الاستخدام: wire emit <channel> <event> ['<json args>']")
+          let args = []
+          if (raw !== undefined) {
+            try { args = JSON.parse(raw) } catch { fail("JSON الوسائط غير صالح") }
+            if (!Array.isArray(args)) fail("الوسائط مصفوفة JSON حصرًا")
+          }
+          await wire.join(channel)
+          out(await wire.emit(channel, event, args))
+          return
+        }
+        fail(`أمر wire غير معروف: ${sub ?? "(فارغ)"} — ping أو emit`)
+      } finally {
+        wire.close()
+      }
       return
     }
     case "status": {

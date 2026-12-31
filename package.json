@@ -11,7 +11,8 @@
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
     "db:reset": "prisma migrate reset",
-    "core": "bun core/nexus-core.ts"
+    "core": "bun core/nexus-core.ts",
+    "cli": "node cli/nexus.mjs"
   },
   "dependencies": {
     "@noble/curves": "1.8.2",
