@@ -67,6 +67,14 @@ export function cmdApp(action: "open" | "uninstall" | "install", pkg: string, na
   getGuardSocket().emit("dev:app", { action, pkg, name })
 }
 
+/** نوافذ التطبيقات §48 — فتح/إغلاق/إدخال موجه لشاشة النافذة. */
+export function cmdAppWindow(
+  action: "window-open" | "window-close" | "window-input",
+  payload: { pkg?: string; name?: string; id?: string; x?: number; y?: number },
+) {
+  getGuardSocket().emit("dev:app", { action, ...payload })
+}
+
 // ---------- FA-7: التحكم باللمس والحقن (عقد §4.8) ----------
 
 /** طلب بدء جلسة تحكم — الجسر يتحقق أن `from` جهاز موثوق قبل التوجيه للوكيل. */

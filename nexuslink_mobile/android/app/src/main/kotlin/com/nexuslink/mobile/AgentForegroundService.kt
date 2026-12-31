@@ -359,6 +359,7 @@ class AgentForegroundService : Service() {
 
     /** مفاتيح بث §47 داخليًا من SecChannel — null بلا مصافحة. */
     fun hwStreamKeys(): Array<ByteArray>? = sec?.hwStreamKeys()
+    fun pcHost(): String = host
 
     fun secSnapshot(): Map<String, Any?> = sec?.snapshot() ?: mapOf(
         "online" to false, "kexDone" to false, "sasEmoji" to "", "sasHex" to "",
@@ -1088,6 +1089,37 @@ class AgentForegroundService : Service() {
     private fun handleAppOpen(data: JSONObject) {
         val action = data.optString("action", "open")
         val pkg = data.optString("pkg")
+        // §48 نوافذ التطبيقات: فتح يحتاج موافقة MediaProjection في
+        // الواجهة، إغلاق/إدخال مباشران على المدير. إيقاف افتراضي
+        // يفرضه Dart قبل الفتح؛ هنا لا فتح بلا واجهة وموافقة.
+        when (action) {
+            "window-open" -> {
+                val i = Intent(this, MainActivity::class.java).apply {
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    putExtra("nexus.appWindowPkg", pkg)
+                    putExtra("nexus.appWindowName", data.optString("name", pkg))
+                }
+                try { startActivity(i) } catch (_: Exception) {}
+                socket?.emit(AgentBridge.EV_DEV_ACKED, JSONObject().put(
+                    "text", "نافذة تطبيق: أكّد الموافقة على الهاتف إن ظهرت"))
+                return
+            }
+            "window-close" -> {
+                val ok = AppWindowManager.close(data.optString("id"))
+                socket?.emit(AgentBridge.EV_DEV_ACKED, JSONObject().put(
+                    "text", if (ok) "أُغلقت نافذة التطبيق ونُظفت شاشتها" else "لا نافذة بهذا المعرف"))
+                return
+            }
+            "window-input" -> {
+                val reason = AppWindowManager.input(
+                    data.optString("id"), data.optDouble("x", -1.0),
+                    data.optDouble("y", -1.0), 1280, 720)
+                if (reason.isNotEmpty()) socket?.emit(
+                    AgentBridge.EV_DEV_ACKED,
+                    JSONObject().put("text", "إدخال نافذة مرفوض: $reason"))
+                return
+            }
+        }
         if (action != "open" || pkg.isEmpty()) {
             socket?.emit(AgentBridge.EV_DEV_ACKED, JSONObject().put("text", "أمر تطبيق غير مدعوم — تجاهُل"))
             return

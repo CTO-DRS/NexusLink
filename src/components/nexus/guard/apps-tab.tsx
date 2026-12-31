@@ -18,6 +18,7 @@ import { useDemoMode } from "@/lib/demo-client"
 import { useGuard, type AppEntry } from "@/lib/guard-store"
 import { cmdApp } from "@/lib/guard-socket"
 import { GuardCard } from "./guard-bits"
+import { AppWindowsPanel } from "./app-windows-panel"
 import { fmtDate } from "@/lib/store"
 import { cn } from "@/lib/utils"
 
@@ -113,6 +114,7 @@ export function AppsTab() {
 
   return (
     <div className="space-y-4">
+      <AppWindowsPanel apps={apps} />
       <GuardCard
         title={`تطبيقات الهاتف (${apps.length})`}
         icon={PackageOpen}

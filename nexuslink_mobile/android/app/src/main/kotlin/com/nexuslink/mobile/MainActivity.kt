@@ -157,6 +157,52 @@ class MainActivity : FlutterFragmentActivity() {
         }
     }
 
+    // نوافذ التطبيقات §48 — موافقة MediaProjection خاصة بها، إيقاف
+    // افتراضي من Dart؛ بلا موافقة لا نافذة ولا شاشة افتراضية.
+    private var appWindowProjection:
+        android.media.projection.MediaProjection? = null
+    private var pendingAppWindow: Map<String, Any?>? = null
+    private var pendingAppWindowResult: MethodChannel.Result? = null
+    private val appWindowLauncher = registerForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()
+    ) { res ->
+        val r = pendingAppWindowResult; val args = pendingAppWindow
+        pendingAppWindowResult = null; pendingAppWindow = null
+        if (res.resultCode != RESULT_OK || res.data == null || args == null) {
+            r?.success(mapOf("ok" to false, "reason" to "no-mediaprojection-consent"))
+            return@registerForActivityResult
+        }
+        try {
+            val mgr = getSystemService(MEDIA_PROJECTION_SERVICE)
+                as android.media.projection.MediaProjectionManager
+            val projection = mgr.getMediaProjection(res.resultCode, res.data!!)
+            projection.registerCallback(
+                object : android.media.projection.MediaProjection.Callback() {
+                    override fun onStop() {
+                        AppWindowManager.closeAll()
+                        appWindowProjection = null
+                    }
+                }, null)
+            appWindowProjection = projection
+            ScreenShareService.start(this)
+            r?.success(openAppWindowNow(args))
+        } catch (e: Exception) {
+            r?.success(mapOf("ok" to false, "reason" to "projection-failed"))
+        }
+    }
+
+    private fun openAppWindowNow(args: Map<String, Any?>): Map<String, Any?> {
+        val (id, reason) = AppWindowManager.open(
+            this, appWindowProjection,
+            args["pkg"] as? String ?: "",
+            args["name"] as? String ?: "",
+            args["host"] as? String ?: "",
+            (args["width"] as? Number)?.toInt() ?: 1280,
+            (args["height"] as? Number)?.toInt() ?: 720,
+        )
+        return mapOf("ok" to (id != null), "id" to id, "reason" to reason)
+    }
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         // جدولة مراقب الصور الدوري (WorkManager — البند 6)
@@ -560,6 +606,36 @@ class MainActivity : FlutterFragmentActivity() {
 
                 "hwStreamRunning" -> result.success(hwEncoder?.isRunning == true)
 
+                "launchableApps" -> result.success(AppWindowManager.launchableApps(this))
+
+                "openAppWindow" -> {
+                    val args = call.arguments as? Map<String, Any?> ?: emptyMap()
+                    if (appWindowProjection != null) {
+                        result.success(openAppWindowNow(args))
+                    } else {
+                        pendingAppWindow = args
+                        pendingAppWindowResult = result
+                        val mgr = getSystemService(MEDIA_PROJECTION_SERVICE)
+                            as android.media.projection.MediaProjectionManager
+                        appWindowLauncher.launch(mgr.createScreenCaptureIntent())
+                    }
+                }
+
+                "closeAppWindow" -> result.success(
+                    AppWindowManager.close(call.argument<String>("id") ?: ""))
+
+                "closeAllAppWindows" -> result.success(AppWindowManager.closeAll())
+
+                "appWindows" -> result.success(AppWindowManager.list())
+
+                "appWindowInput" -> result.success(AppWindowManager.input(
+                    call.argument<String>("id") ?: "",
+                    call.argument<Double>("x") ?: -1.0,
+                    call.argument<Double>("y") ?: -1.0,
+                    call.argument<Int>("width") ?: 1280,
+                    call.argument<Int>("height") ?: 720,
+                ))
+
                 // صفحة التطبيق في الإعدادات (App Info) — بوابة «السماح بالإعدادات
                 // المقيّدة» (⋮) لأندرويد 13+ عند التثبيت خارج متجر (عقد §25).
                 // ---------- إعداد ما بعد الاقتران: حالة كل الأذونات + فتح صفحة كل إذن ----------
@@ -780,6 +856,14 @@ class MainActivity : FlutterFragmentActivity() {
                 Thread { stashFromShareIntent(intent); pushDataEvent("share", emptyMap()) }.start()
             }
             // زر "إيقاف البث" من إشعار الوسائط (FA-8)
+            // §48: طلب نافذة تطبيق من الكمبيوتر — Dart يفرض الإيقاف
+            // الافتراضي ثم يطلب الموافقة عبر القناة.
+            intent.hasExtra("nexus.appWindowPkg") -> {
+                pushDataEvent("appwindow", mapOf(
+                    "pkg" to (intent.getStringExtra("nexus.appWindowPkg") ?: ""),
+                    "name" to (intent.getStringExtra("nexus.appWindowName") ?: ""),
+                ))
+            }
             intent.hasExtra("nexus.mediaStop") -> {
                 pushDataEvent("mediastop", emptyMap())
             }

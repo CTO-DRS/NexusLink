@@ -7,6 +7,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/protocol.dart';
+import '../data/app_windows_service.dart';
 import '../data/agent_channel.dart';
 import '../data/database/nexus_db.dart';
 import '../data/echo_registry.dart';
@@ -270,6 +271,18 @@ class SignalingController extends Notifier<AgentSignaling?> {
       } else if (kind == 'mediastop') {
         // FA-8 — زر «إيقاف البث» من إشعار الوسائط في شريط النظام
         unawaited(ref.read(mediaControllerProvider.notifier).stopEverything());
+      } else if (kind == 'appwindow' && detail != null) {
+        // §48 — طلب نافذة تطبيق من الكمبيوتر: الإيقاف الافتراضي
+        // والموافقة يفرضهما AppWindowsService/Kotlin، لا فتح صامت.
+        unawaited(() async {
+          final reason = await AppWindowsService.open(
+              '${detail['pkg'] ?? ''}', '${detail['name'] ?? ''}');
+          ref.read(activityLogProvider.notifier).add(
+              reason.isEmpty
+                  ? 'بدأت محاولة فتح تطبيق في نافذة على الكمبيوتر'
+                  : 'نافذة تطبيق مرفوضة: $reason',
+              kind: reason.isEmpty ? 'ok' : 'warn');
+        }());
       } else if (kind == 'quicksend') {
         // FA-9 — ودجت الإرسال السريع: حافظة الهاتف → الكمبيوتر فورًا
         unawaited(ref.read(controllerControllerProvider.notifier).pushClipboard());
