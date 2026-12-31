@@ -782,11 +782,24 @@ pub fn toggle_main_window(app: &AppHandle) {
     }
 }
 
+/// منفذ واجهة النافذة: البوابة (loopback معفى من الرمز) لا Next مباشرة —
+/// عملاء socket.io في الواجهة يتصلون بـ `/?XTransformPort=300x` على نفس الأصل،
+/// وNext (:3000) لا يحوّلها؛ فكانت كل الجسور «منقطعة» داخل نافذة سطح المكتب
+/// (لا هاتف متصل، لا وسائط، لا فتح تلقائي). البوابة تحوّلها (HTTP + WS).
+/// التراجع إلى Next إن لم تقلع البوابة بعد.
+fn ui_port() -> u16 {
+    STATE
+        .get()
+        .and_then(|st| *st.gateway_port.lock().unwrap())
+        .unwrap_or(REST_PORT)
+}
+
 /// تنقل نافذة الواجهة إلى شاشة محددة (من أزرار الإشعارات / deep-link)
 pub fn navigate_main(app: &AppHandle, view: &str) {
     if let Some(w) = app.get_webview_window("main") {
         let _ = w.eval(&format!(
-            "window.location.replace('http://127.0.0.1:{REST_PORT}/?desktop=1&view={view}')"
+            "window.location.replace('http://127.0.0.1:{}/?desktop=1&view={view}')",
+            ui_port()
         ));
         if let Some(st) = STATE.get() {
             st.auto_show.store(true, Ordering::Relaxed);
@@ -924,7 +937,7 @@ pub fn handle_dropped_files(app: &AppHandle, paths: Vec<PathBuf>) {
 }
 
 fn open_main_full(app: &AppHandle, show: bool) {
-    let url: tauri::Url = format!("http://127.0.0.1:{REST_PORT}/?desktop=1").parse().expect("valid url");
+    let url: tauri::Url = format!("http://127.0.0.1:{}/?desktop=1", ui_port()).parse().expect("valid url");
     let app2 = app.clone();
     let _ = WebviewWindowBuilder::new(app, "main", WebviewUrl::External(url))
         .title("NexusLink")

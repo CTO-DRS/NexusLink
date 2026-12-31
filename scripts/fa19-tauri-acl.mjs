@@ -69,8 +69,9 @@ const caps = readdirSync(capDir).filter((x) => x.endsWith('.json')).map((f) => (
 }))
 const remoteCap = caps.find((c) => c.remote)
 check('FA19/CAP: قدرة واحدة بسياق remote وحيدة (main-remote-ipc)', remoteCap?.identifier === 'main-remote-ipc')
-check('FA19/CAP: remote.urls == http://127.0.0.1:' + restPort + ' — الأصل الدقيق لا نمط واسع',
-  remoteCap?.remote?.urls?.length === 1 && remoteCap.remote.urls[0] === `http://127.0.0.1:${restPort}`,
+// النافذة تحمّل البوابة (:81 أو تراجعها :8180) حتى تصل الجسور؛ Next (:restPort) تراجع إن لم تقلع البوابة
+check('FA19/CAP: remote.urls == Next + البوابة (81/8180) على 127.0.0.1 — أصول دقيقة لا نمط واسع',
+  JSON.stringify(remoteCap?.remote?.urls ?? []) === JSON.stringify([`http://127.0.0.1:${restPort}`, 'http://127.0.0.1:81', 'http://127.0.0.1:8180']),
   remoteCap?.remote?.urls?.join(','))
 check('FA19/CAP: القدرة البعيدة local:false وwindows:[main] حصرًا',
   remoteCap?.local === false && remoteCap?.windows?.length === 1 && remoteCap.windows[0] === 'main')
