@@ -90,7 +90,7 @@ export function ProdView() {
               {profile && (
                 <>
                   <span className="text-muted-foreground/40">·</span>
-                  <span className="font-semibold text-violet-600 dark:text-violet-400">الملف: {profile.name}</span>
+                  <span className="font-semibold text-primary dark:text-primary">الملف: {profile.name}</span>
                 </>
               )}
             </div>
@@ -107,11 +107,11 @@ export function ProdView() {
       </div>
 
       {/* اختبار النجاح */}
-      <div className={cn("rounded-2xl border bg-card p-4", allDone && "border-emerald-500/60 bg-emerald-500/5")}>
+      <div className={cn("rounded-2xl border bg-card p-4", allDone && "border-success/60 bg-success/5")}>
         <div className="flex items-center gap-2 mb-2.5">
-          {allDone ? <CheckCircle2 className="w-4 h-4 text-emerald-500" /> : <Zap className="w-4 h-4 text-violet-500" />}
+          {allDone ? <CheckCircle2 className="w-4 h-4 text-success" /> : <Zap className="w-4 h-4 text-primary" />}
           <span className="text-[13px] font-bold">اختبار النجاح — انسخ من هاتفك، الصق على الكمبيوتر</span>
-          <Badge variant={allDone ? "default" : "outline"} className={cn("rounded-full text-[10px] ms-auto", allDone && "bg-emerald-500 hover:bg-emerald-500")}>
+          <Badge variant={allDone ? "default" : "outline"} className={cn("rounded-full text-[10px] ms-auto", allDone && "bg-success hover:bg-success")}>
             {done}/{CHECKS.length}
           </Badge>
         </div>
@@ -120,7 +120,7 @@ export function ProdView() {
             const ok = !!checks[c.key]
             return (
               <div key={c.key} className={cn("flex items-center gap-2 text-[11.5px]", !ok && "text-muted-foreground")}>
-                {ok ? <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" /> : <Circle className="w-3.5 h-3.5 text-muted-foreground/40 shrink-0" />}
+                {ok ? <CheckCircle2 className="w-3.5 h-3.5 text-success shrink-0" /> : <Circle className="w-3.5 h-3.5 text-muted-foreground/40 shrink-0" />}
                 <span className={cn(ok && "font-medium")}>{c.label}</span>
                 {c.star && <span className="text-[9px]">⭐</span>}
               </div>
@@ -128,7 +128,7 @@ export function ProdView() {
           })}
         </div>
         {allDone && (
-          <p className="text-[11.5px] text-emerald-600 dark:text-emerald-400 mt-2 font-semibold">
+          <p className="text-[11.5px] text-success dark:text-success mt-2 font-semibold">
             مكتمل! نسخت من هاتفك والصقت بـ Ctrl+V — والمزامنة والتسليم وملفات الشبكات كلها تعمل.
           </p>
         )}
@@ -154,7 +154,7 @@ export function ProdView() {
               {t.label}
               <span className={cn("rounded-full px-1.5 text-[8.5px] font-bold", active ? "bg-white/20" : "bg-muted")}>{t.num}</span>
               {t.id === "clipboard" && unseenClips > 0 && (
-                <span className="absolute -top-1 -end-1 min-w-4 h-4 px-1 rounded-full bg-red-500 text-[9px] font-bold text-white grid place-items-center">
+                <span className="absolute -top-1 -end-1 min-w-4 h-4 px-1 rounded-full bg-destructive text-[9px] font-bold text-white grid place-items-center">
                   {unseenClips}
                 </span>
               )}
@@ -192,7 +192,7 @@ export function ProdView() {
         <DialogContent className="max-w-sm text-center">
           <DialogHeader>
             <DialogTitle className="flex items-center justify-center gap-2 text-[16px]">
-              <PartyPopper className="w-5 h-5 text-amber-500" /> اختبار النجاح مكتمل 7/7
+              <PartyPopper className="w-5 h-5 text-warning" /> اختبار النجاح مكتمل 7/7
             </DialogTitle>
             <DialogDescription className="text-center text-[12px] leading-relaxed">
               نسخت نصًا من هاتفك ولصقته بـ Ctrl+V مباشرة — مع مزامنة مجلدات وصور حقيقية

@@ -15,7 +15,7 @@ export function NotepadWindow() {
   return (
     <>
       <div className="flex items-center gap-2 px-3 h-9 border-b bg-card/60 shrink-0">
-        <NotebookPen className="w-3.5 h-3.5 text-sky-500" />
+        <NotebookPen className="w-3.5 h-3.5 text-info" />
         <span className="text-[12px] font-semibold">المفكرة — notes.txt</span>
         <span className="flex-1" />
         <Button variant="ghost" size="sm" className="h-6 rounded-lg text-[10px] gap-1 px-2" onClick={pasteClipboard} disabled={!clipboard}>

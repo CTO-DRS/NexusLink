@@ -115,7 +115,7 @@ export function BackupTab() {
       {/* ماذا يشمل */}
       <div className="rounded-2xl border bg-card p-4">
         <div className="flex items-center gap-2 mb-2.5">
-          <ShieldCheck className="w-4 h-4 text-emerald-500" />
+          <ShieldCheck className="w-4 h-4 text-success" />
           <span className="text-[13px] font-bold">ماذا تشمل النسخة الاحتياطية الشاملة؟</span>
         </div>
         <div className="grid gap-1.5 sm:grid-cols-2 text-[11.5px]">
@@ -126,7 +126,7 @@ export function BackupTab() {
             { icon: FolderSync, t: "أزواج مزامنة المجلدات: الأطراف والمجلدات وحالة التفعيل" },
           ].map((x) => (
             <div key={x.t} className="flex items-center gap-2 text-muted-foreground">
-              <x.icon className="w-3.5 h-3.5 text-violet-500 shrink-0" /> {x.t}
+              <x.icon className="w-3.5 h-3.5 text-primary shrink-0" /> {x.t}
             </div>
           ))}
         </div>
@@ -136,7 +136,7 @@ export function BackupTab() {
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="rounded-2xl border bg-card p-4 space-y-2.5">
           <div className="flex items-center gap-2">
-            <Download className="w-4 h-4 text-violet-500" />
+            <Download className="w-4 h-4 text-primary" />
             <span className="text-[13px] font-bold">تصدير إلى ملف</span>
           </div>
           <p className="text-[11px] text-muted-foreground leading-relaxed">
@@ -155,13 +155,13 @@ export function BackupTab() {
 
         <div className="rounded-2xl border bg-card p-4 space-y-2.5">
           <div className="flex items-center gap-2">
-            <Save className="w-4 h-4 text-emerald-500" />
+            <Save className="w-4 h-4 text-success" />
             <span className="text-[13px] font-bold">نقاط الاستعادة الداخلية</span>
           </div>
           <p className="text-[11px] text-muted-foreground leading-relaxed">
             لقطات سريعة محفوظة داخل التطبيق — ارجع لأي لحظة بضغطة واحدة.
           </p>
-          <Button variant="outline" className="w-full rounded-xl h-9 gap-1.5 text-[12px] border-emerald-500/40 text-emerald-600 hover:bg-emerald-500/10" onClick={() => void snapshot()} disabled={busy}>
+          <Button variant="outline" className="w-full rounded-xl h-9 gap-1.5 text-[12px] border-success/40 text-success hover:bg-success/10" onClick={() => void snapshot()} disabled={busy}>
             {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <DatabaseBackup className="w-4 h-4" />} إنشاء نقطة استعادة الآن
           </Button>
         </div>
@@ -190,7 +190,7 @@ export function BackupTab() {
                   <Button size="sm" variant="outline" className="rounded-lg h-7 gap-1 text-[10.5px]" onClick={() => void restore("merge", undefined, s.id)} disabled={busy}>
                     <RotateCcw className="w-3 h-3" /> استعادة
                   </Button>
-                  <Button size="sm" variant="ghost" className="w-7 h-7 rounded-lg text-red-500 p-0" aria-label="حذف النقطة" onClick={() => void deleteSnapshot(s.id)}>
+                  <Button size="sm" variant="ghost" className="w-7 h-7 rounded-lg text-destructive p-0" aria-label="حذف النقطة" onClick={() => void deleteSnapshot(s.id)}>
                     <Trash2 className="w-3.5 h-3.5" />
                   </Button>
                 </div>

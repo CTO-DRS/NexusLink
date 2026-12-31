@@ -64,7 +64,7 @@ export function AuditTab() {
       {/* شريط التحكم */}
       <div className="rounded-2xl border bg-card p-3 flex flex-wrap items-center gap-2">
         <div className="font-bold text-sm flex items-center gap-2 me-auto">
-          <ScrollText className="w-4 h-4 text-teal-600" /> سجل التدقيق
+          <ScrollText className="w-4 h-4 text-primary" /> سجل التدقيق
           <Badge variant="outline">{audit.length} حدث</Badge>
         </div>
         <select value={filter} onChange={(e) => setFilter(e.target.value)} className="h-8 rounded-lg border bg-background px-2 text-[12px]" aria-label="تصفية بالخطورة">
@@ -103,7 +103,7 @@ export function AuditTab() {
             return (
               <div key={a.id} className="flex items-start gap-2.5 px-3 py-2.5 hover:bg-muted/30">
                 <div className={`w-7 h-7 rounded-lg grid place-items-center shrink-0 ${
-                  a.severity === "critical" ? "bg-red-500/15 text-red-600" : a.severity === "warn" ? "bg-amber-500/15 text-amber-600" : "bg-teal-500/15 text-teal-600"
+                  a.severity === "critical" ? "bg-destructive/15 text-destructive" : a.severity === "warn" ? "bg-warning/15 text-warning" : "bg-primary/15 text-primary"
                 }`}>
                   <Icon className="w-3.5 h-3.5" />
                 </div>
@@ -146,7 +146,7 @@ export function AuditTab() {
         </DialogContent>
       </Dialog>
 
-      <button className="text-[11px] underline text-teal-600" onClick={() => setTab("stealth")}>لماذا لا أرى عمليات التخفي؟ ← فهم وضع التخفي</button>
+      <button className="text-[11px] underline text-primary" onClick={() => setTab("stealth")}>لماذا لا أرى عمليات التخفي؟ ← فهم وضع التخفي</button>
     </div>
   )
 }

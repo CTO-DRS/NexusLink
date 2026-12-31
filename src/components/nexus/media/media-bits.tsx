@@ -39,7 +39,7 @@ export function LiveVideo({
 /** شارة بث حي */
 export function LiveBadge({ mode, className }: { mode?: string | null; className?: string }) {
   return (
-    <Badge className={cn("gap-1.5 rounded-full bg-red-500 hover:bg-red-500 text-white ps-2 pe-2.5", className)}>
+    <Badge className={cn("gap-1.5 rounded-full bg-destructive hover:bg-destructive text-white ps-2 pe-2.5", className)}>
       <span className="relative flex h-2 w-2">
         <span className="absolute inline-flex h-full w-full rounded-full bg-white opacity-60 animate-ping" />
         <span className="relative inline-flex h-2 w-2 rounded-full bg-white" />
@@ -51,8 +51,8 @@ export function LiveBadge({ mode, className }: { mode?: string | null; className
 
 /** مقياس مستوى أفقي (صوت/حركة) */
 export function LevelBar({ level, peak, className, tone = "teal" }: { level: number; peak?: number; className?: string; tone?: "teal" | "amber" | "red" }) {
-  const color = tone === "red" ? "bg-red-500" : tone === "amber" ? "bg-amber-500" : "bg-teal-500"
-  const peakColor = tone === "red" ? "bg-red-300" : tone === "amber" ? "bg-amber-300" : "bg-teal-300"
+  const color = tone === "red" ? "bg-destructive" : tone === "amber" ? "bg-warning" : "bg-primary"
+  const peakColor = tone === "red" ? "bg-destructive/30" : tone === "amber" ? "bg-warning/30" : "bg-primary/30"
   return (
     <div className={cn("relative h-2.5 w-full rounded-full bg-muted overflow-hidden", className)}>
       <div
@@ -99,7 +99,7 @@ export function PhoneFrame({
           </span>
         </div>
         {active && (
-          <span className="absolute top-9 end-2 z-20 flex items-center gap-1 rounded-full bg-red-500 px-1.5 py-0.5 text-[8px] font-bold text-white shadow">
+          <span className="absolute top-9 end-2 z-20 flex items-center gap-1 rounded-full bg-destructive px-1.5 py-0.5 text-[8px] font-bold text-white shadow">
             <span className="h-1.5 w-1.5 rounded-full bg-white animate-pulse" /> LIVE
           </span>
         )}
@@ -137,9 +137,9 @@ export function PcWindow({
     <div className={cn("rounded-xl border bg-card shadow-xl overflow-hidden", className)}>
       <div className="flex items-center gap-2 border-b bg-muted/60 px-3 py-2">
         <span className="flex gap-1.5">
-          <span className="h-2.5 w-2.5 rounded-full bg-red-400" />
-          <span className="h-2.5 w-2.5 rounded-full bg-amber-400" />
-          <span className="h-2.5 w-2.5 rounded-full bg-emerald-400" />
+          <span className="h-2.5 w-2.5 rounded-full bg-destructive" />
+          <span className="h-2.5 w-2.5 rounded-full bg-warning" />
+          <span className="h-2.5 w-2.5 rounded-full bg-success" />
         </span>
         <span className="text-[12px] font-semibold flex items-center gap-1.5 truncate">
           <MonitorPlay className="w-3.5 h-3.5 text-primary" /> {title}
@@ -166,8 +166,8 @@ export function NoStream({ text }: { text: string }) {
 /** شريط حالة بث صغير */
 export function StreamChip({ label, on }: { label: string; on: boolean }) {
   return (
-    <Badge variant="outline" className={cn("gap-1 rounded-full text-[10px]", on ? "border-teal-500/50 bg-teal-500/10 text-teal-600 dark:text-teal-400" : "text-muted-foreground")}>
-      <Radio className={cn("w-3 h-3", on && "text-teal-500")} />
+    <Badge variant="outline" className={cn("gap-1 rounded-full text-[10px]", on ? "border-primary/50 bg-primary/10 text-primary dark:text-primary" : "text-muted-foreground")}>
+      <Radio className={cn("w-3 h-3", on && "text-primary")} />
       {label}
     </Badge>
   )

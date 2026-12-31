@@ -195,7 +195,7 @@ export function RemoteTouchTab() {
       <GuardCard title="جلسة التحكم باللمس" icon={Hand}>
         <div className="flex items-center gap-2.5 flex-wrap">
           {sessionActive ? (
-            <Badge className="rounded-full gap-1.5 bg-red-500 hover:bg-red-500 animate-pulse">
+            <Badge className="rounded-full gap-1.5 bg-destructive hover:bg-destructive animate-pulse">
               <span className="w-1.5 h-1.5 rounded-full bg-white" />
               التحكم مفعّل من: {ctl.name || PC_DEVICE_NAME}
             </Badge>
@@ -207,10 +207,10 @@ export function RemoteTouchTab() {
             <Badge variant="outline" className="rounded-full">لا جلسة نشطة</Badge>
           )}
           <span className="text-[11px] text-muted-foreground">
-            الهاتف: {phoneOnline ? <b className="text-emerald-600 dark:text-emerald-400">متصل</b> : <b className="text-red-500">غير متصل</b>}
+            الهاتف: {phoneOnline ? <b className="text-success dark:text-success">متصل</b> : <b className="text-destructive">غير متصل</b>}
             {" · "}الإتاحة: {phoneAccessibility === null ? "—" : phoneAccessibility
-              ? <b className="text-emerald-600 dark:text-emerald-400">مفعّلة</b>
-              : <b className="text-amber-600 dark:text-amber-400">غير مفعّلة</b>}
+              ? <b className="text-success dark:text-success">مفعّلة</b>
+              : <b className="text-warning dark:text-warning">غير مفعّلة</b>}
             {phoneScreen && <>{" · "}الشاشة: <span className="font-mono dir-ltr">{screen.w}×{screen.h}</span></>}
           </span>
           <span className="flex-1" />
@@ -225,7 +225,7 @@ export function RemoteTouchTab() {
           )}
         </div>
         {phoneAccessibility === false && (
-          <div className="rounded-xl bg-amber-500/10 border border-amber-500/30 px-3 py-2 text-[11px] text-amber-700 dark:text-amber-400 mt-2.5">
+          <div className="rounded-xl bg-warning/10 border border-warning/30 px-3 py-2 text-[11px] text-warning dark:text-warning mt-2.5">
             خدمة الإتاحة غير مفعّلة على الهاتف — من التطبيق: <b>الإعدادات ← التحكم عن بعد</b> ثم اتبع خطوات التفعيل، وإلا ستُرفض كل اللمسات.
           </div>
         )}
@@ -237,7 +237,7 @@ export function RemoteTouchTab() {
           className="mt-2.5 overflow-hidden rounded-xl border border-border/70 bg-muted/30"
         >
           <CollapsibleTrigger className="flex w-full items-center gap-2 px-3 py-2.5 text-start text-[12px] font-bold transition-colors hover:bg-accent/50">
-            <LockKeyhole className="size-4 shrink-0 text-amber-600 dark:text-amber-400" />
+            <LockKeyhole className="size-4 shrink-0 text-warning dark:text-warning" />
             <span className="flex-1">مركز رفع القيود (أندرويد 13+)</span>
             <ChevronDown
               className={cn(
@@ -321,14 +321,14 @@ export function RemoteTouchTab() {
             {pointer && (
               <>
                 <div
-                  className="absolute rounded-full border-2 border-teal-400/90 bg-teal-400/20 pointer-events-none transition-[top,left] duration-75"
+                  className="absolute rounded-full border-2 border-primary/90 bg-primary/20 pointer-events-none transition-[top,left] duration-75"
                   style={{
                     width: 22, height: 22,
                     left: `calc(${(pointer.x / screen.w) * 100}% - 11px)`,
                     top: `calc(${(pointer.y / screen.h) * 100}% - 11px)`,
                   }}
                 />
-                <div className="absolute bottom-1.5 left-1/2 -translate-x-1/2 rounded-md bg-black/60 px-1.5 py-0.5 text-[9px] font-mono text-teal-300 pointer-events-none" dir="ltr">
+                <div className="absolute bottom-1.5 left-1/2 -translate-x-1/2 rounded-md bg-black/60 px-1.5 py-0.5 text-[9px] font-mono text-primary pointer-events-none" dir="ltr">
                   {pointer.x}, {pointer.y}{pointer.down ? " · ▼" : ""}
                 </div>
               </>

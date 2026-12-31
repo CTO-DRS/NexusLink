@@ -162,8 +162,8 @@ export function InstallGuides() {
               </CardContent>
             </Card>
 
-            <Alert className="rounded-2xl border-amber-500/40 bg-amber-500/5">
-              <ShieldCheck className="size-5 !text-amber-600" aria-hidden="true" />
+            <Alert className="rounded-2xl border-warning/40 bg-warning/5">
+              <ShieldCheck className="size-5 !text-warning" aria-hidden="true" />
               <AlertTitle className="font-bold">{t("مركز رفع القيود (أندرويد 13+)")}</AlertTitle>
               <AlertDescription>
                 <div className="space-y-3">
@@ -174,7 +174,7 @@ export function InstallGuides() {
                   </p>
                   <Steps steps={UNBLOCK_STEPS.map((key) => ({ key }))} />
                   <p className="flex items-start gap-2 text-xs text-muted-foreground">
-                    <AlertTriangle className="mt-0.5 size-3.5 shrink-0 text-amber-600" aria-hidden="true" />
+                    <AlertTriangle className="mt-0.5 size-3.5 shrink-0 text-warning" aria-hidden="true" />
                     <span>
                       {t("تنبيه")}: Settings → Apps → NexusLink → ⋮ → Allow restricted settings
                     </span>

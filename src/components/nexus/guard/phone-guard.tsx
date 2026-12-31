@@ -340,9 +340,9 @@ export function GuardPhoneTab({ guard }: { guard: PhoneGuardCore }) {
     <div className="space-y-3">
       {/* §48 — بطاقة الطوارئ الذكي (محاكاة معلنة للتوأم — التنفيذ الحقيقي في Flutter) */}
       {guard.arm && (
-        <div className="rounded-3xl border border-red-500/30 bg-red-500/10 p-4 space-y-2.5">
+        <div className="rounded-3xl border border-destructive/30 bg-destructive/10 p-4 space-y-2.5">
           <div className="flex items-center gap-2.5">
-            <div className="w-10 h-10 rounded-2xl bg-red-500/20 text-red-400 grid place-items-center">
+            <div className="w-10 h-10 rounded-2xl bg-destructive/20 text-destructive grid place-items-center">
               <OctagonAlert className="w-5 h-5" />
             </div>
             <div className="flex-1 leading-tight">
@@ -363,7 +363,7 @@ export function GuardPhoneTab({ guard }: { guard: PhoneGuardCore }) {
           </div>
           )}
           {(guard.unlockFails >= guard.arm.rules.unlockFailLimit || (guard.simChangedSim && guard.arm.rules.simChangeAction === "kill")) && (
-            <div className="rounded-2xl bg-red-600/90 text-white text-[11px] font-bold text-center py-2.5 px-3 leading-relaxed">
+            <div className="rounded-2xl bg-destructive/90 text-white text-[11px] font-bold text-center py-2.5 px-3 leading-relaxed">
               ⟁ التصعيد الذاتي: على الهاتف الحقيقي أُغلق الآن نهائيًا بلا شبكة — التوأم يعلن ولا يقتل (حكمة التنفيذ على جهاز المالك)
             </div>
           )}
@@ -378,7 +378,7 @@ export function GuardPhoneTab({ guard }: { guard: PhoneGuardCore }) {
       {/* حالة المنارة */}
       <div className="rounded-3xl border border-white/10 bg-white/5 p-4 space-y-3">
         <div className="flex items-center gap-2.5">
-          <div className={cn("w-10 h-10 rounded-2xl grid place-items-center", guard.online ? "bg-teal-500/20 text-teal-400" : "bg-white/10 text-white/40")}>
+          <div className={cn("w-10 h-10 rounded-2xl grid place-items-center", guard.online ? "bg-primary/20 text-primary" : "bg-white/10 text-white/40")}>
             <RadioTower className={cn("w-5 h-5", guard.online && !guard.away && "animate-pulse")} />
           </div>
           <div className="flex-1 leading-tight">
@@ -397,11 +397,11 @@ export function GuardPhoneTab({ guard }: { guard: PhoneGuardCore }) {
             اختبار النجاح: اضغط «ابتعدت» ثم ضع الهاتف جانباً — تتبلد المنارة فيقفل الكمبيوتر تلقائياً. عند العودة اضغط «عدت» فيُفتح.
           </p>
           {guard.away ? (
-            <Button className="w-full h-12 rounded-2xl gap-2 font-bold bg-emerald-600 hover:bg-emerald-700" onClick={guard.comeBack}>
+            <Button className="w-full h-12 rounded-2xl gap-2 font-bold bg-success hover:bg-success" onClick={guard.comeBack}>
               <Home className="w-4.5 h-4.5" /> عدت — قرب الكمبيوتر
             </Button>
           ) : (
-            <Button className="w-full h-12 rounded-2xl gap-2 font-bold bg-red-600 hover:bg-red-700" onClick={guard.goAway}>
+            <Button className="w-full h-12 rounded-2xl gap-2 font-bold bg-destructive hover:bg-destructive" onClick={guard.goAway}>
               <Footprints className="w-4.5 h-4.5" /> ابتعدت بهاتفي (اختبار القفل)
             </Button>
           )}
@@ -411,7 +411,7 @@ export function GuardPhoneTab({ guard }: { guard: PhoneGuardCore }) {
       {/* الإعدادات السريعة — من الهاتف تظهر على الكمبيوتر */}
       <div className="rounded-3xl border border-white/10 bg-white/5 p-4 space-y-3">
         <div className="flex items-center gap-2">
-          <ShieldCheck className="w-4 h-4 text-teal-400" />
+          <ShieldCheck className="w-4 h-4 text-primary" />
           <h2 className="font-bold text-[13px]">الإعدادات السريعة — تعكس للكمبيوتر</h2>
         </div>
         <div className="grid grid-cols-4 gap-2">
@@ -421,7 +421,7 @@ export function GuardPhoneTab({ guard }: { guard: PhoneGuardCore }) {
               <button
                 key={t.key}
                 onClick={() => guard.toggleQs(t.key)}
-                className={cn("rounded-2xl aspect-square flex flex-col items-center justify-center gap-1 transition-all", on ? "bg-teal-500/25 text-teal-300" : "bg-white/5 text-white/30")}
+                className={cn("rounded-2xl aspect-square flex flex-col items-center justify-center gap-1 transition-all", on ? "bg-primary/25 text-primary" : "bg-white/5 text-white/30")}
               >
                 <t.Icon className="w-5 h-5" />
                 <span className="text-[8px] font-semibold">{t.label}</span>
@@ -434,7 +434,7 @@ export function GuardPhoneTab({ guard }: { guard: PhoneGuardCore }) {
       {/* المنبهات */}
       <div className="rounded-3xl border border-white/10 bg-white/5 p-4 space-y-2">
         <div className="flex items-center gap-2 mb-1">
-          <AlarmClock className="w-4 h-4 text-teal-400" />
+          <AlarmClock className="w-4 h-4 text-primary" />
           <h2 className="font-bold text-[13px]">منبهات الهاتف</h2>
         </div>
         {guard.alarms.map((a) => (
@@ -465,11 +465,11 @@ export function GuardOverlays({ guard }: { guard: PhoneGuardCore }) {
   // مسح يُنافسها — الجهاز مات، والقتل أحادي الاتجاه بلا زر ولا عودة.
   if (guard.killed?.active) {
     return (
-      <div className="fixed inset-0 z-[400] bg-gradient-to-b from-red-950 via-red-900 to-black flex flex-col items-center justify-center select-none pointer-events-auto" dir="rtl">
-        <div className="bg-black/40 border-y border-red-500/40 w-full text-center py-3 mb-8">
-          <div className="text-red-300 text-[11px] font-black tracking-widest">أمر نهائي من المالك — عقد §48</div>
+      <div className="fixed inset-0 z-[400] bg-gradient-to-b from-destructive via-destructive to-black flex flex-col items-center justify-center select-none pointer-events-auto" dir="rtl">
+        <div className="bg-black/40 border-y border-destructive/40 w-full text-center py-3 mb-8">
+          <div className="text-destructive text-[11px] font-black tracking-widest">أمر نهائي من المالك — عقد §48</div>
         </div>
-        <OctagonAlert className="w-20 h-20 text-red-500 mb-5" />
+        <OctagonAlert className="w-20 h-20 text-destructive mb-5" />
         <div className="text-white text-2xl font-black mb-2 text-center px-6">هذا الجهاز مُغلق نهائيًا</div>
         <p className="text-white/60 text-sm text-center px-10 leading-relaxed mb-6">
           لا طريق للعودة · الاقتران والرمز أُبطلَا لحظة القتل · أي إعادة اتصال تُقابَل بالقتل فورًا · سجل الأدلة محفوظ عند المالك
@@ -488,13 +488,13 @@ export function GuardOverlays({ guard }: { guard: PhoneGuardCore }) {
 
   if (guard.ringing) {
     return (
-      <div className="fixed inset-0 z-[300] bg-red-600 flex flex-col items-center justify-center select-none" dir="rtl">
+      <div className="fixed inset-0 z-[300] bg-destructive flex flex-col items-center justify-center select-none" dir="rtl">
         <BellRing className="w-24 h-24 text-white animate-bounce mb-6" />
         <div className="text-white text-2xl font-black mb-2">الهاتف يرن!</div>
         <div className="text-white/80 text-sm mb-8">أين هاتفي — NexusLink · تجاوز الوضع الصامت</div>
         <button
           onClick={guard.stopRing}
-          className="rounded-full bg-white text-red-600 font-black text-lg px-10 py-4 active:scale-95 transition-transform shadow-2xl"
+          className="rounded-full bg-white text-destructive font-black text-lg px-10 py-4 active:scale-95 transition-transform shadow-2xl"
         >
           أنا هنا! أوقف الرن
         </button>
@@ -505,9 +505,9 @@ export function GuardOverlays({ guard }: { guard: PhoneGuardCore }) {
   if (guard.lost.active) {
     return (
       <div className="fixed inset-0 z-[300] bg-zinc-950 flex flex-col select-none" dir="rtl">
-        <div className="bg-amber-500 text-black text-center text-xs font-bold py-2">وضع الفقدان مفعّل — الجهاز مقفل</div>
+        <div className="bg-warning text-black text-center text-xs font-bold py-2">وضع الفقدان مفعّل — الجهاز مقفل</div>
         <div className="flex-1 flex flex-col items-center justify-center px-8 text-center">
-          <ShieldCheck className="w-16 h-16 text-amber-400 mb-5" />
+          <ShieldCheck className="w-16 h-16 text-warning mb-5" />
           <p className="text-white text-lg font-bold leading-relaxed">{guard.lost.message || "هذا الهاتف مفقود."}</p>
           {guard.lost.callback && <p className="text-white/60 mt-3 font-mono text-sm" dir="ltr">{guard.lost.callback}</p>}
           <p className="text-white/30 text-[11px] mt-8">الإشعارات مخفية · لا يمكن الوصول للبيانات · تتبع الشبكة المحلية مستمر</p>
@@ -522,9 +522,9 @@ export function GuardOverlays({ guard }: { guard: PhoneGuardCore }) {
       <div className="fixed inset-0 z-[300] bg-black flex flex-col items-center justify-center select-none" dir="rtl">
         {guard.wipe.stage === "wiping" ? (
           <>
-            <div className="text-red-500 text-lg font-black mb-4 animate-pulse">جارٍ المسح (محاكاة التوأم)…</div>
+            <div className="text-destructive text-lg font-black mb-4 animate-pulse">جارٍ المسح (محاكاة التوأم)…</div>
             <div className="w-56 h-2 rounded-full bg-white/10 overflow-hidden">
-              <div className="h-full bg-red-500 transition-all" style={{ width: `${guard.wipe.progress}%` }} />
+              <div className="h-full bg-destructive transition-all" style={{ width: `${guard.wipe.progress}%` }} />
             </div>
             <div className="text-white/40 text-xs mt-2" dir="ltr">{Math.round(guard.wipe.progress)}%</div>
           </>

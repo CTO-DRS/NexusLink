@@ -135,19 +135,19 @@ export function TouchpadMode() {
           onClick={() => { rcClick("left"); flash("نقرة يسرى"); buzz() }}
           className="rounded-xl border bg-card py-2 text-[10.5px] font-semibold flex items-center justify-center gap-1 hover:bg-accent active:scale-95 transition-all"
         >
-          <MousePointerClick className="w-3.5 h-3.5 text-teal-500" /> زر أيسر
+          <MousePointerClick className="w-3.5 h-3.5 text-primary" /> زر أيسر
         </button>
         <button
           onClick={() => { rcClick("right"); flash("نقرة أيمن"); buzz() }}
           className="rounded-xl border bg-card py-2 text-[10.5px] font-semibold flex items-center justify-center gap-1 hover:bg-accent active:scale-95 transition-all"
         >
-          <Hand className="w-3.5 h-3.5 text-amber-500" /> زر أيمن
+          <Hand className="w-3.5 h-3.5 text-warning" /> زر أيمن
         </button>
         <button
           onClick={() => { rcClick("left", "double"); flash("نقرة مزدوجة"); buzz() }}
           className="rounded-xl border bg-card py-2 text-[10.5px] font-semibold flex items-center justify-center gap-1 hover:bg-accent active:scale-95 transition-all"
         >
-          <ZoomIn className="w-3.5 h-3.5 text-sky-500" /> مزدوج
+          <ZoomIn className="w-3.5 h-3.5 text-info" /> مزدوج
         </button>
       </div>
 

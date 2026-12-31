@@ -28,8 +28,8 @@ const SIM_BUTTONS: { kind: string; label: string; icon: typeof MessageCircle; co
 
 function LogIcon({ kind }: { kind: string }) {
   if (kind === "in") return <ArrowDownLeft className="w-3.5 h-3.5 text-primary" />
-  if (kind === "out") return <ArrowUpRight className="w-3.5 h-3.5 text-amber-500" />
-  if (kind === "ok") return <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
+  if (kind === "out") return <ArrowUpRight className="w-3.5 h-3.5 text-warning" />
+  if (kind === "ok") return <CheckCircle2 className="w-3.5 h-3.5 text-success" />
   return <Info className="w-3.5 h-3.5 text-muted-foreground" />
 }
 
@@ -58,7 +58,7 @@ export function SimulatorView() {
             <div className="flex items-center justify-between px-5 pt-2.5 pb-1 text-[11px] font-semibold">
               <span>{clock}</span>
               <span className="flex items-center gap-1.5">
-                {phone.dnd && <BellOff className="w-3 h-3 text-amber-500" />}
+                {phone.dnd && <BellOff className="w-3 h-3 text-warning" />}
                 <Wifi className="w-3 h-3" />
                 <BatteryMedium className="w-3.5 h-3.5" />
                 <span>{phone.battery}%</span>
@@ -79,7 +79,7 @@ export function SimulatorView() {
               {/* إشعارات على الشاشة */}
               <div className="space-y-1.5" dir="rtl">
                 {phone.dnd && (
-                  <div className="rounded-2xl bg-amber-500/15 border border-amber-500/30 px-3 py-2 text-[11px] text-amber-600 flex items-center gap-2">
+                  <div className="rounded-2xl bg-warning/15 border border-warning/30 px-3 py-2 text-[11px] text-warning flex items-center gap-2">
                     <BellOff className="w-3.5 h-3.5" /> وضع عدم الإزعاج مفعّل — الإشعارات صامتة
                   </div>
                 )}
@@ -114,7 +114,7 @@ export function SimulatorView() {
         {/* توليد أحداث */}
         <div className="rounded-2xl border bg-card p-4 space-y-3">
           <div className="flex items-center gap-2 text-[13px] font-semibold">
-            <Zap className="w-4 h-4 text-amber-500" /> محاكاة أحداث على الهاتف
+            <Zap className="w-4 h-4 text-warning" /> محاكاة أحداث على الهاتف
           </div>
           <div className="grid sm:grid-cols-2 gap-2">
             {SIM_BUTTONS.map((b) => (
@@ -144,7 +144,7 @@ export function SimulatorView() {
           <div className="grid sm:grid-cols-2 gap-2">
             <div className="flex items-center justify-between rounded-2xl border px-3 py-2.5">
               <div className="flex items-center gap-2 text-[12.5px] font-medium">
-                {phone.dnd ? <BellOff className="w-4 h-4 text-amber-500" /> : <Bell className="w-4 h-4 text-emerald-500" />}
+                {phone.dnd ? <BellOff className="w-4 h-4 text-warning" /> : <Bell className="w-4 h-4 text-success" />}
                 عدم الإزعاج (من الهاتف)
               </div>
               <Switch
@@ -158,7 +158,7 @@ export function SimulatorView() {
             </div>
             <div className="flex items-center justify-between rounded-2xl border px-3 py-2.5">
               <div className="flex items-center gap-2 text-[12.5px] font-medium">
-                <Zap className="w-4 h-4 text-amber-500" /> محاكاة تلقائية
+                <Zap className="w-4 h-4 text-warning" /> محاكاة تلقائية
               </div>
               <Switch
                 checked={phone.autoMode}

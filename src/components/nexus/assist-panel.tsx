@@ -89,8 +89,8 @@ export function AssistBanner() {
   return (
     <div className="space-y-3">
       {snap.pending && (
-        <div className="rounded-2xl border border-amber-500/40 bg-amber-500/10 p-4 space-y-2">
-          <div className="flex items-center gap-2 text-sm font-bold text-amber-600 dark:text-amber-400">
+        <div className="rounded-2xl border border-warning/40 bg-warning/10 p-4 space-y-2">
+          <div className="flex items-center gap-2 text-sm font-bold text-warning dark:text-warning">
             <LifeBuoy className="w-4.5 h-4.5" /> طلب اقتران مساعدة
           </div>
           <div className="text-sm">
@@ -111,8 +111,8 @@ export function AssistBanner() {
       )}
 
       {snap.session && (
-        <div className="rounded-2xl border border-red-500/50 bg-red-500/10 px-4 py-3 flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2 text-sm font-bold text-red-600 dark:text-red-400">
+        <div className="rounded-2xl border border-destructive/50 bg-destructive/10 px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2 text-sm font-bold text-destructive dark:text-destructive">
             <ShieldAlert className="w-4.5 h-4.5" />
             جلسة مساعدة نشطة مع <span className="font-mono">{snap.session.deviceName}</span>
           </div>

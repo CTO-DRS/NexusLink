@@ -39,7 +39,7 @@ export function FindTab() {
         title="رنين قوي على الهاتف"
         icon={BellRing}
         tone={ringing ? "danger" : undefined}
-        extra={ringing ? <Badge className="bg-red-500 hover:bg-red-500 rounded-full animate-pulse text-[10px]">يرن الآن</Badge> : undefined}
+        extra={ringing ? <Badge className="bg-destructive hover:bg-destructive rounded-full animate-pulse text-[10px]">يرن الآن</Badge> : undefined}
       >
         <div className="flex flex-col items-center gap-4 py-3">
           <button
@@ -48,11 +48,11 @@ export function FindTab() {
             className={cn(
               "relative w-32 h-32 rounded-full grid place-items-center transition-all active:scale-95 shadow-xl",
               ringing
-                ? "bg-red-500 text-white shadow-red-500/40"
-                : "bg-gradient-to-br from-teal-500 to-teal-600 text-white shadow-teal-600/30 hover:shadow-lg"
+                ? "bg-destructive text-white shadow-destructive/40"
+                : "bg-gradient-to-br from-primary to-primary text-white shadow-primary/30 hover:shadow-lg"
             )}
           >
-            {ringing && <span className="absolute inset-0 rounded-full bg-red-500 animate-ping opacity-30" />}
+            {ringing && <span className="absolute inset-0 rounded-full bg-destructive animate-ping opacity-30" />}
             <div className="text-center">
               {ringing ? <BellOff className="w-11 h-11 mx-auto" /> : <BellRing className="w-11 h-11 mx-auto" />}
               <span className="text-[11px] font-bold block mt-1">{ringing ? "أوقف الرنين" : "رنّ بقوة"}</span>
@@ -70,7 +70,7 @@ export function FindTab() {
 
         {/* إضاءة الشاشة */}
         <div className="rounded-2xl border bg-card p-3.5 flex items-center gap-3">
-          <div className={cn("w-10 h-10 rounded-xl grid place-items-center transition-colors", strobe ? "bg-amber-400 text-black" : "bg-muted text-muted-foreground")}>
+          <div className={cn("w-10 h-10 rounded-xl grid place-items-center transition-colors", strobe ? "bg-warning text-black" : "bg-muted text-muted-foreground")}>
             <Lightbulb className="w-5 h-5" />
           </div>
           <div className="flex-1 min-w-0">
@@ -88,12 +88,12 @@ export function FindTab() {
       {/* أين الهاتف */}
       <GuardCard title="أين الهاتف؟" icon={MapPin}>
         <div className="flex items-center gap-3 mb-2">
-          <div className="flex-1 flex items-center gap-2 rounded-2xl border bg-gradient-to-l from-teal-500/10 to-transparent p-3">
+          <div className="flex-1 flex items-center gap-2 rounded-2xl border bg-gradient-to-l from-primary/10 to-transparent p-3">
             <Smartphone className="w-8 h-8 text-primary shrink-0" />
             <div className="min-w-0">
               <div className="text-[12.5px] font-bold flex items-center gap-1.5">
                 {phoneName}
-                <span className={cn("w-1.5 h-1.5 rounded-full", phoneLive ? "bg-emerald-500 nexus-live" : "bg-zinc-400")} />
+                <span className={cn("w-1.5 h-1.5 rounded-full", phoneLive ? "bg-success nexus-live" : "bg-zinc-400")} />
               </div>
               <div className="text-[10px] text-muted-foreground">{phoneLive ? "متصل على شبكتك المحلية الآن — لا GPS، دقة الشبكة" : "اقرن هاتفك ليظهر موقعه التقريبي على شبكتك"}</div>
             </div>

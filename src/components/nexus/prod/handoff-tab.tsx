@@ -100,7 +100,7 @@ export function HandoffTab() {
       {/* شريط الأدوات */}
       <div className="rounded-2xl border bg-card p-4 flex items-center justify-between gap-3 flex-wrap">
         <div className="flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-xl bg-violet-500/15 text-violet-600 dark:text-violet-400 grid place-items-center">
+          <div className="w-9 h-9 rounded-xl bg-primary/15 text-primary dark:text-primary grid place-items-center">
             <Send className="w-4.5 h-4.5" />
           </div>
           <div className="leading-tight">
@@ -135,7 +135,7 @@ export function HandoffTab() {
               return (
                 <div key={h.id} className={cn("rounded-2xl border bg-card p-3.5 flex items-start gap-3", h.status === "opened" && "opacity-65")}>
                   <div className="w-10 h-10 rounded-xl bg-muted grid place-items-center shrink-0">
-                    <KIcon className={cn("w-5 h-5", h.kind === "video" ? "text-red-500" : "text-violet-500")} />
+                    <KIcon className={cn("w-5 h-5", h.kind === "video" ? "text-destructive" : "text-primary")} />
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-1.5 flex-wrap text-[10px] text-muted-foreground mb-0.5">
@@ -148,7 +148,7 @@ export function HandoffTab() {
                         <><span>·</span><span>توقف عند {fmtDuration(h.position)}</span></>
                       )}
                       {h.status === "opened" && (
-                        <><span>·</span><Badge className="rounded-full text-[8.5px] bg-emerald-500 hover:bg-emerald-500 gap-0.5"><CheckCircle2 className="w-2.5 h-2.5" /> أُكمل على {h.openedOn}</Badge></>
+                        <><span>·</span><Badge className="rounded-full text-[8.5px] bg-success hover:bg-success gap-0.5"><CheckCircle2 className="w-2.5 h-2.5" /> أُكمل على {h.openedOn}</Badge></>
                       )}
                     </div>
                     <p className="text-[13px] font-semibold truncate">{h.title}</p>

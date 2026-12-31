@@ -114,7 +114,7 @@ export function KeyboardMode() {
         <button
           onClick={() => hit("bs", () => rcKey({ special: "backspace" }))}
           className={`h-9 px-3 rounded-lg border bg-card hover:bg-accent active:scale-90 transition-all flex items-center ${
-            pressed === "bs" ? "bg-red-500 text-white border-red-500 scale-95" : ""
+            pressed === "bs" ? "bg-destructive text-white border-destructive scale-95" : ""
           }`}
           aria-label="مسح حرف"
         >
@@ -123,7 +123,7 @@ export function KeyboardMode() {
         <button
           onClick={() => hit("enter", () => rcKey({ special: "enter" }))}
           className={`h-9 px-3 rounded-lg border text-[12px] font-bold flex items-center transition-all ${
-            pressed === "enter" ? "bg-emerald-500 text-white border-emerald-500 scale-95" : "bg-card hover:bg-accent"
+            pressed === "enter" ? "bg-success text-white border-success scale-95" : "bg-card hover:bg-accent"
           }`}
           aria-label="سطر جديد"
         >

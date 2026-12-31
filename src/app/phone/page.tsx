@@ -245,7 +245,7 @@ export default function PhonePage() {
 
       <main className="max-w-md mx-auto px-4 pt-4 space-y-4">
         {err && (
-          <div className="rounded-xl bg-red-500/15 border border-red-500/40 px-3 py-2.5 text-[12px] text-red-300">
+          <div className="rounded-xl bg-destructive/15 border border-destructive/40 px-3 py-2.5 text-[12px] text-destructive">
             {err}
           </div>
         )}
@@ -269,12 +269,12 @@ export default function PhonePage() {
                 </div>
               )}
               {streaming && camOn && (
-                <div className="absolute top-3 start-3 flex items-center gap-1.5 rounded-full bg-red-500 px-2.5 py-1 text-[10px] font-bold">
+                <div className="absolute top-3 start-3 flex items-center gap-1.5 rounded-full bg-destructive px-2.5 py-1 text-[10px] font-bold">
                   <span className="h-1.5 w-1.5 rounded-full bg-white animate-pulse" /> تُبث كويب كام للكمبيوتر
                 </div>
               )}
               {torch && (
-                <div className="absolute top-3 end-3 rounded-full bg-amber-400 text-black px-2 py-1 text-[10px] font-bold">فلاش</div>
+                <div className="absolute top-3 end-3 rounded-full bg-warning text-black px-2 py-1 text-[10px] font-bold">فلاش</div>
               )}
             </div>
 
@@ -289,7 +289,7 @@ export default function PhonePage() {
               <Button variant={torch ? "default" : "secondary"} className="h-12 rounded-2xl flex-col gap-1 text-[10px]" onClick={() => void toggleTorch()}>
                 <Flashlight className="w-4 h-4" /> فلاش
               </Button>
-              <Button variant={streaming ? "default" : "secondary"} className={cn("h-12 rounded-2xl flex-col gap-1 text-[10px]", streaming && "bg-teal-600 hover:bg-teal-700")} onClick={() => void toggleStreamCam()}>
+              <Button variant={streaming ? "default" : "secondary"} className={cn("h-12 rounded-2xl flex-col gap-1 text-[10px]", streaming && "bg-primary hover:bg-primary")} onClick={() => void toggleStreamCam()}>
                 {streaming ? <Loader2 className="w-4 h-4 animate-spin" /> : <Cast className="w-4 h-4" />}
                 {streaming ? "يبث" : "بثّ"}
               </Button>
@@ -304,8 +304,8 @@ export default function PhonePage() {
         {/* ==== ميكروفون ==== */}
         {tab === "mic" && (
           <div className="rounded-3xl border border-white/10 bg-white/5 p-6 text-center space-y-4">
-            <div className={cn("w-24 h-24 rounded-full mx-auto grid place-items-center", micOn ? "bg-teal-500/25" : "bg-white/10")}>
-              <Mic className={cn("w-11 h-11", micOn ? "text-teal-400 animate-pulse" : "text-white/60")} />
+            <div className={cn("w-24 h-24 rounded-full mx-auto grid place-items-center", micOn ? "bg-primary/25" : "bg-white/10")}>
+              <Mic className={cn("w-11 h-11", micOn ? "text-primary animate-pulse" : "text-white/60")} />
             </div>
             <div>
               <h2 className="font-bold text-[15px]">ميكروفون لاسلكي للكمبيوتر</h2>
@@ -314,7 +314,7 @@ export default function PhonePage() {
               </p>
             </div>
             <Button
-              className={cn("w-full h-12 rounded-2xl font-bold", micOn ? "bg-red-500 hover:bg-red-600" : "bg-teal-600 hover:bg-teal-700")}
+              className={cn("w-full h-12 rounded-2xl font-bold", micOn ? "bg-destructive hover:bg-destructive" : "bg-primary hover:bg-primary")}
               onClick={() => void toggleMic("mic")}
             >
               {micOn ? "قطع البث" : "ابدأ البث للكمبيوتر"}
@@ -325,8 +325,8 @@ export default function PhonePage() {
         {/* ==== غرفة طفل ==== */}
         {tab === "baby" && (
           <div className="rounded-3xl border border-white/10 bg-white/5 p-6 text-center space-y-4">
-            <div className={cn("w-24 h-24 rounded-full mx-auto grid place-items-center", babyOn ? "bg-teal-500/25" : "bg-white/10")}>
-              <Baby className={cn("w-11 h-11", babyOn ? "text-teal-400 animate-pulse" : "text-white/60")} />
+            <div className={cn("w-24 h-24 rounded-full mx-auto grid place-items-center", babyOn ? "bg-primary/25" : "bg-white/10")}>
+              <Baby className={cn("w-11 h-11", babyOn ? "text-primary animate-pulse" : "text-white/60")} />
             </div>
             <div>
               <h2 className="font-bold text-[15px]">وضع غرفة الطفل</h2>
@@ -335,7 +335,7 @@ export default function PhonePage() {
               </p>
             </div>
             <Button
-              className={cn("w-full h-12 rounded-2xl font-bold", babyOn ? "bg-red-500 hover:bg-red-600" : "bg-teal-600 hover:bg-teal-700")}
+              className={cn("w-full h-12 rounded-2xl font-bold", babyOn ? "bg-destructive hover:bg-destructive" : "bg-primary hover:bg-primary")}
               onClick={() => void toggleMic("baby")}
             >
               {babyOn ? "إنهاء البث الدائم" : "ابدأ البث الدائم"}
@@ -347,7 +347,7 @@ export default function PhonePage() {
         {tab === "remote" && (
           <div className="space-y-3">
             <div className="rounded-3xl border border-white/10 bg-white/5 p-5 space-y-3">
-              <h2 className="font-bold text-[14px] flex items-center gap-2"><Images className="w-4 h-4 text-teal-400" /> عرض الشرائح على الشاشة الكبيرة</h2>
+              <h2 className="font-bold text-[14px] flex items-center gap-2"><Images className="w-4 h-4 text-primary" /> عرض الشرائح على الشاشة الكبيرة</h2>
               <div className="grid grid-cols-3 gap-2">
                 <Button variant="secondary" className="h-12 rounded-2xl flex-col gap-1 text-[10px]" onClick={() => slideshowCmd({ action: "prev" })}>
                   <SkipBack className="w-4 h-4" /> السابقة
@@ -361,7 +361,7 @@ export default function PhonePage() {
               </div>
             </div>
             <div className="rounded-3xl border border-white/10 bg-white/5 p-5 space-y-3">
-              <h2 className="font-bold text-[14px] flex items-center gap-2"><Cast className="w-4 h-4 text-teal-400" /> تحكم البث</h2>
+              <h2 className="font-bold text-[14px] flex items-center gap-2"><Cast className="w-4 h-4 text-primary" /> تحكم البث</h2>
               <div className="grid grid-cols-3 gap-2">
                 <Button variant="secondary" className="h-12 rounded-2xl flex-col gap-1 text-[10px]" onClick={() => castCmd({ action: "toggle" })}>
                   <Play className="w-4 h-4" /> تشغيل/وقف
@@ -369,13 +369,13 @@ export default function PhonePage() {
                 <Button variant="secondary" className="h-12 rounded-2xl flex-col gap-1 text-[10px]" onClick={() => castCmd({ action: "mute" })}>
                   <Mic className="w-4 h-4" /> كتم
                 </Button>
-                <Button variant="secondary" className="h-12 rounded-2xl flex-col gap-1 text-[10px] text-red-300" onClick={() => castCmd({ action: "stop" })}>
+                <Button variant="secondary" className="h-12 rounded-2xl flex-col gap-1 text-[10px] text-destructive" onClick={() => castCmd({ action: "stop" })}>
                   <Square className="w-4 h-4" /> إنهاء
                 </Button>
               </div>
             </div>
             <div className="rounded-3xl border border-white/10 bg-white/5 p-5 space-y-3">
-              <h2 className="font-bold text-[14px] flex items-center gap-2"><Camera className="w-4 h-4 text-teal-400" /> مصراع عن بُعد</h2>
+              <h2 className="font-bold text-[14px] flex items-center gap-2"><Camera className="w-4 h-4 text-primary" /> مصراع عن بُعد</h2>
               <div className="grid grid-cols-4 gap-2">
                 {[0, 3, 5, 10].map((t) => (
                   <Button key={t} variant="secondary" className="h-12 rounded-2xl text-[11px] font-bold" onClick={() => void remoteShutter(t)}>
@@ -413,7 +413,7 @@ export default function PhonePage() {
                 onClick={() => setTab(t.id)}
                 className={cn(
                   "flex flex-col items-center gap-0.5 rounded-2xl px-4 py-2 text-[10px] font-semibold transition-all",
-                  active ? "bg-teal-600 text-white" : "text-white/50"
+                  active ? "bg-primary text-white" : "text-white/50"
                 )}
               >
                 <Icon className="w-5 h-5" />

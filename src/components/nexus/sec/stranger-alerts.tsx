@@ -27,12 +27,12 @@ export function StrangerAlerts() {
 
   return (
     <Dialog open={!!current}>
-      <DialogContent className="sm:max-w-md border-red-500/50" aria-describedby="sec-alert-desc">
+      <DialogContent className="sm:max-w-md border-destructive/50" aria-describedby="sec-alert-desc">
         <DialogHeader>
-          <div className="w-14 h-14 rounded-2xl bg-red-500/15 text-red-600 grid place-items-center mx-auto animate-pulse">
+          <div className="w-14 h-14 rounded-2xl bg-destructive/15 text-destructive grid place-items-center mx-auto animate-pulse">
             <ShieldAlert className="w-8 h-8" />
           </div>
-          <DialogTitle className="text-center text-red-600">محاولة اتصال جهاز غير موثوق!</DialogTitle>
+          <DialogTitle className="text-center text-destructive">محاولة اتصال جهاز غير موثوق!</DialogTitle>
           <DialogDescription id="sec-alert-desc" className="text-center">
             جهاز يحاول الانضمام إلى شبكة NexusLink وليس في سجل أجهزتك الموثوقة.
             لا يمكنه رؤية أو إرسال أي شيء قبل قرارك — القناة المشفرة مقفلة في وجهه.
@@ -53,7 +53,7 @@ export function StrangerAlerts() {
               <Button variant="outline" className="rounded-xl gap-1 flex-col h-auto py-3" onClick={() => decide("once")}>
                 <Clock className="w-4 h-4" /><span className="text-[11px]">رفض مرة واحدة</span>
               </Button>
-              <Button className="rounded-xl gap-1 flex-col h-auto py-3 bg-emerald-600 hover:bg-emerald-700" onClick={() => decide("trust")}>
+              <Button className="rounded-xl gap-1 flex-col h-auto py-3 bg-success hover:bg-success" onClick={() => decide("trust")}>
                 <BadgeCheck className="w-4 h-4" /><span className="text-[11px]">توثيق نهائي</span>
               </Button>
             </div>

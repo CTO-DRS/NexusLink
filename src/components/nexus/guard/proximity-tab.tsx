@@ -54,7 +54,7 @@ export function ProximityTab() {
         <div className="flex items-center gap-4">
           <div className={cn(
             "w-16 h-16 rounded-3xl grid place-items-center shrink-0 transition-all",
-            prox.state === "near" ? "bg-emerald-500/15 text-emerald-500" : prox.state === "grace" ? "bg-amber-500/15 text-amber-500 animate-pulse" : prox.state === "locked" ? "bg-red-500/15 text-red-500" : "bg-muted text-muted-foreground"
+            prox.state === "near" ? "bg-success/15 text-success" : prox.state === "grace" ? "bg-warning/15 text-warning animate-pulse" : prox.state === "locked" ? "bg-destructive/15 text-destructive" : "bg-muted text-muted-foreground"
           )}>
             {prox.state === "near" ? <Home className="w-8 h-8" /> : prox.state === "grace" ? <Footprints className="w-8 h-8" /> : <Lock className="w-8 h-8" />}
           </div>
@@ -68,7 +68,7 @@ export function ProximityTab() {
                   {prox.source === "real" ? <><Smartphone className="w-2.5 h-2.5" /> منارة هاتفك الحقيقي</> : <><Signal className="w-2.5 h-2.5" /> محاكاة القرب</>}
                 </Badge>
               )}
-              {phoneOnline && <Badge variant="outline" className="rounded-full text-[9px] border-emerald-500/50 text-emerald-600 dark:text-emerald-400">/phone متصل</Badge>}
+              {phoneOnline && <Badge variant="outline" className="rounded-full text-[9px] border-success/50 text-success dark:text-success">/phone متصل</Badge>}
             </div>
           </div>
         </div>

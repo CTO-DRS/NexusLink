@@ -84,14 +84,14 @@ export function SecView() {
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <Badge variant={bridgeOnline ? "default" : "outline"} className={bridgeOnline ? "bg-emerald-600" : ""}>
+          <Badge variant={bridgeOnline ? "default" : "outline"} className={bridgeOnline ? "bg-success" : ""}>
             <Wifi className="w-3 h-3 me-1" /> جسر 3009 {bridgeOnline ? "متصل" : "منقطع"}
           </Badge>
-          <Badge variant={kexDone ? "default" : "outline"} className={kexDone ? "bg-teal-600" : ""}>
+          <Badge variant={kexDone ? "default" : "outline"} className={kexDone ? "bg-primary" : ""}>
             <KeyRound className="w-3 h-3 me-1" /> E2E {kexDone ? "نشط" : "بانتظار الطرف الآخر"}
           </Badge>
           {stealth && <Badge className="bg-slate-700"><EyeOff className="w-3 h-3 me-1" /> وضع التخفي مفعّل</Badge>}
-          <Button variant="outline" size="sm" className="rounded-xl gap-1.5 border-red-500/40 text-red-600 hover:bg-red-500/10" onClick={() => { getSecSocket().emit("sec:stranger-probe", {}); toast.info("جهاز غريب يحاول الاتصال الآن — راقب التنبيه") }}>
+          <Button variant="outline" size="sm" className="rounded-xl gap-1.5 border-destructive/40 text-destructive hover:bg-destructive/10" onClick={() => { getSecSocket().emit("sec:stranger-probe", {}); toast.info("جهاز غريب يحاول الاتصال الآن — راقب التنبيه") }}>
             <ShieldAlert className="w-4 h-4" /> محاكاة جهاز غريب
           </Button>
           <Button variant="outline" size="sm" className="rounded-xl gap-1.5" onClick={openQr}>
@@ -104,29 +104,29 @@ export function SecView() {
       {!dismissed && (
         <div className={cn(
           "rounded-2xl border p-4 space-y-2 transition-colors",
-          allDone ? "border-emerald-500/40 bg-emerald-500/10" : "bg-card",
+          allDone ? "border-success/40 bg-success/10" : "bg-card",
         )}>
           <div className="flex items-center justify-between">
             <div className="font-bold text-sm flex items-center gap-2">
-              <ShieldCheck className="w-4 h-4 text-emerald-600" />
+              <ShieldCheck className="w-4 h-4 text-success" />
               اختبار النجاح: {done}/{CHECKS.length}
-              {allDone && <PartyPopper className="w-4 h-4 text-amber-500" />}
+              {allDone && <PartyPopper className="w-4 h-4 text-warning" />}
             </div>
             <button onClick={() => setDismissed(true)} className="text-[11px] text-muted-foreground hover:text-foreground">إخفاء</button>
           </div>
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-1.5">
             {CHECKS.map((c) => (
-              <div key={c.key} className={cn("flex items-start gap-2 text-[12px] rounded-lg px-2 py-1.5", checks[c.key] ? "text-emerald-700 dark:text-emerald-400" : "text-muted-foreground")}>
+              <div key={c.key} className={cn("flex items-start gap-2 text-[12px] rounded-lg px-2 py-1.5", checks[c.key] ? "text-success dark:text-success" : "text-muted-foreground")}>
                 {checks[c.key] ? <CheckCircle2 className="w-3.5 h-3.5 mt-0.5 shrink-0" /> : <Circle className="w-3.5 h-3.5 mt-0.5 shrink-0 opacity-40" />}
                 <span>
-                  {c.star && <span className="text-amber-500 me-1">★</span>}
+                  {c.star && <span className="text-warning me-1">★</span>}
                   {c.label}
                 </span>
               </div>
             ))}
           </div>
           {allDone && (
-            <div className="rounded-xl bg-emerald-600 text-white text-center text-sm font-bold py-2.5 animate-pulse">
+            <div className="rounded-xl bg-success text-white text-center text-sm font-bold py-2.5 animate-pulse">
               🎉 الأمان مثبّت بالكامل — Wireshark يرى بايتات مشفرة فقط!
             </div>
           )}

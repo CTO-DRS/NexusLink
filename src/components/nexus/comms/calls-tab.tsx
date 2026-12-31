@@ -59,7 +59,7 @@ export function CallsTab() {
 
         <div className="flex items-center gap-2">
           <Button
-            className="flex-1 h-12 rounded-2xl gap-2 text-[14px] bg-emerald-600 hover:bg-emerald-700"
+            className="flex-1 h-12 rounded-2xl gap-2 text-[14px] bg-success hover:bg-success"
             disabled={!number.trim() || !!liveCall}
             onClick={() => dial(number, match?.name)}
           >

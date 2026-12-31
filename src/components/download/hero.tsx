@@ -65,19 +65,19 @@ export function Hero() {
               <span className="relative flex size-2">
                 <span
                   className={`absolute inline-flex h-full w-full rounded-full opacity-75 ${
-                    loading ? "bg-muted-foreground" : "animate-ping bg-emerald-500"
+                    loading ? "bg-muted-foreground" : "animate-ping bg-success"
                   }`}
                 />
                 <span
                   className={`relative inline-flex size-2 rounded-full ${
-                    loading ? "bg-muted-foreground" : "bg-emerald-500"
+                    loading ? "bg-muted-foreground" : "bg-success"
                   }`}
                 />
               </span>
               <span>
                 {t("أحدث إصدار")}: {info.version}
               </span>
-              {info.live && <span className="text-xs text-emerald-600 dark:text-emerald-400">· {t("مباشر من GitHub")}</span>}
+              {info.live && <span className="text-xs text-success dark:text-success">· {t("مباشر من GitHub")}</span>}
             </Badge>
           </div>
 
@@ -164,9 +164,9 @@ export function Hero() {
             {/* desktop card */}
             <div className="w-40 rounded-2xl border bg-card p-3 shadow-lg sm:w-56">
               <div className="mb-2 flex items-center gap-1.5">
-                <span className="size-2.5 rounded-full bg-rose-400/80" />
-                <span className="size-2.5 rounded-full bg-amber-400/80" />
-                <span className="size-2.5 rounded-full bg-emerald-400/80" />
+                <span className="size-2.5 rounded-full bg-destructive/80" />
+                <span className="size-2.5 rounded-full bg-warning/80" />
+                <span className="size-2.5 rounded-full bg-success/80" />
               </div>
               <div className="space-y-2">
                 <div className="h-2.5 w-3/4 rounded-full bg-primary/25" />

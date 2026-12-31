@@ -55,8 +55,8 @@ export function CryptoTab({ onOpenPhone }: { onOpenPhone: () => void }) {
       {/* بطاقة الجلسة */}
       <div className="rounded-2xl border bg-card p-4 space-y-3">
         <div className="flex items-center justify-between">
-          <div className="font-bold text-sm flex items-center gap-2"><KeyRound className="w-4 h-4 text-teal-600" /> جلسة التشفير الحية</div>
-          <Badge variant={kexDone ? "default" : "outline"} className={kexDone ? "bg-emerald-600" : ""}>
+          <div className="font-bold text-sm flex items-center gap-2"><KeyRound className="w-4 h-4 text-primary" /> جلسة التشفير الحية</div>
+          <Badge variant={kexDone ? "default" : "outline"} className={kexDone ? "bg-success" : ""}>
             {kexDone ? "E2E نشط" : "بانتظار الهاتف"}
           </Badge>
         </div>
@@ -74,7 +74,7 @@ export function CryptoTab({ onOpenPhone }: { onOpenPhone: () => void }) {
         </div>
 
         {/* SAS */}
-        <div className={`rounded-xl border-2 p-3 space-y-2 ${sasConfirmed ? "border-emerald-500/50 bg-emerald-500/10" : "border-amber-500/50 bg-amber-500/10"}`}>
+        <div className={`rounded-xl border-2 p-3 space-y-2 ${sasConfirmed ? "border-success/50 bg-success/10" : "border-warning/50 bg-warning/10"}`}>
           <div className="text-[12px] font-bold flex items-center gap-1.5">
             <ScanFace className="w-4 h-4" /> بصمة التحقق البصري (SAS)
           </div>
@@ -84,11 +84,11 @@ export function CryptoTab({ onOpenPhone }: { onOpenPhone: () => void }) {
               <div className="font-mono text-center text-sm font-bold tracking-[0.3em]" dir="ltr">{sas.hex}</div>
               <p className="text-[10px] text-muted-foreground text-center">طابِق هذه البصمة مع صفحة الهاتف — تطابقها يعني absence رجل في المنتصف</p>
               {!sasConfirmed ? (
-                <Button size="sm" className="w-full rounded-xl bg-emerald-600 hover:bg-emerald-700" onClick={() => { confirmSas(); setCheck("kex", true); toast.success("تم تأكيد مطابقة البصمة — القناة موثقة طرفاً لطرف") }}>
+                <Button size="sm" className="w-full rounded-xl bg-success hover:bg-success" onClick={() => { confirmSas(); setCheck("kex", true); toast.success("تم تأكيد مطابقة البصمة — القناة موثقة طرفاً لطرف") }}>
                   <BadgeCheck className="w-4 h-4" /> طابقت البصمة على الهاتف — وثّق القناة
                 </Button>
               ) : (
-                <div className="text-center text-[11px] font-bold text-emerald-700 dark:text-emerald-400">✓ القناة موثقة بطرفيها — لا رجل في المنتصف</div>
+                <div className="text-center text-[11px] font-bold text-success dark:text-success">✓ القناة موثقة بطرفيها — لا رجل في المنتصف</div>
               )}
             </>
           ) : (
@@ -108,7 +108,7 @@ export function CryptoTab({ onOpenPhone }: { onOpenPhone: () => void }) {
 
       {/* مصفوفة القنوات */}
       <div className="rounded-2xl border bg-card p-4 space-y-3">
-        <div className="font-bold text-sm flex items-center gap-2"><ShieldCheck className="w-4 h-4 text-teal-600" /> خريطة تشفير القنوات</div>
+        <div className="font-bold text-sm flex items-center gap-2"><ShieldCheck className="w-4 h-4 text-primary" /> خريطة تشفير القنوات</div>
         <div className="space-y-1.5">
           {[
             { name: "نقل الملفات", note: "chunks 48KB · AES-256-GCM لكل قطعة", on: kexDone },
@@ -121,7 +121,7 @@ export function CryptoTab({ onOpenPhone }: { onOpenPhone: () => void }) {
                 <div className="text-[12px] font-bold flex items-center gap-1.5">{c.name}</div>
                 <div className="text-[10px] text-muted-foreground">{c.note}</div>
               </div>
-              <Badge variant={c.on ? "default" : "outline"} className={c.on ? "bg-emerald-600" : ""}>{c.on ? "E2E ✓" : "بانتظار"}</Badge>
+              <Badge variant={c.on ? "default" : "outline"} className={c.on ? "bg-success" : ""}>{c.on ? "E2E ✓" : "بانتظار"}</Badge>
             </div>
           ))}
           <div className="flex items-center justify-between rounded-xl border border-dashed px-3 py-2">
@@ -135,7 +135,7 @@ export function CryptoTab({ onOpenPhone }: { onOpenPhone: () => void }) {
 
         {/* لصق آمن وارد */}
         {receivedClip && (
-          <div className="rounded-xl border border-teal-500/40 bg-teal-500/10 p-3 space-y-1.5">
+          <div className="rounded-xl border border-primary/40 bg-primary/10 p-3 space-y-1.5">
             <div className="text-[11px] font-bold flex items-center gap-1.5"><Copy className="w-3.5 h-3.5" /> نص مشفر وصل من الهاتف ({fmtSize(receivedClip.text.length)})</div>
             <div className="text-[12px] bg-background rounded-lg p-2 max-h-20 overflow-y-auto whitespace-pre-wrap">{receivedClip.text}</div>
             <Button size="sm" variant="outline" className="h-7 rounded-lg gap-1 text-[11px]" onClick={() => { void navigator.clipboard.writeText(receivedClip.text); toast.success("نُسخ إلى حافظة النظام — Ctrl+V في أي مكان") }}>
@@ -147,7 +147,7 @@ export function CryptoTab({ onOpenPhone }: { onOpenPhone: () => void }) {
 
       {/* نقل ملف مشفر */}
       <div className="lg:col-span-2 rounded-2xl border bg-card p-4 space-y-3">
-        <div className="font-bold text-sm flex items-center gap-2"><Send className="w-4 h-4 text-teal-600" /> نقل ملف حقيقي عبر القناة المشفرة {stealth && <Badge className="bg-slate-700">وضع التخفي سيُطبق من تبويبه</Badge>}</div>
+        <div className="font-bold text-sm flex items-center gap-2"><Send className="w-4 h-4 text-primary" /> نقل ملف حقيقي عبر القناة المشفرة {stealth && <Badge className="bg-slate-700">وضع التخفي سيُطبق من تبويبه</Badge>}</div>
         <div className="grid sm:grid-cols-[1fr_auto] gap-2">
           <select
             value={picked}
@@ -174,7 +174,7 @@ export function CryptoTab({ onOpenPhone }: { onOpenPhone: () => void }) {
             </div>
             <Progress value={Math.min(100, (transfer.sent / Math.max(transfer.size, 1)) * 100)} className="h-2" />
             {transfer.status === "done" && !transfer.stealth && (
-              <div className="text-[11px] text-emerald-600 font-bold flex items-center gap-1">
+              <div className="text-[11px] text-success font-bold flex items-center gap-1">
                 <ShieldCheck className="w-3.5 h-3.5" /> وصل الهاتف وفُك تشفيره — SHA-256 مطابق، والخادم لم يرَ بايتاً صريحاً واحداً
               </div>
             )}

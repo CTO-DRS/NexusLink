@@ -16,7 +16,7 @@ function sec(v: number | null): string {
 
 function thresholdCls(v: number | null | undefined): string {
   if (v == null) return "text-muted-foreground"
-  return v < PAIR_TARGET_MS ? "text-emerald-500" : v < PAIR_TARGET_MS * 2 ? "text-amber-500" : "text-red-500"
+  return v < PAIR_TARGET_MS ? "text-success" : v < PAIR_TARGET_MS * 2 ? "text-warning" : "text-destructive"
 }
 
 interface PairApi {
@@ -69,7 +69,7 @@ export function PairPanel() {
           {stats.passRate != null ? `${Math.round(stats.passRate * 100)}%` : "—"}
         </span>
         <span className={`ms-auto inline-flex items-center rounded-full border px-1.5 py-0.5 text-[9px] font-bold ${
-          stats.pass ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-600" : "border-border text-muted-foreground"
+          stats.pass ? "border-success/40 bg-success/10 text-success" : "border-border text-muted-foreground"
         }`}>
           {stats.pass ? `< ${PAIR_TARGET_MS / 1000}ث ✓` : "عتبة 30ث"}
         </span>

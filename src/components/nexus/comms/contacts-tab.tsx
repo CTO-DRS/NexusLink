@@ -25,7 +25,7 @@ function ContactRow({ id }: { id: string }) {
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-1.5">
           <span className="text-[13px] font-semibold truncate">{c.name}</span>
-          {c.favorite && <Star className="w-3 h-3 fill-amber-400 text-amber-400" />}
+          {c.favorite && <Star className="w-3 h-3 fill-warning text-warning" />}
         </div>
         <div className="text-[11px] text-muted-foreground" dir="ltr">{c.phone}</div>
       </div>
@@ -33,7 +33,7 @@ function ContactRow({ id }: { id: string }) {
         <Tooltip>
           <TooltipTrigger asChild>
             <Button variant="ghost" size="icon" className="h-8 w-8 rounded-xl" onClick={() => dial(c.phone, c.name)} aria-label={`اتصال بـ ${c.name}`}>
-              <Phone className="w-4 h-4 text-emerald-600" />
+              <Phone className="w-4 h-4 text-success" />
             </Button>
           </TooltipTrigger>
           <TooltipContent>اتصال</TooltipContent>
@@ -55,7 +55,7 @@ function CallRow({ id }: { id: string }) {
   const c = useComms((s) => s.calllog.find((x) => x.id === id))
   if (!c) return null
   const Icon = c.direction === "missed" ? PhoneMissed : c.direction === "out" ? PhoneOutgoing : PhoneIncoming
-  const color = c.direction === "missed" ? "text-red-500" : c.direction === "out" ? "text-emerald-600" : "text-primary"
+  const color = c.direction === "missed" ? "text-destructive" : c.direction === "out" ? "text-success" : "text-primary"
   const label = c.direction === "missed" ? "فائتة" : c.direction === "out" ? "صادرة" : "واردة"
   const dur = `${Math.floor(c.durationSec / 60)}:${String(c.durationSec % 60).padStart(2, "0")}`
   return (
@@ -73,7 +73,7 @@ function CallRow({ id }: { id: string }) {
       <Tooltip>
         <TooltipTrigger asChild>
           <Button variant="ghost" size="icon" className="h-8 w-8 rounded-xl" onClick={() => dial(c.number, c.contactName ?? undefined)} aria-label="معاودة الاتصال">
-            <PhoneCall className="w-4 h-4 text-emerald-600" />
+            <PhoneCall className="w-4 h-4 text-success" />
           </Button>
         </TooltipTrigger>
         <TooltipContent>معاودة الاتصال</TooltipContent>

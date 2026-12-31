@@ -17,7 +17,7 @@ export function MediaPlayerWindow() {
   return (
     <>
       <div className="flex items-center gap-2 px-3 h-9 border-b bg-card/60 shrink-0">
-        <Music4 className="w-3.5 h-3.5 text-teal-500" />
+        <Music4 className="w-3.5 h-3.5 text-primary" />
         <span className="text-[12px] font-semibold">مشغل الوسائط — Nexus Music</span>
         <span className="flex-1" />
         <span className="text-[9.5px] rounded-full bg-primary/10 text-primary px-2 py-0.5 font-bold">{mediaTarget}</span>
@@ -26,7 +26,7 @@ export function MediaPlayerWindow() {
       <div className="flex-1 flex flex-col gap-3 p-4 overflow-hidden">
         {/* الغلاف والمعلومات */}
         <div className="flex items-center gap-4 min-h-0">
-          <div className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-gradient-to-br from-teal-500 via-cyan-600 to-indigo-700 grid place-items-center shrink-0 shadow-lg">
+          <div className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-gradient-to-br from-primary via-info to-primary grid place-items-center shrink-0 shadow-lg">
             <Music4 className="w-9 h-9 text-white/90" />
             {mediaPlaying && (
               <div className="absolute bottom-1.5 end-1.5 flex items-end gap-0.5 h-3.5">
@@ -51,10 +51,10 @@ export function MediaPlayerWindow() {
 
         {/* شريط التقدم والصوت */}
         <div className="flex items-center gap-2">
-          {mediaMuted ? <VolumeX className="w-4 h-4 text-red-400" /> : <Volume2 className="w-4 h-4 text-muted-foreground" />}
+          {mediaMuted ? <VolumeX className="w-4 h-4 text-destructive" /> : <Volume2 className="w-4 h-4 text-muted-foreground" />}
           <div className="flex-1 h-1.5 rounded-full bg-muted overflow-hidden">
             <div
-              className={`h-full rounded-full transition-all ${mediaMuted ? "bg-red-400" : "bg-teal-500"}`}
+              className={`h-full rounded-full transition-all ${mediaMuted ? "bg-destructive" : "bg-primary"}`}
               style={{ width: `${mediaMuted ? 0 : mediaVolume}%` }}
             />
           </div>

@@ -92,7 +92,7 @@ export function ScanTab() {
         <div className="flex items-start justify-between gap-2">
           <div>
             <h3 className="text-sm font-bold flex items-center gap-1.5">
-              <ScanLine className="w-4 h-4 text-teal-500" />
+              <ScanLine className="w-4 h-4 text-primary" />
               {t("الماسح الموثق الحي (§55)")}
             </h3>
             <p className="text-xs text-muted-foreground mt-1">

@@ -97,14 +97,14 @@ export function GameWindow() {
   return (
     <>
       <div className="flex items-center gap-2 px-3 h-9 border-b bg-card/60 shrink-0">
-        <Gamepad2 className="w-3.5 h-3.5 text-violet-500" />
+        <Gamepad2 className="w-3.5 h-3.5 text-primary" />
         <span className="text-[12px] font-semibold">لعبة السباق — Nexus Racer</span>
         <span className="flex-1" />
-        <span className="flex items-center gap-1 text-[11px] font-bold text-amber-500 tabular-nums">
+        <span className="flex items-center gap-1 text-[11px] font-bold text-warning tabular-nums">
           <Trophy className="w-3.5 h-3.5" /> {score}
         </span>
         {boost && (
-          <span className="flex items-center gap-0.5 text-[9.5px] font-bold text-red-500 bg-red-500/10 rounded-full px-2 py-0.5">
+          <span className="flex items-center gap-0.5 text-[9.5px] font-bold text-destructive bg-destructive/10 rounded-full px-2 py-0.5">
             <Zap className="w-3 h-3" /> نيترو
           </span>
         )}
@@ -119,7 +119,7 @@ export function GameWindow() {
         {trailPts.map((p, i) => (
           <span
             key={`${tick}-${i}`}
-            className="absolute w-1.5 h-1.5 rounded-full bg-teal-400/40"
+            className="absolute w-1.5 h-1.5 rounded-full bg-primary/40"
             style={{ left: `${p.x * 100}%`, top: `${p.y * 100}%`, transform: "translate(-50%,-50%)", opacity: (i + 1) / trailPts.length * 0.5 }}
           />
         ))}
@@ -142,7 +142,7 @@ export function GameWindow() {
 
         {hornBubble && (
           <span
-            className="absolute text-[13px] font-bold bg-amber-400 text-amber-950 rounded-full px-2 py-0.5 shadow"
+            className="absolute text-[13px] font-bold bg-warning text-warning rounded-full px-2 py-0.5 shadow"
             style={{ left: `${car.x * 100}%`, top: `${Math.max(6, car.y * 100 - 14)}%`, transform: "translate(-50%,-50%)" }}
           >
             📢 بيب بيب!
@@ -154,7 +154,7 @@ export function GameWindow() {
           <span className="text-[9.5px] font-bold bg-black/45 text-white/90 rounded-full px-2 py-1 backdrop-blur-sm">
             السرعة: {Math.round(Math.hypot(stick.x, stick.y) * (boost ? 210 : 100))} كم/س
           </span>
-          <span className="text-[9.5px] font-bold bg-black/45 text-teal-300 rounded-full px-2 py-1 backdrop-blur-sm">
+          <span className="text-[9.5px] font-bold bg-black/45 text-primary rounded-full px-2 py-1 backdrop-blur-sm">
             تحكم: {Math.abs(stick.x) + Math.abs(stick.y) > 0.05 ? "نشط" : "انتظار العصا"}
           </span>
         </div>

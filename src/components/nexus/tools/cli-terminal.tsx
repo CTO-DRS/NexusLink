@@ -272,9 +272,9 @@ export function CliTerminal() {
   return (
     <div className="rounded-2xl overflow-hidden border shadow-inner" data-no-i18n>
       <div className="flex items-center gap-1.5 px-3 py-2 bg-muted/60 border-b">
-        <span className="w-2.5 h-2.5 rounded-full bg-red-400" />
-        <span className="w-2.5 h-2.5 rounded-full bg-amber-400" />
-        <span className="w-2.5 h-2.5 rounded-full bg-emerald-400" />
+        <span className="w-2.5 h-2.5 rounded-full bg-destructive" />
+        <span className="w-2.5 h-2.5 rounded-full bg-warning" />
+        <span className="w-2.5 h-2.5 rounded-full bg-success" />
         <span className="ms-2 text-[11px] font-mono text-muted-foreground">nexus — shell</span>
       </div>
       <div
@@ -296,7 +296,7 @@ export function CliTerminal() {
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={onKey}
-            className="flex-1 bg-transparent outline-none font-mono text-[12.5px] caret-emerald-400"
+            className="flex-1 bg-transparent outline-none font-mono text-[12.5px] caret-success"
             spellCheck={false}
             autoCapitalize="off"
             autoComplete="off"

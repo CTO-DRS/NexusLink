@@ -99,7 +99,7 @@ export function TopBar() {
               <Button
                 variant={phone.dnd ? "default" : "outline"}
                 size="sm"
-                className={`h-8 rounded-xl gap-1.5 px-2.5 ${phone.dnd && phone.dndSource === "phone" ? "bg-amber-500 hover:bg-amber-600" : ""}`}
+                className={`h-8 rounded-xl gap-1.5 px-2.5 ${phone.dnd && phone.dndSource === "phone" ? "bg-warning hover:bg-warning" : ""}`}
                 onClick={() => syncDnd(!phone.dnd)}
                 aria-label={t("مزامنة وضع عدم الإزعاج مع الهاتف")}
               >
@@ -129,7 +129,7 @@ export function TopBar() {
                 <MessageSquareText className="w-3.5 h-3.5" />
                 <span className="hidden md:inline text-[11px] font-medium">{t("الاتصالات")}</span>
                 {unreadNotifs + unreadMsgs > 0 && (
-                  <span className="absolute -top-1.5 -end-1.5 min-w-4.5 h-4.5 px-1 rounded-full bg-red-500 text-[9px] font-bold text-white grid place-items-center" data-no-i18n>
+                  <span className="absolute -top-1.5 -end-1.5 min-w-4.5 h-4.5 px-1 rounded-full bg-destructive text-[9px] font-bold text-white grid place-items-center" data-no-i18n>
                     {unreadNotifs + unreadMsgs > 99 ? "99+" : unreadNotifs + unreadMsgs}
                   </span>
                 )}
@@ -148,9 +148,9 @@ export function TopBar() {
                 onClick={() => setView("prod")}
                 aria-label={t("ملف تعريف الشبكة النشط")}
               >
-                <Zap className="w-3.5 h-3.5 text-violet-500" />
+                <Zap className="w-3.5 h-3.5 text-primary" />
                 <span className="text-[11px] font-medium" data-no-i18n>{prodNetwork}</span>
-                {prodProfile && <span className="text-[10px] text-violet-600 dark:text-violet-400 font-bold" data-no-i18n>· {prodProfile.name}</span>}
+                {prodProfile && <span className="text-[10px] text-primary dark:text-primary font-bold" data-no-i18n>· {prodProfile.name}</span>}
               </Button>
             </TooltipTrigger>
             <TooltipContent>
@@ -162,9 +162,9 @@ export function TopBar() {
 
           <Badge
             variant="outline"
-            className="gap-1.5 ps-2 pe-2.5 py-1 border-emerald-500/40 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 hidden sm:flex"
+            className="gap-1.5 ps-2 pe-2.5 py-1 border-success/40 bg-success/10 text-success dark:text-success hidden sm:flex"
           >
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 nexus-live" />
+            <span className="w-1.5 h-1.5 rounded-full bg-success nexus-live" />
             <span className="text-[11px] font-medium">
               {connected.length > 0 ? `${connected.length} ${t("جهاز متصل")}` : t("لا توجد أجهزة متصلة")}
             </span>

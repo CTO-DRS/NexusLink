@@ -262,7 +262,7 @@ export function ClipboardTab() {
         {/* الوضع */}
         <div className="rounded-2xl border bg-card p-4 flex items-center justify-between gap-3 flex-wrap">
           <div className="flex items-center gap-2.5">
-            <div className={cn("w-9 h-9 rounded-xl grid place-items-center", state.clipMode === "auto" ? "bg-violet-500/15 text-violet-600 dark:text-violet-400" : "bg-muted text-muted-foreground")}>
+            <div className={cn("w-9 h-9 rounded-xl grid place-items-center", state.clipMode === "auto" ? "bg-primary/15 text-primary dark:text-primary" : "bg-muted text-muted-foreground")}>
               <Wand2 className="w-4.5 h-4.5" />
             </div>
             <div className="leading-tight">
@@ -304,7 +304,7 @@ export function ClipboardTab() {
                   onClick={() => { setClipMaxLocal(o.value); void setClipMax(o.value) }}
                   className={cn(
                     "px-2.5 h-7 text-[10.5px] transition-colors",
-                    clipMax === o.value ? "bg-violet-500 text-white" : "bg-background hover:bg-muted text-muted-foreground"
+                    clipMax === o.value ? "bg-primary text-white" : "bg-background hover:bg-muted text-muted-foreground"
                   )}
                   aria-pressed={clipMax === o.value}
                 >
@@ -319,12 +319,12 @@ export function ClipboardTab() {
         </div>
 
         {/* منطقة اللصق — اختبار النجاح */}
-        <div className={cn("rounded-2xl border-2 border-dashed bg-card p-4 transition-colors", checks.paste ? "border-emerald-500/60 bg-emerald-500/5" : "border-violet-500/40")}>
+        <div className={cn("rounded-2xl border-2 border-dashed bg-card p-4 transition-colors", checks.paste ? "border-success/60 bg-success/5" : "border-primary/40")}>
           <div className="flex items-center gap-2 mb-2 flex-wrap">
-            <Keyboard className="w-4 h-4 text-violet-500" />
+            <Keyboard className="w-4 h-4 text-primary" />
             <span className="text-[13px] font-bold">منطقة اللصق — جرّب Ctrl+V هنا الآن</span>
             {sysClipboardArmed && (
-              <Badge className="rounded-full text-[9.5px] bg-emerald-500 hover:bg-emerald-500 gap-1">
+              <Badge className="rounded-full text-[9.5px] bg-success hover:bg-success gap-1">
                 <CircleCheck className="w-3 h-3" /> النص في حافظة النظام
               </Badge>
             )}
@@ -365,13 +365,13 @@ export function ClipboardTab() {
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder="ابحث في الخزنة…"
-                  className="w-full h-8 rounded-xl border bg-background/60 ps-8 pe-2 text-[11.5px] outline-none focus:ring-1 focus:ring-violet-500/40"
+                  className="w-full h-8 rounded-xl border bg-background/60 ps-8 pe-2 text-[11.5px] outline-none focus:ring-1 focus:ring-primary/40"
                   aria-label="بحث في خزنة الحافظة"
                 />
               </div>
             </div>
             {rest?.active && (
-              <Badge variant="secondary" className="rounded-full text-[9.5px] gap-1 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
+              <Badge variant="secondary" className="rounded-full text-[9.5px] gap-1 bg-success/10 text-success dark:text-success border border-success/30">
                 <Lock className="w-2.5 h-2.5" /> مقفول على القرص §58
                 {typeof rest.keys === "number" ? ` · ${rest.keys} ${rest.keys === 1 ? "قفل" : "أقفال"}` : ""}
                 {typeof rest.migrated === "number" && rest.migrated > 0 ? ` · رُحّل ${rest.migrated}` : ""}
@@ -384,7 +384,7 @@ export function ClipboardTab() {
               <KeyRound className="w-3.5 h-3.5" /> {restBusy === "rotate" ? "يدوّر…" : "تدوير الأقفال"}
             </Button>
             {clips.length > 0 && !query.trim() && (
-              <Button variant="ghost" size="sm" className="h-7 rounded-lg gap-1 text-[10.5px] text-red-500 hover:text-red-600" onClick={() => void clearAll()}>
+              <Button variant="ghost" size="sm" className="h-7 rounded-lg gap-1 text-[10.5px] text-destructive hover:text-destructive" onClick={() => void clearAll()}>
                 <Trash2 className="w-3.5 h-3.5" /> مسح الكل
               </Button>
             )}
@@ -398,9 +398,9 @@ export function ClipboardTab() {
             <ScrollArea className="max-h-96 pe-2">
               <div className="space-y-2">
                 {(query.trim() && results ? results : clips).map((c) => (
-                  <div key={c.id} className={cn("rounded-xl border bg-background/50 p-2.5 flex items-start gap-2.5", c.sensitive ? "border-amber-500/40" : "")}>
+                  <div key={c.id} className={cn("rounded-xl border bg-background/50 p-2.5 flex items-start gap-2.5", c.sensitive ? "border-warning/40" : "")}>
                     <div className="w-8 h-8 rounded-lg bg-muted grid place-items-center shrink-0">
-                      {c.kind === "text" ? <FileText className="w-4 h-4 text-violet-500" /> : c.kind === "image" ? <ImageIcon className="w-4 h-4 text-violet-500" /> : <FileText className="w-4 h-4 text-violet-500" />}
+                      {c.kind === "text" ? <FileText className="w-4 h-4 text-primary" /> : c.kind === "image" ? <ImageIcon className="w-4 h-4 text-primary" /> : <FileText className="w-4 h-4 text-primary" />}
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-1.5 flex-wrap text-[10px] text-muted-foreground mb-1">
@@ -413,16 +413,16 @@ export function ClipboardTab() {
                         <span>{fmtSize(c.size)}</span>
                         <span>·</span>
                         <span>{c.mode === "auto" ? "تلقائي" : "يدوي"}</span>
-                        {c.received && <Badge className="rounded-full text-[8.5px] bg-emerald-500 hover:bg-emerald-500">استُلم</Badge>}
+                        {c.received && <Badge className="rounded-full text-[8.5px] bg-success hover:bg-success">استُلم</Badge>}
                         {c.pinned && <Badge variant="secondary" className="rounded-full text-[8.5px] gap-0.5"><Pin className="w-2.5 h-2.5" /> مثبّت</Badge>}
-                        {c.sensitive && <Badge className="rounded-full text-[8.5px] bg-amber-500 hover:bg-amber-500 gap-0.5"><ShieldAlert className="w-2.5 h-2.5" /> حساس</Badge>}
+                        {c.sensitive && <Badge className="rounded-full text-[8.5px] bg-warning hover:bg-warning gap-0.5"><ShieldAlert className="w-2.5 h-2.5" /> حساس</Badge>}
                         {!c.pinned && typeof c.expiresAt === "number" && c.expiresAt - (now ?? 0) < 86_400_000 && (
                           <Badge variant="secondary" className="rounded-full text-[8.5px] gap-0.5"><TimerReset className="w-2.5 h-2.5" /> ينتهي قريبًا</Badge>
                         )}
                       </div>
                       {c.kind === "text" && (
                         <p className="text-[12px] leading-relaxed line-clamp-3 dir-auto">
-                          {c.masked ? <span className="text-amber-600 dark:text-amber-400 font-mono tracking-widest">{c.content}</span> : c.content}
+                          {c.masked ? <span className="text-warning dark:text-warning font-mono tracking-widest">{c.content}</span> : c.content}
                         </p>
                       )}
                       {c.kind === "image" && c.content.startsWith("data:") && (
@@ -436,7 +436,7 @@ export function ClipboardTab() {
                       {rest?.active && (
                         <Button
                           variant="ghost" size="icon"
-                          className="w-7 h-7 rounded-lg text-emerald-600 hover:text-emerald-700"
+                          className="w-7 h-7 rounded-lg text-success hover:text-success"
                           aria-label={`تدوير مفتاح هذا الجهاز — ${c.deviceId} (§59)`}
                           disabled={restBusy !== ""}
                           onClick={() => void rotateKeyNow(c.deviceId)}
@@ -445,7 +445,7 @@ export function ClipboardTab() {
                         </Button>
                       )}
                       {c.kind === "text" && c.masked && (
-                        <Button variant="ghost" size="icon" className="w-7 h-7 rounded-lg text-amber-600" aria-label="كشف العنصر الحساس (مُدقَّق)" onClick={() => void reveal(c.id)}>
+                        <Button variant="ghost" size="icon" className="w-7 h-7 rounded-lg text-warning" aria-label="كشف العنصر الحساس (مُدقَّق)" onClick={() => void reveal(c.id)}>
                           <Eye className="w-3.5 h-3.5" />
                         </Button>
                       )}
@@ -473,7 +473,7 @@ export function ClipboardTab() {
                         </Button>
                       )}
                       {c.kind === "file" && !c.received && (
-                        <Button variant="ghost" size="icon" className="w-7 h-7 rounded-lg text-emerald-600" aria-label="استلام الملف فعلياً" onClick={() => void receiveFile(c)}>
+                        <Button variant="ghost" size="icon" className="w-7 h-7 rounded-lg text-success" aria-label="استلام الملف فعلياً" onClick={() => void receiveFile(c)}>
                           <FileDown className="w-3.5 h-3.5" />
                         </Button>
                       )}
@@ -490,7 +490,7 @@ export function ClipboardTab() {
       <aside className="space-y-3">
         <div className="rounded-2xl border bg-card p-4 space-y-2.5">
           <div className="flex items-center gap-2">
-            <Monitor className="w-4 h-4 text-violet-500" />
+            <Monitor className="w-4 h-4 text-primary" />
             <span className="text-[13px] font-bold">نسخ من الكمبيوتر</span>
           </div>
           <Textarea

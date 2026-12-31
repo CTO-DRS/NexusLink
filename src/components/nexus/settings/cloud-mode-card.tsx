@@ -128,7 +128,7 @@ export function CloudModeCard() {
 
         {s.enabled && (
           <div className="space-y-3 border-t pt-4">
-            <div className="flex items-center gap-2 rounded-lg bg-amber-500/10 p-2.5 text-[11px] leading-5 text-amber-700 dark:text-amber-300">
+            <div className="flex items-center gap-2 rounded-lg bg-warning/10 p-2.5 text-[11px] leading-5 text-warning dark:text-warning">
               <ShieldAlert className="h-4 w-4 shrink-0" /> {t("الوضع السحابي مُفعَّل: بيانات زيارات صفحتك تُرسَل إلى الخدمة المستضافة.")}
             </div>
             {deployed === false && <p className="text-[11px] text-muted-foreground">{t("الخدمة المستضافة لم تُفعَّل بعد")}</p>}
@@ -174,7 +174,7 @@ export function CloudModeCard() {
                     <RefreshCw className={`h-3.5 w-3.5 ${statsBusy ? "animate-spin" : ""}`} /> {t("تحديث")}
                   </Button>
                 </div>
-                {statsErr && <p className="text-[11px] text-amber-700 dark:text-amber-300">{t("تعذّر تحميل الإحصاءات")}</p>}
+                {statsErr && <p className="text-[11px] text-warning dark:text-warning">{t("تعذّر تحميل الإحصاءات")}</p>}
                 {stats.views === 0 && stats.clicks === 0 && <p className="rounded-lg bg-muted/40 p-2.5 text-[11px] leading-5 text-muted-foreground">{t("لا زيارات بعد. شارك رابط صفحتك لتظهر الإحصاءات هنا.")}</p>}
                 <div className="grid grid-cols-2 gap-2 text-center">
                   <div className="rounded-lg bg-muted/50 p-2.5"><div className="text-lg font-bold">{stats.views}</div><div className="text-[11px] text-muted-foreground">{t("زيارات")}</div></div>

@@ -87,17 +87,17 @@ export function FocusCard() {
   const ss = Math.floor((remaining % 60_000) / 1000)
 
   return (
-    <div className={cn("rounded-2xl border p-4 transition-colors", st?.active ? "border-violet-500/60 bg-violet-500/5" : "bg-card")}>
+    <div className={cn("rounded-2xl border p-4 transition-colors", st?.active ? "border-primary/60 bg-primary/5" : "bg-card")}>
       <div className="flex items-center justify-between gap-3 flex-wrap">
         <div className="flex items-center gap-2.5">
-          <div className={cn("w-9 h-9 rounded-xl grid place-items-center", st?.active ? "bg-violet-500/15 text-violet-600 dark:text-violet-400" : "bg-muted text-muted-foreground")}>
+          <div className={cn("w-9 h-9 rounded-xl grid place-items-center", st?.active ? "bg-primary/15 text-primary dark:text-primary" : "bg-muted text-muted-foreground")}>
             <Focus className="w-4.5 h-4.5" />
           </div>
           <div className="leading-tight">
             <div className="text-[13px] font-bold flex items-center gap-2 flex-wrap">
               {t("وضع التركيز الموحد")}
               {st?.active && (
-                <Badge className="rounded-full text-[9.5px] bg-violet-500 hover:bg-violet-500 gap-1">
+                <Badge className="rounded-full text-[9.5px] bg-primary hover:bg-primary gap-1">
                   <TimerReset className="w-3 h-3" /> {mm}:{String(ss).padStart(2, "0")}
                 </Badge>
               )}
@@ -123,7 +123,7 @@ export function FocusCard() {
               <Button size="sm" variant="outline" className="rounded-xl h-8 gap-1.5 text-[11px]" disabled={busy} onClick={() => void act("extend", { minutes: 30 })}>
                 <Plus className="w-3.5 h-3.5" /> {t("تمديد 30 دقيقة")}
               </Button>
-              <Button size="sm" variant="outline" className="rounded-xl h-8 gap-1.5 text-[11px] text-red-500 hover:text-red-600" disabled={busy} onClick={() => void act("stop")}>
+              <Button size="sm" variant="outline" className="rounded-xl h-8 gap-1.5 text-[11px] text-destructive hover:text-destructive" disabled={busy} onClick={() => void act("stop")}>
                 <Square className="w-3.5 h-3.5" /> {t("إيقاف")}
               </Button>
             </>
@@ -131,7 +131,7 @@ export function FocusCard() {
             <>
               <div className="flex rounded-xl border overflow-hidden">
                 {PRESETS.map((o) => (
-                  <button key={o.value} onClick={() => setMinutes(o.value)} className={cn("px-2.5 h-8 text-[10.5px]", minutes === o.value ? "bg-violet-500 text-white" : "bg-background hover:bg-muted text-muted-foreground")} aria-pressed={minutes === o.value}>
+                  <button key={o.value} onClick={() => setMinutes(o.value)} className={cn("px-2.5 h-8 text-[10.5px]", minutes === o.value ? "bg-primary text-white" : "bg-background hover:bg-muted text-muted-foreground")} aria-pressed={minutes === o.value}>
                     {o.label} {t("د")}
                   </button>
                 ))}

@@ -105,7 +105,7 @@ export function ControlTab() {
                 <div className="text-[12px] font-bold" style={{ opacity: a.enabled ? 1 : 0.5 }}>{a.label}</div>
                 <div className="text-[10px] text-muted-foreground">{alarmDaysText(a)}{a.enabled ? ` · ${fmtCountdown(nextAlarmIn(a))}` : " · معطّل"}</div>
               </div>
-              <Button variant="ghost" size="icon" className="h-8 w-8 rounded-xl text-red-500 shrink-0" onClick={() => removeAlarm(a)} aria-label={`حذف ${a.label}`}>
+              <Button variant="ghost" size="icon" className="h-8 w-8 rounded-xl text-destructive shrink-0" onClick={() => removeAlarm(a)} aria-label={`حذف ${a.label}`}>
                 <Trash2 className="w-3.5 h-3.5" />
               </Button>
             </div>

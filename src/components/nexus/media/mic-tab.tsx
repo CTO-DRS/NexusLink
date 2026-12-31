@@ -106,8 +106,8 @@ export function MicTab() {
           screenClassName="grid place-items-center"
         >
           <div className="text-center px-4 w-full">
-            <div className={cn("w-20 h-20 rounded-full mx-auto grid place-items-center mb-3 transition-all", micState.active ? "bg-teal-500/20" : "bg-zinc-800")}>
-              {micState.active ? <Mic className="w-9 h-9 text-teal-400 animate-pulse" /> : <MicOff className="w-9 h-9 text-zinc-600" />}
+            <div className={cn("w-20 h-20 rounded-full mx-auto grid place-items-center mb-3 transition-all", micState.active ? "bg-primary/20" : "bg-zinc-800")}>
+              {micState.active ? <Mic className="w-9 h-9 text-primary animate-pulse" /> : <MicOff className="w-9 h-9 text-zinc-600" />}
             </div>
             {micState.active ? (
               <>
@@ -143,7 +143,7 @@ export function MicTab() {
                       return (
                         <div
                           key={i}
-                          className={cn("w-1.5 rounded-full transition-all duration-100", v >= 55 ? "bg-red-400" : v > 8 ? "bg-teal-400" : "bg-zinc-700")}
+                          className={cn("w-1.5 rounded-full transition-all duration-100", v >= 55 ? "bg-destructive" : v > 8 ? "bg-primary" : "bg-zinc-700")}
                           style={{ height: `${Math.max(6, v)}%` }}
                         />
                       )
@@ -152,15 +152,15 @@ export function MicTab() {
                   <div className="grid grid-cols-3 gap-3 max-w-md mx-auto text-center">
                     <div className="rounded-lg bg-zinc-900 border border-zinc-800 py-2">
                       <p className="text-[9px] text-zinc-500">RMS</p>
-                      <p className="text-lg font-black tabular-nums text-teal-400">{mic.level}%</p>
+                      <p className="text-lg font-black tabular-nums text-primary">{mic.level}%</p>
                     </div>
                     <div className="rounded-lg bg-zinc-900 border border-zinc-800 py-2">
                       <p className="text-[9px] text-zinc-500">الذروة</p>
-                      <p className="text-lg font-black tabular-nums text-amber-400">{mic.peak}%</p>
+                      <p className="text-lg font-black tabular-nums text-warning">{mic.peak}%</p>
                     </div>
                     <div className="rounded-lg bg-zinc-900 border border-zinc-800 py-2">
                       <p className="text-[9px] text-zinc-500">الحالة</p>
-                      <p className={cn("text-lg font-black tabular-nums", mic.level >= 55 ? "text-red-400" : "text-emerald-400")}>
+                      <p className={cn("text-lg font-black tabular-nums", mic.level >= 55 ? "text-destructive" : "text-success")}>
                         {mic.level >= 55 ? "مرتفع" : mic.level > 5 ? "نشط" : "صامت"}
                       </p>
                     </div>

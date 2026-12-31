@@ -105,7 +105,7 @@ export function ProfilesTab() {
       {/* الشبكة الحالية */}
       <div className="rounded-2xl border bg-card p-4 flex items-center justify-between gap-3 flex-wrap">
         <div className="flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 grid place-items-center">
+          <div className="w-9 h-9 rounded-xl bg-success/15 text-success dark:text-success grid place-items-center">
             <Wifi className="w-4.5 h-4.5" />
           </div>
           <div className="leading-tight">
@@ -140,23 +140,23 @@ export function ProfilesTab() {
           const Icon = ICONS[p.icon] ?? Laptop
           const active = profile?.id === p.id
           return (
-            <div key={p.id} className={cn("rounded-2xl border bg-card p-4 space-y-3", active ? "border-violet-500/60 ring-1 ring-violet-500/30" : "")}>
+            <div key={p.id} className={cn("rounded-2xl border bg-card p-4 space-y-3", active ? "border-primary/60 ring-1 ring-primary/30" : "")}>
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2.5">
-                  <div className={cn("w-9 h-9 rounded-xl grid place-items-center", active ? "bg-violet-500 text-white shadow-md shadow-violet-500/30" : "bg-muted text-muted-foreground")}>
+                  <div className={cn("w-9 h-9 rounded-xl grid place-items-center", active ? "bg-primary text-white shadow-md shadow-primary/30" : "bg-muted text-muted-foreground")}>
                     <Icon className="w-4.5 h-4.5" />
                   </div>
                   <div className="leading-tight">
                     <div className="text-[13px] font-bold flex items-center gap-1.5">
                       {p.name}
-                      {active && <Badge className="rounded-full text-[8.5px] bg-violet-500 hover:bg-violet-500">مطبق الآن</Badge>}
+                      {active && <Badge className="rounded-full text-[8.5px] bg-primary hover:bg-primary">مطبق الآن</Badge>}
                       {p.builtin && <Badge variant="secondary" className="rounded-full text-[8.5px]">مدمج</Badge>}
                     </div>
                     <div className="text-[10px] text-muted-foreground font-mono dir-ltr text-start">📡 {p.networkName}</div>
                   </div>
                 </div>
                 {!p.builtin && (
-                  <Button variant="ghost" size="icon" className="w-7 h-7 rounded-lg text-red-500" aria-label="حذف الملف" onClick={() => void removeProfile(p.id)}>
+                  <Button variant="ghost" size="icon" className="w-7 h-7 rounded-lg text-destructive" aria-label="حذف الملف" onClick={() => void removeProfile(p.id)}>
                     <Trash2 className="w-3.5 h-3.5" />
                   </Button>
                 )}

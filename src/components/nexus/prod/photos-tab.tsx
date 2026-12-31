@@ -69,7 +69,7 @@ export function PhotosTab() {
       {/* التحكم */}
       <div className="rounded-2xl border bg-card p-4 flex items-center justify-between gap-3 flex-wrap">
         <div className="flex items-center gap-2.5">
-          <div className={cn("w-9 h-9 rounded-xl grid place-items-center", state.photoSync ? "bg-violet-500/15 text-violet-600 dark:text-violet-400" : "bg-muted text-muted-foreground")}>
+          <div className={cn("w-9 h-9 rounded-xl grid place-items-center", state.photoSync ? "bg-primary/15 text-primary dark:text-primary" : "bg-muted text-muted-foreground")}>
             <Images className="w-4.5 h-4.5" />
           </div>
           <div className="leading-tight">
@@ -93,14 +93,14 @@ export function PhotosTab() {
       </div>
 
       {profileBlocks && state.photoSync && (
-        <div className="rounded-2xl border border-amber-500/40 bg-amber-500/10 p-3 text-[11.5px] text-amber-700 dark:text-amber-400 flex items-center gap-2">
+        <div className="rounded-2xl border border-warning/40 bg-warning/10 p-3 text-[11.5px] text-warning dark:text-warning flex items-center gap-2">
           <Sparkles className="w-4 h-4 shrink-0" />
           الملف الشخصي «{profile?.name}» يوقف مزامنة الصور تلقائياً على هذه الشبكة — بدّل الشبكة من تبويب ملفات الشبكات.
         </div>
       )}
 
       {/* التقاط صورة جديدة على الهاتف */}
-      <div className="rounded-2xl border border-dashed border-violet-500/40 bg-card p-4 flex items-center justify-between gap-3 flex-wrap">
+      <div className="rounded-2xl border border-dashed border-primary/40 bg-card p-4 flex items-center justify-between gap-3 flex-wrap">
         <div className="text-[11.5px] text-muted-foreground leading-relaxed max-w-md">
           حاكِ التقاط صورة على هاتفك: تُنشأ صورة JPEG حقيقية في <span className="font-mono dir-ltr">DCIM/Camera</span>
           ثم تُنسخ تلقائياً خلال ثوانٍ — أو التقط من هاتفك الفعلي عبر <span className="font-mono dir-ltr">/phone</span> وسيتتبعها المحرك نفسه.
@@ -140,7 +140,7 @@ export function PhotosTab() {
                   <figcaption className="absolute inset-x-0 bottom-0 bg-black/55 backdrop-blur-sm text-white text-[8.5px] px-1.5 py-1 truncate dir-ltr text-start">
                     {p.name}
                   </figcaption>
-                  <span className="absolute top-1 start-1 rounded-full bg-emerald-500 text-white text-[8px] px-1.5 py-0.5 font-bold">
+                  <span className="absolute top-1 start-1 rounded-full bg-success text-white text-[8px] px-1.5 py-0.5 font-bold">
                     متزامنة
                   </span>
                 </figure>

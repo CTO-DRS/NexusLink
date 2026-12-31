@@ -16,8 +16,8 @@ import {
 function StatusTicks({ status }: { status: string }) {
   if (status === "sending") return <Clock3 className="w-3 h-3 text-white/60" />
   if (status === "sent") return <Check className="w-3 h-3 text-white/70" />
-  if (status === "failed") return <CircleAlert className="w-3 h-3 text-red-300" aria-label="لم تُرسل" />
-  if (status === "read") return <CheckCheck className="w-3 h-3 text-cyan-200" />
+  if (status === "failed") return <CircleAlert className="w-3 h-3 text-destructive" aria-label="لم تُرسل" />
+  if (status === "read") return <CheckCheck className="w-3 h-3 text-info" />
   return <CheckCheck className="w-3 h-3 text-white/70" /> // delivered
 }
 

@@ -153,18 +153,18 @@ export function EmergencyTab() {
       {/* الترويسة */}
       <div className={cn(
         "rounded-2xl border p-4 flex items-start gap-3",
-        armed ? "border-red-500/50 bg-red-500/5" : "border bg-card",
+        armed ? "border-destructive/50 bg-destructive/5" : "border bg-card",
       )}>
         <div className={cn(
           "w-10 h-10 rounded-2xl grid place-items-center text-white shrink-0",
-          armed ? "bg-gradient-to-br from-red-500 to-red-700 shadow-lg shadow-red-600/25" : "bg-muted text-muted-foreground",
+          armed ? "bg-gradient-to-br from-destructive to-destructive shadow-lg shadow-destructive/25" : "bg-muted text-muted-foreground",
         )}>
           <OctagonAlert className="w-5 h-5" />
         </div>
         <div className="flex-1 leading-tight">
           <div className="flex items-center gap-2 flex-wrap">
             <h3 className="font-black text-[15px]">الطوارئ الذكي — القفل النهائي</h3>
-            <Badge variant={armed ? "default" : "outline"} className={cn("rounded-full text-[9.5px]", armed && "bg-red-500 hover:bg-red-500")}>
+            <Badge variant={armed ? "default" : "outline"} className={cn("rounded-full text-[9.5px]", armed && "bg-destructive hover:bg-destructive")}>
               {armed ? "مُسلَّح" : "غير مُسلَّح"}
             </Badge>
           </div>
@@ -179,7 +179,7 @@ export function EmergencyTab() {
         {/* التسليح */}
         <div className="rounded-2xl border bg-card p-4 space-y-3">
           <div className="flex items-center gap-2">
-            <ShieldCheck className="w-4 h-4 text-emerald-500" />
+            <ShieldCheck className="w-4 h-4 text-success" />
             <h4 className="font-bold text-[13px]">تسليح التصعيد الذاتي (يعمل بلا شبكة)</h4>
           </div>
           <p className="text-[10.5px] text-muted-foreground leading-relaxed">
@@ -226,7 +226,7 @@ export function EmergencyTab() {
                       "flex-1 rounded-xl px-2 py-2 text-[10.5px] font-semibold border transition-all",
                       simAction === a.value
                         ? a.value === "kill"
-                          ? "bg-red-500 text-white border-red-500"
+                          ? "bg-destructive text-white border-destructive"
                           : "bg-primary text-primary-foreground border-primary"
                         : "bg-card text-muted-foreground hover:bg-accent",
                     )}
@@ -248,12 +248,12 @@ export function EmergencyTab() {
         </div>
 
         {/* القتل */}
-        <div className="rounded-2xl border border-red-500/40 bg-red-500/5 p-4 space-y-3">
+        <div className="rounded-2xl border border-destructive/40 bg-destructive/5 p-4 space-y-3">
           <div className="flex items-center gap-2">
-            <OctagonAlert className="w-4 h-4 text-red-500" />
+            <OctagonAlert className="w-4 h-4 text-destructive" />
             <h4 className="font-bold text-[13px]">القتل النهائي (لا رجعة — لا يُلغى أبدًا)</h4>
           </div>
-          <div className="rounded-xl bg-red-500/10 border border-red-500/30 p-2.5 text-[10.5px] leading-relaxed text-red-600 dark:text-red-400 flex gap-2">
+          <div className="rounded-xl bg-destructive/10 border border-destructive/30 p-2.5 text-[10.5px] leading-relaxed text-destructive dark:text-destructive flex gap-2">
             <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
             كل حقول التأكيد الثلاثة إلزامية: الرمز + كلمة «اقتل» حرفيًا + معرّف الجهاز. لا يوجد زر إلغاء
             بعد الضغطة — هذا قرار واحد الاتجاه بنيويًا (الحد 48.و.3).
@@ -317,13 +317,13 @@ export function EmergencyTab() {
                 <span className="font-mono text-[9.5px] text-muted-foreground dir-ltr">{k.fingerprint}</span>
                 <span className="text-[9.5px] text-muted-foreground dir-ltr">{new Date(k.at).toLocaleString()}</span>
                 {k.pairRotated ? (
-                  <Badge className="rounded-full text-[9px] gap-1 bg-amber-500 hover:bg-amber-500">
+                  <Badge className="rounded-full text-[9px] gap-1 bg-warning hover:bg-warning">
                     <RotateCw className="w-2.5 h-2.5" /> دُوِّر رمز §37
                   </Badge>
                 ) : (
                   <Badge variant="outline" className="rounded-full text-[9px]">بلا رمز مُمكَّن</Badge>
                 )}
-                <CheckCircle2 className="w-3.5 h-3.5 text-red-500 ms-auto" />
+                <CheckCircle2 className="w-3.5 h-3.5 text-destructive ms-auto" />
               </div>
             ))}
           </div>
@@ -337,7 +337,7 @@ export function EmergencyTab() {
       {/* الحدود الصادقة الست */}
       <div className="rounded-2xl border bg-card p-4 space-y-2">
         <div className="flex items-center gap-2 mb-1">
-          <AlertTriangle className="w-4 h-4 text-amber-500" />
+          <AlertTriangle className="w-4 h-4 text-warning" />
           <h4 className="font-bold text-[13px]">الحدود الصادقة — تعرفها قبل الضغطة (48.و)</h4>
         </div>
         <ol className="text-[10.5px] text-muted-foreground leading-relaxed space-y-1.5 list-decimal list-inside">

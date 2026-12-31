@@ -23,7 +23,7 @@ export function CallLogList({ compact = false }: { compact?: boolean }) {
       <div className="space-y-0.5 pe-1">
         {calllog.map((c) => {
           const Icon = c.direction === "missed" ? PhoneMissed : c.direction === "out" ? PhoneOutgoing : PhoneIncoming
-          const color = c.direction === "missed" ? "text-red-500" : c.direction === "out" ? "text-emerald-600" : "text-primary"
+          const color = c.direction === "missed" ? "text-destructive" : c.direction === "out" ? "text-success" : "text-primary"
           const label = c.direction === "missed" ? "فائتة" : c.direction === "out" ? "صادرة" : "واردة"
           const dur = `${Math.floor(c.durationSec / 60)}:${String(c.durationSec % 60).padStart(2, "0")}`
           return (
@@ -39,7 +39,7 @@ export function CallLogList({ compact = false }: { compact?: boolean }) {
               </div>
               <span className="text-[10px] text-muted-foreground hidden sm:block" dir="ltr">{c.number}</span>
               <Button variant="ghost" size="icon" className="h-8 w-8 rounded-xl" onClick={() => dial(c.number, c.contactName ?? undefined)} aria-label="معاودة الاتصال">
-                <PhoneCall className="w-4 h-4 text-emerald-600" />
+                <PhoneCall className="w-4 h-4 text-success" />
               </Button>
             </div>
           )

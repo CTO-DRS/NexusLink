@@ -165,7 +165,7 @@ export function CastTab() {
             شغّل محتوى هاتفك على شاشة كبيرة — بث تدفقي مباشر عبر الشبكة المحلية
           </p>
         </div>
-        <Badge variant="outline" className="rounded-full gap-1.5 border-teal-500/50 bg-teal-500/10 text-teal-600 dark:text-teal-400">
+        <Badge variant="outline" className="rounded-full gap-1.5 border-primary/50 bg-primary/10 text-primary dark:text-primary">
           <HardDriveDownload className="w-3 h-3" /> HTTP Range — لا يُنسخ أي بايت
         </Badge>
       </div>
@@ -182,8 +182,8 @@ export function CastTab() {
             <div className="w-full px-3 pt-8 pb-3 text-center">
               {cast ? (
                 <>
-                  <div className="w-14 h-14 rounded-xl bg-teal-500/20 grid place-items-center mx-auto mb-2">
-                    {cast.media.kind === "video" ? <Film className="w-7 h-7 text-teal-400" /> : <Music className="w-7 h-7 text-teal-400" />}
+                  <div className="w-14 h-14 rounded-xl bg-primary/20 grid place-items-center mx-auto mb-2">
+                    {cast.media.kind === "video" ? <Film className="w-7 h-7 text-primary" /> : <Music className="w-7 h-7 text-primary" />}
                   </div>
                   <p className="text-[11px] text-white font-bold truncate px-2">{cast.media.name}</p>
                   <p className="text-[9px] text-white/50 mt-0.5">
@@ -215,7 +215,7 @@ export function CastTab() {
                       {cast.muted ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5" />}
                     </Button>
                     <Slider value={[cast.volume]} max={100} step={5} onValueChange={(v) => { castVolume(v[0]); remote("volume", v[0]) }} className="flex-1 [&_[data-slot=slider-track]]:h-1" />
-                    <Button variant="ghost" size="icon" className="h-6 w-6 text-red-400 hover:text-red-300" onClick={() => { stopCast(); remote("stop") }} aria-label="إيقاف البث">
+                    <Button variant="ghost" size="icon" className="h-6 w-6 text-destructive hover:text-destructive" onClick={() => { stopCast(); remote("stop") }} aria-label="إيقاف البث">
                       <Square className="w-3 h-3" />
                     </Button>
                   </div>
@@ -250,15 +250,15 @@ export function CastTab() {
               {/* عنصر الفيديو للتلفاز */}
               <video ref={tvRef} playsInline className="h-full w-full object-contain bg-black" />
               {cast?.target === "tv" && cast.media.kind === "audio" && (
-                <div className="absolute inset-0 grid place-items-center bg-gradient-to-br from-zinc-900 to-teal-950">
+                <div className="absolute inset-0 grid place-items-center bg-gradient-to-br from-zinc-900 to-primary">
                   <div className="text-center">
-                    <div className="w-16 h-16 rounded-2xl bg-teal-500/20 grid place-items-center mx-auto mb-3">
-                      <Music className="w-8 h-8 text-teal-400" />
+                    <div className="w-16 h-16 rounded-2xl bg-primary/20 grid place-items-center mx-auto mb-3">
+                      <Music className="w-8 h-8 text-primary" />
                     </div>
                     <p className="text-white text-[13px] font-bold">{cast.media.name}</p>
                     <div className="flex items-end justify-center gap-1 mt-3 h-6" dir="ltr">
                       {[0, 1, 2, 3, 4].map((i) => (
-                        <span key={i} className="w-1.5 bg-teal-400 rounded-full animate-pulse" style={{ height: cast.playing ? `${30 + ((eqNow / 300 + i * 7) % 70)}%` : "20%", animationDelay: `${i * 120}ms` }} />
+                        <span key={i} className="w-1.5 bg-primary rounded-full animate-pulse" style={{ height: cast.playing ? `${30 + ((eqNow / 300 + i * 7) % 70)}%` : "20%", animationDelay: `${i * 120}ms` }} />
                       ))}
                     </div>
                   </div>
@@ -282,7 +282,7 @@ export function CastTab() {
           <PcWindow
             title="مشغل وسائط NEXUS-PC"
             headerExtra={cast?.target === "pc" ? (
-              <Badge className="rounded-full bg-red-500 hover:bg-red-500 text-white text-[9px] gap-1">
+              <Badge className="rounded-full bg-destructive hover:bg-destructive text-white text-[9px] gap-1">
                 <span className="h-1.5 w-1.5 rounded-full bg-white animate-pulse" /> بث وارد
               </Badge>
             ) : undefined}
@@ -293,7 +293,7 @@ export function CastTab() {
               {cast?.target === "pc" && cast.media.kind === "audio" && (
                 <div className="absolute inset-0 grid place-items-center bg-gradient-to-br from-zinc-900 to-zinc-800">
                   <div className="text-center">
-                    <Music className="w-10 h-10 text-teal-400 mx-auto mb-2" />
+                    <Music className="w-10 h-10 text-primary mx-auto mb-2" />
                     <p className="text-[12px] text-white font-bold">{cast.media.name}</p>
                   </div>
                 </div>
@@ -318,7 +318,7 @@ export function CastTab() {
                   <MonitorPlay className="w-3.5 h-3.5" /> افتح في مشغل النظام (stream مؤقت)
                 </Button>
               )}
-              {playerMsg && <span className="text-[10px] text-red-500" data-no-i18n>{playerMsg}</span>}
+              {playerMsg && <span className="text-[10px] text-destructive" data-no-i18n>{playerMsg}</span>}
             </div>
           </PcWindow>
 
@@ -341,7 +341,7 @@ export function CastTab() {
               <li>
                 مشغل سطح المكتب الافتراضي (VLC/Windows Media Player) عبر زر «افتح في مشغل النظام».
               </li>
-              <li className="text-amber-600 dark:text-amber-400">
+              <li className="text-warning dark:text-warning">
                 صادق: بروتوكول Chromecast الأصلي (mDNS) غير مدعوم — مسار /tv هو البديل المكافئ عمليًا.
               </li>
             </ul>
@@ -373,7 +373,7 @@ export function CastTab() {
                       activeItem && "border-primary bg-primary/5"
                     )}
                   >
-                    <div className={cn("w-9 h-9 rounded-lg grid place-items-center shrink-0", m.kind === "video" ? "bg-amber-500/15 text-amber-500" : "bg-teal-500/15 text-teal-500")}>
+                    <div className={cn("w-9 h-9 rounded-lg grid place-items-center shrink-0", m.kind === "video" ? "bg-warning/15 text-warning" : "bg-primary/15 text-primary")}>
                       {m.kind === "video" ? <Film className="w-4 h-4" /> : <Music className="w-4 h-4" />}
                     </div>
                     <div className="min-w-0 flex-1">
@@ -381,7 +381,7 @@ export function CastTab() {
                       <p className="text-[9.5px] text-muted-foreground">{m.path} · {fmtSize(m.size)}</p>
                     </div>
                     {activeItem ? (
-                      <Badge className="rounded-full bg-red-500 hover:bg-red-500 text-white text-[9px] shrink-0">يعرض</Badge>
+                      <Badge className="rounded-full bg-destructive hover:bg-destructive text-white text-[9px] shrink-0">يعرض</Badge>
                     ) : (
                       <Play className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
                     )}

@@ -335,7 +335,7 @@ export function IntelView() {
                 </div>
                 <div className="rounded-2xl border bg-card p-4 space-y-2">
                   <div className="text-[12px] font-semibold flex items-center gap-1.5"><MessageSquare className="w-3.5 h-3.5 text-primary" />{t("إطلاقات الروتينات يوميًا")}</div>
-                  <Bars data={insights.firesDaily} color="bg-emerald-500/70" />
+                  <Bars data={insights.firesDaily} color="bg-success/70" />
                 </div>
               </div>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">

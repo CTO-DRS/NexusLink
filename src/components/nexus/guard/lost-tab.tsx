@@ -87,9 +87,9 @@ export function LostTab() {
       {/* حالة وضع الفقدان */}
       {lost.active ? (
         <GuardCard title="وضع الفقدان مفعّل" icon={ShieldAlert} tone="warn"
-          extra={<Badge className="bg-amber-500 hover:bg-amber-500 rounded-full text-[10px]">الهاتف مقفل</Badge>}>
-          <div className="rounded-2xl border border-amber-500/40 bg-amber-500/5 p-4 text-center space-y-2">
-            <LockKeyhole className="w-8 h-8 mx-auto text-amber-500" />
+          extra={<Badge className="bg-warning hover:bg-warning rounded-full text-[10px]">الهاتف مقفل</Badge>}>
+          <div className="rounded-2xl border border-warning/40 bg-warning/5 p-4 text-center space-y-2">
+            <LockKeyhole className="w-8 h-8 mx-auto text-warning" />
             <p className="text-[13px] font-bold">«{lost.message}»</p>
             {lost.callback && <p className="text-[11px] text-muted-foreground font-mono dir-ltr">{lost.callback}</p>}
             <p className="text-[9.5px] text-muted-foreground">مفعّل منذ {fmtDate(lost.at)}</p>
@@ -127,16 +127,16 @@ export function LostTab() {
       {/* المسح عن بُعد */}
       <GuardCard title="مسح عن بُعد" icon={Eraser} tone={wipe.stage === "wiped" ? "ok" : "danger"}>
         {wipe.stage === "wiped" ? (
-          <div className="rounded-2xl border border-emerald-500/40 bg-emerald-500/5 p-4 text-center">
-            <p className="text-[12.5px] font-bold text-emerald-600 dark:text-emerald-400">اكتمل المسح الآمن</p>
+          <div className="rounded-2xl border border-success/40 bg-success/5 p-4 text-center">
+            <p className="text-[12.5px] font-bold text-success dark:text-success">اكتمل المسح الآمن</p>
             <p className="text-[10.5px] text-muted-foreground mt-1">حُذفت الملفات التي استلمها الهاتف عبر NexusLink بالكتابة فوقها — لا يمسح هذا حسابات الهاتف أو تطبيقاته (يتطلب ذلك صلاحية مدير الجهاز)</p>
             <Button variant="outline" size="sm" className="mt-3 rounded-xl text-[11px]" onClick={() => useGuard.getState().setWipe({ stage: "idle", progress: 0 })}>
               تم
             </Button>
           </div>
         ) : wipe.stage === "wiping" ? (
-          <div className="rounded-2xl border border-red-500/40 bg-red-500/5 p-4 text-center">
-            <TriangleAlert className="w-7 h-7 mx-auto text-red-500 animate-pulse mb-1.5" />
+          <div className="rounded-2xl border border-destructive/40 bg-destructive/5 p-4 text-center">
+            <TriangleAlert className="w-7 h-7 mx-auto text-destructive animate-pulse mb-1.5" />
             <p className="text-[12.5px] font-bold">{demo ? `جارٍ المسح الآمن… ${Math.round(wipe.progress)}%` : "جارٍ المسح الآمن… بانتظار تأكيد الهاتف"}</p>
             <p className="text-[10.5px] text-muted-foreground mt-1">الملفات المستلمة عبر NexusLink · كتابة فوقها ثم حذفها</p>
           </div>
@@ -150,7 +150,7 @@ export function LostTab() {
                 value={wipeConfirm}
                 onChange={(e) => setWipeConfirm(e.target.value)}
                 placeholder="اكتب كلمة «مسح» للتنبيه على الخطر"
-                className="rounded-xl h-9 text-[12px] border-red-500/40 focus-visible:ring-red-500/30"
+                className="rounded-xl h-9 text-[12px] border-destructive/40 focus-visible:ring-destructive/30"
               />
               <Button
                 variant="destructive"
@@ -239,5 +239,5 @@ export function PinDialog({ open, entry, onEntry, onClose, title, desc, onSucces
 }
 
 function cnPinDot(filled: boolean, danger?: boolean) {
-  return `w-3 h-3 rounded-full border-2 transition-all ${filled ? (danger ? "border-red-500 bg-red-500" : "border-primary bg-primary") : "border-muted-foreground/30"}`
+  return `w-3 h-3 rounded-full border-2 transition-all ${filled ? (danger ? "border-destructive bg-destructive" : "border-primary bg-primary") : "border-muted-foreground/30"}`
 }

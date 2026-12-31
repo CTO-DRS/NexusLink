@@ -16,11 +16,11 @@ export function PresentationWindow() {
       {/* شريط العنوان */}
       <div className="flex items-center gap-2 px-3 h-9 border-b bg-card/60 shrink-0">
         <span className="flex gap-1.5" dir="ltr">
-          <i className="w-2.5 h-2.5 rounded-full bg-red-400" />
-          <i className="w-2.5 h-2.5 rounded-full bg-amber-400" />
-          <i className="w-2.5 h-2.5 rounded-full bg-emerald-400" />
+          <i className="w-2.5 h-2.5 rounded-full bg-destructive" />
+          <i className="w-2.5 h-2.5 rounded-full bg-warning" />
+          <i className="w-2.5 h-2.5 rounded-full bg-success" />
         </span>
-        <Presentation className="w-3.5 h-3.5 text-orange-500" />
+        <Presentation className="w-3.5 h-3.5 text-warning" />
         <span className="text-[12px] font-semibold">NexusLink-Phase6.pptx — عرض تقديمي</span>
         <span className="flex-1" />
         <span className="text-[10px] text-muted-foreground tabular-nums" dir="ltr">{index + 1} / {slides.length}</span>
@@ -62,7 +62,7 @@ export function PresentationWindow() {
         {/* المؤشر الليزري */}
         {laser.active && !black && (
           <span
-            className="absolute z-20 w-3 h-3 rounded-full bg-red-500 nexus-laser pointer-events-none"
+            className="absolute z-20 w-3 h-3 rounded-full bg-destructive nexus-laser pointer-events-none"
             style={{ left: `${laser.x * 100}%`, top: `${laser.y * 100}%`, transform: "translate(-50%,-50%)" }}
             aria-hidden
           />
@@ -72,7 +72,7 @@ export function PresentationWindow() {
         {!black && (
           <div className="absolute bottom-2.5 inset-x-0 flex items-center justify-center gap-1.5">
             {slides.map((_, i) => (
-              <span key={i} className={`rounded-full transition-all ${i === index ? "w-5 h-1.5 bg-teal-600" : "w-1.5 h-1.5 bg-slate-400/60"}`} />
+              <span key={i} className={`rounded-full transition-all ${i === index ? "w-5 h-1.5 bg-primary" : "w-1.5 h-1.5 bg-slate-400/60"}`} />
             ))}
           </div>
         )}

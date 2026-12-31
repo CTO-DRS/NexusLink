@@ -22,7 +22,7 @@ export default function ControllerPage() {
           <p className="font-bold text-[13px]">NexusLink — جهاز التحكم</p>
           <p className="text-[9px] text-muted-foreground">المرحلة 6 · هاتفك يدير الكمبيوتر</p>
         </div>
-        <span className={`flex items-center gap-1 text-[9.5px] font-bold rounded-full px-2 py-1 ${online ? "bg-emerald-500/10 text-emerald-600" : "bg-red-500/10 text-red-500"}`}>
+        <span className={`flex items-center gap-1 text-[9.5px] font-bold rounded-full px-2 py-1 ${online ? "bg-success/10 text-success" : "bg-destructive/10 text-destructive"}`}>
           {online ? <Wifi className="w-3 h-3" /> : <WifiOff className="w-3 h-3" />}
           {online ? "متصل" : "غير متصل"}
         </span>

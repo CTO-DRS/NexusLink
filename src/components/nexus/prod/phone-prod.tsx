@@ -149,7 +149,7 @@ export function PhoneProdTab() {
       {/* الحالة */}
       <div className="rounded-2xl border border-white/10 bg-white/5 p-3.5 flex items-center justify-between">
         <div className="flex items-center gap-2 text-[11.5px]">
-          <Wifi className={cn("w-4 h-4", online ? "text-emerald-400" : "text-red-400")} />
+          <Wifi className={cn("w-4 h-4", online ? "text-success" : "text-destructive")} />
           <span>{network.network}{network.profile ? ` · ${network.profile}` : ""}</span>
         </div>
         <Badge variant={online ? "default" : "destructive"} className="rounded-full text-[9px]">
@@ -160,7 +160,7 @@ export function PhoneProdTab() {
       {/* الحافظة الموحدة */}
       <div className="rounded-2xl border border-white/10 bg-white/5 p-4 space-y-3">
         <h2 className="font-bold text-[14px] flex items-center gap-2">
-          <ClipboardList className="w-4 h-4 text-teal-400" /> الحافظة الموحدة
+          <ClipboardList className="w-4 h-4 text-primary" /> الحافظة الموحدة
         </h2>
         <Textarea
           value={text}
@@ -169,7 +169,7 @@ export function PhoneProdTab() {
           placeholder="اكتب أو الصق النص هنا…"
           aria-label="نص للنسخ"
         />
-        <Button className="w-full h-12 rounded-2xl font-bold gap-2 bg-teal-600 hover:bg-teal-700" onClick={() => void copyToUniversal()}>
+        <Button className="w-full h-12 rounded-2xl font-bold gap-2 bg-primary hover:bg-primary" onClick={() => void copyToUniversal()}>
           <ClipboardCopy className="w-5 h-5" /> نسخ إلى الحافظة الموحدة
         </Button>
         <p className="text-[10px] text-white/40 leading-relaxed">
@@ -186,7 +186,7 @@ export function PhoneProdTab() {
                 onClick={() => void copyToPhone(c)}
               >
                 <span className="flex-1 text-[11.5px] line-clamp-2 dir-auto">{c.content}</span>
-                <Copy className="w-4 h-4 text-teal-400 shrink-0" />
+                <Copy className="w-4 h-4 text-primary shrink-0" />
               </button>
             ))}
           </div>
@@ -196,7 +196,7 @@ export function PhoneProdTab() {
       {/* أكمل من حيث توقفت */}
       <div className="rounded-2xl border border-white/10 bg-white/5 p-4 space-y-3">
         <h2 className="font-bold text-[14px] flex items-center gap-2">
-          <Send className="w-4 h-4 text-teal-400" /> أكمل من حيث توقفت
+          <Send className="w-4 h-4 text-primary" /> أكمل من حيث توقفت
         </h2>
         <div className="flex gap-2">
           <Input
@@ -207,7 +207,7 @@ export function PhoneProdTab() {
             className="rounded-xl bg-white/5 border-white/10 text-white text-[12px] placeholder:text-white/30 text-start"
             aria-label="رابط للإرسال"
           />
-          <Button className="rounded-xl px-4 bg-teal-600 hover:bg-teal-700" disabled={!sendUrl.trim()} onClick={() => void sendToPc()} aria-label="إرسال">
+          <Button className="rounded-xl px-4 bg-primary hover:bg-primary" disabled={!sendUrl.trim()} onClick={() => void sendToPc()} aria-label="إرسال">
             <Send className="w-4 h-4" />
           </Button>
         </div>
@@ -224,7 +224,7 @@ export function PhoneProdTab() {
                 <Button
                   size="sm"
                   variant={l.status === "opened" ? "secondary" : "default"}
-                  className={cn("rounded-lg h-7 text-[10px] gap-1 shrink-0", l.status !== "opened" && "bg-teal-600 hover:bg-teal-700")}
+                  className={cn("rounded-lg h-7 text-[10px] gap-1 shrink-0", l.status !== "opened" && "bg-primary hover:bg-primary")}
                   onClick={() => window.open(l.url, "_blank", "noopener,noreferrer")}
                 >
                   {l.status === "opened" ? <><CheckCircle2 className="w-3 h-3" /> فُتح</> : <><ArrowUpRight className="w-3 h-3" /> افتح</>}
@@ -238,7 +238,7 @@ export function PhoneProdTab() {
       {/* صورة سريعة */}
       <div className="rounded-2xl border border-white/10 bg-white/5 p-4 space-y-3">
         <h2 className="font-bold text-[14px] flex items-center gap-2">
-          <Camera className="w-4 h-4 text-teal-400" /> مزامنة الصور التلقائية
+          <Camera className="w-4 h-4 text-primary" /> مزامنة الصور التلقائية
         </h2>
         <Button
           variant="secondary"

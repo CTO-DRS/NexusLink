@@ -200,7 +200,7 @@ export function AppsTab() {
           <div className="grid grid-cols-3 gap-2">
             {demoInstalls.map((d) => (
               <Button key={d.name} variant="secondary" className="h-14 rounded-2xl flex-col gap-0.5 text-[10px]" onClick={() => { setInstallOpen(false); startInstall(d.name, d.sizeMB); cmdApp("install", d.name, d.name) }}>
-                <CheckCircle2 className="w-4 h-4 text-emerald-500" />
+                <CheckCircle2 className="w-4 h-4 text-success" />
                 {d.name}
                 <span className="text-[8.5px] text-muted-foreground">{d.sizeMB}MB</span>
               </Button>
@@ -221,7 +221,7 @@ export function AppsTab() {
           <AlertDialogFooter>
             <AlertDialogCancel>إلغاء</AlertDialogCancel>
             <AlertDialogAction
-              className="bg-red-600 hover:bg-red-700 text-white"
+              className="bg-destructive hover:bg-destructive text-white"
               onClick={() => {
                 if (!confirmPkg) return
                 uninstallApp(confirmPkg.pkg)
@@ -274,7 +274,7 @@ function AppRow({ app, backingUp, backupProgress, onBackup, onOpen, onAskDelete 
         {backingUp && (
           <div className="mt-1.5 flex items-center gap-2">
             <Progress value={backupProgress} className="h-1.5 flex-1" />
-            <span className={cn("text-[9px] font-bold w-9", done ? "text-emerald-500" : "text-primary")} dir="ltr">
+            <span className={cn("text-[9px] font-bold w-9", done ? "text-success" : "text-primary")} dir="ltr">
               {done ? "حُفظ" : `${Math.round(backupProgress)}%`}
             </span>
           </div>
@@ -292,7 +292,7 @@ function AppRow({ app, backingUp, backupProgress, onBackup, onOpen, onAskDelete 
         </Tooltip>
         <Tooltip>
           <TooltipTrigger asChild>
-            <Button variant="ghost" size="icon" className="h-8 w-8 rounded-xl text-teal-600 dark:text-teal-400" onClick={onBackup} disabled={backingUp} aria-label={`نسخ احتياطي ${app.name}`}>
+            <Button variant="ghost" size="icon" className="h-8 w-8 rounded-xl text-primary dark:text-primary" onClick={onBackup} disabled={backingUp} aria-label={`نسخ احتياطي ${app.name}`}>
               {backingUp ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <FolderDown className="w-3.5 h-3.5" />}
             </Button>
           </TooltipTrigger>
@@ -301,7 +301,7 @@ function AppRow({ app, backingUp, backupProgress, onBackup, onOpen, onAskDelete 
         <Tooltip>
           <TooltipTrigger asChild>
             <Button
-              variant="ghost" size="icon" className="h-8 w-8 rounded-xl text-red-500"
+              variant="ghost" size="icon" className="h-8 w-8 rounded-xl text-destructive"
               onClick={onAskDelete} disabled={app.system}
               aria-label={`إزالة ${app.name}`}
             >

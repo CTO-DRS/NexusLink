@@ -171,7 +171,7 @@ export function WebcamTab() {
             ))}
           </div>
           {shutter.lastCapture && (
-            <p className="text-[10px] text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
+            <p className="text-[10px] text-success dark:text-success flex items-center gap-1">
               <CheckCircle2 className="w-3 h-3" /> آخر التقاط: {shutter.lastCapture.name} — حُفظ في DCIM/Camera
             </p>
           )}
@@ -180,7 +180,7 @@ export function WebcamTab() {
         {/* ===== FA-8: التحكم بالهاتف الحقيقي (WebRTC عبر جسر الوسائط) ===== */}
         <div className="rounded-xl border border-primary/30 bg-primary/5 p-3 space-y-2.5">
           <div className="flex items-center gap-2">
-            <span className={cn("h-2 w-2 rounded-full", phoneOnline ? "bg-emerald-500 animate-pulse" : "bg-zinc-400")} />
+            <span className={cn("h-2 w-2 rounded-full", phoneOnline ? "bg-success animate-pulse" : "bg-zinc-400")} />
             <p className="text-[11px] font-bold">هاتفك الحقيقي — بث WebRTC</p>
             {realCam?.active && (
               <Badge variant="default" className="rounded-full text-[9px] ms-auto">
@@ -289,7 +289,7 @@ export function WebcamTab() {
             </div>
             <div className="text-[11px] space-y-1.5 text-muted-foreground">
               <p className="flex justify-between"><span>الحالة</span>
-                <Badge variant="outline" className={cn("rounded-full h-5 text-[10px]", live ? "border-emerald-500/50 text-emerald-600 dark:text-emerald-400" : "")}>
+                <Badge variant="outline" className={cn("rounded-full h-5 text-[10px]", live ? "border-success/50 text-success dark:text-success" : "")}>
                   {live ? "نشط — بث كامل" : "مسجل — بلا بث"}
                 </Badge>
               </p>
@@ -314,7 +314,7 @@ export function WebcamTab() {
           <PcWindow
             title="NexusMeet — مكالمة فيديو"
             headerExtra={call.inCall ? (
-              <Badge className="rounded-full bg-emerald-500 hover:bg-emerald-500 text-white text-[10px]">
+              <Badge className="rounded-full bg-success hover:bg-success text-white text-[10px]">
                 {String(Math.floor(callSecs / 60)).padStart(2, "0")}:{String(callSecs % 60).padStart(2, "0")}
               </Badge>
             ) : undefined}
@@ -330,7 +330,7 @@ export function WebcamTab() {
                     </p>
                   </div>
                   {call.micMuted && (
-                    <div className="absolute top-2 end-2 rounded-full bg-red-500/90 px-2 py-1 text-[9px] text-white font-bold">
+                    <div className="absolute top-2 end-2 rounded-full bg-destructive/90 px-2 py-1 text-[9px] text-white font-bold">
                       الميكروفون مكتوم
                     </div>
                   )}
@@ -346,7 +346,7 @@ export function WebcamTab() {
               {call.inCall && (
                 <div className="absolute bottom-3 inset-x-0 flex items-center justify-center gap-2">
                   <Button variant="secondary" size="icon" className="h-9 w-9 rounded-full" onClick={toggleCallMute} aria-label="كتم الميكروفون">
-                    {call.micMuted ? <MicOff className="w-4 h-4 text-red-400" /> : <Mic className="w-4 h-4" />}
+                    {call.micMuted ? <MicOff className="w-4 h-4 text-destructive" /> : <Mic className="w-4 h-4" />}
                   </Button>
                   <Button variant="destructive" size="sm" className="h-9 rounded-full px-4 text-[11px]" onClick={endCall}>
                     <PhoneOff className="w-3.5 h-3.5" /> إنهاء
@@ -376,14 +376,14 @@ export function WebcamTab() {
               const st = cams[c.id]
               return (
                 <div key={c.id} className="flex items-center gap-2 rounded-lg border px-2.5 py-2">
-                  <span className={cn("h-2 w-2 rounded-full", st.active ? "bg-emerald-500" : "bg-zinc-400")} />
+                  <span className={cn("h-2 w-2 rounded-full", st.active ? "bg-success" : "bg-zinc-400")} />
                   <div className="min-w-0">
                     <p className="text-[11px] font-medium truncate">{c.label}</p>
                     <p className="text-[9px] text-muted-foreground truncate">{st.active ? (st.real ? "عتاد حقيقي" : "محاكاة") : "متوقفة"}</p>
                   </div>
                   {c.id !== "galaxy-s24" && (
                     st.active ? (
-                      <Button variant="ghost" size="sm" className="h-6 ms-auto px-1.5 text-[10px] text-red-500" onClick={() => void stopCam(c.id)}>
+                      <Button variant="ghost" size="sm" className="h-6 ms-auto px-1.5 text-[10px] text-destructive" onClick={() => void stopCam(c.id)}>
                         إيقاف
                       </Button>
                     ) : (
