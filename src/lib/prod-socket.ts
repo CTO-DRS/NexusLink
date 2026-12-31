@@ -1,12 +1,13 @@
 "use client"
-// NexusLink — عميل القناة الموحدة لجسر الإنتاجية (قناة prod الموحدة)
+// NexusLink — عميل جسر الإنتاجية: NexusWire §52 بمفتاح محلي مستقل مغلق افتراضيًا، وإلا القناة الموحدة
 import { channelSocket, type ChannelSocket } from "./unified-socket"
+import { nexusWireChannelSocket, nexusWireEnabled } from "./nexuswire-socket"
 
 let socket: ChannelSocket | null = null
 
 export function getProdSocket(): ChannelSocket {
   if (!socket) {
-    socket = channelSocket("prod")
+    socket = nexusWireEnabled("prod") ? nexusWireChannelSocket("prod") : channelSocket("prod")
     ;(window as unknown as { __nexusProdSocket?: ChannelSocket }).__nexusProdSocket = socket
   }
   return socket

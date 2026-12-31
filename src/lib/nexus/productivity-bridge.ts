@@ -12,6 +12,7 @@ import { appendOp, headSeq, opsSince, ackUpto, REPLAY_LIMIT } from "./oplog" // 
 import { markFirstValue } from "./pair-metrics" // M1.1 §30: ختم أول قيمة على التسييل
 import { CLIP_CONTENT_MAX } from "./clip-crypto" // §58
 import { guardClip, ClipLoopGuard } from "./clip-guard" // حافظة شاملة: تصنيف/حدود/حلقة
+import { BridgeHub, registerDirectHub, socketIoPeer } from "./bridge-hub" // §52 ترحيل مباشر
 
 const clipLoop = new ClipLoopGuard()
 import {
@@ -24,16 +25,16 @@ const PORT = Number(process.env.NEXUS_PROD_PORT) || 3007
 
 const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36)
 
-function log(io2: SocketServer, text: string, kind: "in" | "ok" | "info" | "warn" = "info") {
-  io2.emit("prod:log", { id: uid(), text, kind, at: Date.now() })
+function log(io2: BridgeHub, text: string, kind: "in" | "ok" | "info" | "warn" = "info") {
+  H.emit("prod:log", { id: uid(), text, kind, at: Date.now() })
 }
 
 const g = globalThis as unknown as { __nexusProdBooted?: boolean }
 const BOOT_KEY = "__nexusProdBooted"
 
-let io: SocketServer | null = null
+let io: BridgeHub | null = null
 
-export function getProdIo(): SocketServer | null {
+export function getProdIo(): BridgeHub | null {
   return io
 }
 
@@ -58,11 +59,11 @@ export interface ClipBroadcastItem extends Record<string, unknown> {
   createdAt: Date | number
 }
 
-export function broadcastClip(io2: SocketServer, item: ClipBroadcastItem): number {
+export function broadcastClip(io2: BridgeHub, item: ClipBroadcastItem): number {
   const createdAt = item.createdAt instanceof Date ? item.createdAt.getTime() : item.createdAt
   const full = { ...item, createdAt }
   let netClients = 0
-  for (const [, s] of io2.sockets.sockets) {
+  for (const s of io2.list()) {
     if (isLocalSocket(s.handshake)) {
       s.emit("clip:new", full)
     } else {
@@ -130,9 +131,11 @@ export function ensureProdBridge() {
       pingTimeout: 60000,
       pingInterval: 25000,
     })
-    io = io2
+    const H = new BridgeHub()
+    io = H
+    registerDirectHub("prod", H) // NexusWire §52 مباشر بلا قفزة socket.io داخلية
 
-    io2.on("connection", (socket) => {
+    H.onConnection((socket) => {
       // M1.2 §28: الترحيب يحمل رأس السجل — العميل الجديد يبدأ من هنا، والعميل العائد
       // يتجاهله ويستأنف من مؤشره المحفوظ (prod:resume)
       void headSeq()
@@ -170,9 +173,9 @@ export function ensureProdBridge() {
               size: verdict.size, mode: d?.mode || "manual", fp: verdict.fp,
               transient: true, createdAt: Date.now(),
             }
-            const netClients = broadcastClip(io2, item)
+            const netClients = broadcastClip(H, item)
             emitAutomationFact({ kind: "clip.received", deviceId: item.deviceId, deviceName: item.deviceName, clipKind: item.kind, at: Date.now() })
-            log(io2, `حافظة شاملة: ${verdict.kind === "image" ? "صورة" : "ملف"} عابر من ${item.deviceName} (${verdict.size}B)${netClients > 0 ? ` — محتوى ${netClients} عميل شبكة يُسلّم مشفرًا عبر قناة 3009` : ""}`, "in")
+            log(H, `حافظة شاملة: ${verdict.kind === "image" ? "صورة" : "ملف"} عابر من ${item.deviceName} (${verdict.size}B)${netClients > 0 ? ` — محتوى ${netClients} عميل شبكة يُسلّم مشفرًا عبر قناة 3009` : ""}`, "in")
             ack?.({ ok: true, transient: true })
             return
           }
@@ -196,12 +199,12 @@ export function ensureProdBridge() {
             },
           })
           const memItem = { ...item, content: memContent }
-          const netClients = broadcastClip(io2, memItem) // SEC F6: المحتوى الكامل للجهاز المحلي حصرًا
+          const netClients = broadcastClip(H, memItem) // SEC F6: المحتوى الكامل للجهاز المحلي حصرًا
           void appendOp("clip:new", item.id, item.deviceId, clipOpPayload(memItem, storedContent)) // M1.2 §28: ترسيخ قابل للاستئناف — المحتوى فيه مغلّف §58
           void markFirstValue(item.deviceId, "prod") // M1.1 §30: أول قيمة إنتاجية تُكمل التسييل
           // §26 — نشر الحقيقة لمحرك الروتينات (ناقل داخل العملية — بلا تغيير سلكي)
           emitAutomationFact({ kind: "clip.received", deviceId: item.deviceId, deviceName: item.deviceName, clipKind: item.kind, at: Date.now() })
-          log(io2, `حافظة موحدة: ${verdict.kind === "link" ? "رابط" : "نص"} من ${item.deviceName}${d?.mode === "auto" ? " (تلقائي)" : ""}${netClients > 0 ? ` — محتوى ${netClients} عميل شبكة يُسلّم مشفرًا عبر قناة 3009` : ""}`, "in")
+          log(H, `حافظة موحدة: ${verdict.kind === "link" ? "رابط" : "نص"} من ${item.deviceName}${d?.mode === "auto" ? " (تلقائي)" : ""}${netClients > 0 ? ` — محتوى ${netClients} عميل شبكة يُسلّم مشفرًا عبر قناة 3009` : ""}`, "in")
           ack?.({ ok: true })
         } catch { /* ignore */ }
       })
@@ -209,7 +212,7 @@ export function ensureProdBridge() {
       socket.on("clip:clear", () => {
         void db.prodClip.deleteMany({}).then(() => {
           void appendOp("clip:cleared", `clear-${Date.now().toString(36)}`, "server", { at: Date.now() }) // §28
-          io2.emit("clip:cleared", { at: Date.now() })
+          H.emit("clip:cleared", { at: Date.now() })
         })
       })
 
@@ -236,13 +239,13 @@ export function ensureProdBridge() {
             })
             created = true
           }
-          io2.emit("hand:new", { ...item, createdAt: item.createdAt.getTime() })
+          H.emit("hand:new", { ...item, createdAt: item.createdAt.getTime() })
           // M1.2 §28: ترسيخ الإنشاء حصرًا — إعادة دفع بمعرف قائم = بث بلا عملية جديدة
           if (created) {
             void appendOp("hand:new", item.id, item.deviceId, { ...item, createdAt: item.createdAt.getTime() })
             void markFirstValue(item.deviceId, "prod") // M1.1 §30: أول قيمة إنتاجية تُكمل التسييل
           }
-          log(io2, `تسليم: «${item.title.slice(0, 40)}» من ${item.deviceName} — جاهز للفتح على الكمبيوتر`, "in")
+          log(H, `تسليم: «${item.title.slice(0, 40)}» من ${item.deviceName} — جاهز للفتح على الكمبيوتر`, "in")
         } catch { /* ignore */ }
       })
 
@@ -253,10 +256,10 @@ export function ensureProdBridge() {
             where: { id: d.id },
             data: { status: "opened", openedOn: d.openedOn || "PC-OFFICE", openedAt: new Date() },
           })
-          io2.emit("hand:opened", { id: item.id, openedOn: item.openedOn, at: Date.now() })
+          H.emit("hand:opened", { id: item.id, openedOn: item.openedOn, at: Date.now() })
           // M1.2 §28: opId مشتق من معرف العنصر — إعادة فتح نفس الرابط = idempotent بالتصميم
           void appendOp("hand:opened", `opened-${item.id}`, item.deviceId, { id: item.id, openedOn: item.openedOn, at: Date.now() })
-          log(io2, `أُكمل على ${item.openedOn}: «${item.title.slice(0, 36)}»`, "ok")
+          log(H, `أُكمل على ${item.openedOn}: «${item.title.slice(0, 36)}»`, "ok")
         } catch { /* ignore */ }
       })
 
@@ -264,13 +267,13 @@ export function ensureProdBridge() {
       socket.on("photo:new-request", async () => {
         try {
           const ph = await generatePhonePhoto()
-          io2.emit("photo:new", { name: ph.name, bytes: ph.bytes, device: "Galaxy-S24", at: Date.now() })
-          log(io2, `صورة جديدة على الهاتف: ${ph.name} — المزامنة التلقائية ستنسخها`, "info")
+          H.emit("photo:new", { name: ph.name, bytes: ph.bytes, device: "Galaxy-S24", at: Date.now() })
+          log(H, `صورة جديدة على الهاتف: ${ph.name} — المزامنة التلقائية ستنسخها`, "info")
           // نبضة مزامنة سريعة (واقعية: التقط ثم تزامن خلال ثوانٍ)
           setTimeout(() => {
-            void photoSyncTick(emitBridge(io2)).then((r) => {
+            void photoSyncTick(emitBridge(H)).then((r) => {
               if (r.copied > 0) {
-                log(io2, `نُسخت ${r.copied} صورة تلقائياً إلى مجلد الصور على الكمبيوتر (${Math.round(r.bytes / 1024)}KB)`, "ok")
+                log(H, `نُسخت ${r.copied} صورة تلقائياً إلى مجلد الصور على الكمبيوتر (${Math.round(r.bytes / 1024)}KB)`, "ok")
               }
             })
           }, 1800)
@@ -282,7 +285,7 @@ export function ensureProdBridge() {
         if (!d?.network) return
         try {
           const st = await applyNetwork(d.network)
-          io2.emit("net:changed", { network: st.network, profile: st.profile, auto: st.auto, at: Date.now() })
+          H.emit("net:changed", { network: st.network, profile: st.profile, auto: st.auto, at: Date.now() })
         } catch { /* ignore */ }
       })
 
@@ -311,12 +314,18 @@ export function ensureProdBridge() {
       })
     })
 
+    io2.on("connection", (socket) => {
+      const peer = socketIoPeer(socket)
+      socket.on("disconnect", () => H.remove(peer.id))
+      H.add(peer)
+    })
+
     httpServer.on("error", () => {
       // المنفذ مشغول (الخدمة المستقلة تعمل) — لا شيء يحدث
     })
 
     // ==== محرك المزامنة الدوري ====
-    const emitB = emitBridge(io2)
+    const emitB = emitBridge(H)
 
     // أزواج المزامنة: نبضة كل 12 ثانية
     setInterval(() => {
@@ -338,13 +347,13 @@ export function ensureProdBridge() {
     setInterval(() => {
       void photoSyncTick(emitB).then((r) => {
         if (r.copied > 0) {
-          log(io2, `مزامنة الصور: ${r.names.join("، ")} → مجلد الصور على الكمبيوتر`, "ok")
+          log(H, `مزامنة الصور: ${r.names.join("، ")} → مجلد الصور على الكمبيوتر`, "ok")
         }
       }).catch(() => {})
     }, 5_000)
 
     httpServer.listen(PORT, process.env.BRIDGE_HOST || "127.0.0.1", () => {
-      log(io2, "جسر الإنتاجية يعمل — الحافظة الموحدة والتسليم والمزامنة جاهزة", "ok")
+      log(H, "جسر الإنتاجية يعمل — الحافظة الموحدة والتسليم والمزامنة جاهزة", "ok")
       console.log(`[nexus] Productivity Bridge on port ${PORT}`)
     })
   } catch {
@@ -353,9 +362,9 @@ export function ensureProdBridge() {
   return prodBridgeStatus()
 }
 
-function emitBridge(io2: SocketServer) {
+function emitBridge(io2: BridgeHub) {
   return (event: string, payload: Record<string, unknown>) => {
-    try { io2.emit(event, payload) } catch { /* ignore */ }
+    try { H.emit(event, payload) } catch { /* ignore */ }
   }
 }
 

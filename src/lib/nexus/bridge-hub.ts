@@ -57,6 +57,11 @@ export class BridgeHub {
     return this.peers.has(id)
   }
 
+  /** كل الpeers الحاليين — لبث مميز حسب handshake (مثل حافظة prod F6) */
+  list(): BridgePeer[] {
+    return [...this.peers.values()]
+  }
+
   /** بث لكل peer متصل مهما كان نقله */
   emit(event: string, ...args: unknown[]): void {
     for (const peer of this.peers.values()) {
