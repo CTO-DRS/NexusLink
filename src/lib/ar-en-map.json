@@ -4020,5 +4020,21 @@
   "ملفات الهاتف والنقل للكمبيوتر": "Phone files and copy to PC",
   "من الكمبيوتر إلى الهاتف": "From PC to phone",
   "يحتاج إجراء": "Needs attention",
-  "غير مقترن": "Not paired"
+  "غير مقترن": "Not paired",
+  "التشغيل مع النظام، البطارية، الاختصارات، الوسائط": "Start with system, battery, shortcuts, media",
+  "الإصدار، التحديثات، المطوّر": "Version, updates, developer",
+  "حول التطبيق": "About",
+  "لغة الواجهة واتجاهها": "Interface language and direction",
+  "لا إعداد بهذا الاسم": "No matching setting",
+  "البيانات والنسخ الاحتياطي": "Data & backup",
+  "التكاملات، الإدارة المؤسسية، الوضع السحابي": "Integrations, enterprise, cloud mode",
+  "الاتصال والشبكة": "Connection & network",
+  "الاكتشاف، الوصول البعيد، المرحّل، التشفير": "Discovery, remote access, relay, encryption",
+  "قفل التطبيق، البصمة، الطاقة، سجل التدقيق": "App lock, biometrics, power, audit log",
+  "متقدم": "Advanced",
+  "الوضع الداكن، التباين، حجم الخط، تقليل الحركة، قارئ الشاشة": "Dark mode, contrast, font size, reduced motion, screen reader",
+  "النظام والأداء": "System & performance",
+  "مزامنة المجلدات والدرع الاحتياطي المشفّر": "Folder sync and encrypted backup shield",
+  "المظهر وسهولة الوصول": "Appearance & accessibility",
+  "ابحث في الإعدادات…": "Search settings…"
 }

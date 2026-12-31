@@ -21,7 +21,7 @@ import { toast } from "sonner"
 import type { FsEntry } from "@/lib/nexus/types"
 import { pickSendTarget } from "@/lib/nexus/pick-target"
 import { revealEntry, dragOutEntry, realPathOf, isDesktopShell, fetchAgentMedia } from "@/lib/desktop-files"
-import { PhoneStorageModal } from "./phone-storage-modal"
+import { PhoneStorageBrowser } from "./phone-storage-modal"
 
 let phoneAutoOpened = false
 
@@ -56,7 +56,8 @@ export function FilesView() {
   const searchTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   // FA-files — ذاكرة المسارات الحقيقية (أساس السحب الخارجي السريع أثناء الإيماءة)
   const realPaths = useRef<Map<string, string>>(new Map())
-  const [phoneStorageOpen, setPhoneStorageOpen] = useState(false)
+  // المرحلة 3: مصدر الملفات — ملفات الهاتف الحقيقية مضمّنة (لا حوار مخفي)، أو تخزين الكمبيوتر
+  const [source, setSource] = useState<"phone" | "pc">(phoneAutoOpened ? "phone" : "pc")
   // بلاغ المالك 2026-12-31 «ملفات الهاتف ليست موجودة»: هذا العرض تخزين الكمبيوتر
   // لكل جهاز؛ ملفات الهاتف الحقيقية تنفتح تلقائيًا أول مرة إن كان الهاتف متصلًا.
   useEffect(() => {
@@ -64,7 +65,7 @@ export function FilesView() {
     void fetchAgentMedia().then((m) => {
       if (m && !phoneAutoOpened) {
         phoneAutoOpened = true
-        setPhoneStorageOpen(true)
+        setSource("phone")
       }
     })
   }, [])
@@ -223,8 +224,41 @@ export function FilesView() {
     </>
   )
 
+  const sourceSwitch = (
+    <div role="tablist" aria-label="مصدر الملفات" className="inline-flex rounded-2xl border bg-card p-1 nx-shadow-soft">
+      {([
+        ["phone", "ملفات الهاتف", Smartphone],
+        ["pc", "تخزين الكمبيوتر", Monitor],
+      ] as const).map(([id, label, Icon]) => (
+        <button
+          key={id}
+          role="tab"
+          aria-selected={source === id}
+          onClick={() => setSource(id)}
+          className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-medium transition-colors ${
+            source === id ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-accent"
+          }`}
+        >
+          <Icon className="w-4 h-4" /> {label}
+        </button>
+      ))}
+    </div>
+  )
+
+  if (source === "phone") {
+    return (
+      <div className="space-y-4">
+        {sourceSwitch}
+        <div className="rounded-3xl border bg-card p-4 nx-shadow-soft">
+          <PhoneStorageBrowser open />
+        </div>
+      </div>
+    )
+  }
+
   return (
     <div className="space-y-4">
+      {sourceSwitch}
       {/* device chips */}
       <div className="flex flex-wrap items-center gap-2">
         {s.devices.filter((d) => d.state === "connected").map((d) => {
@@ -332,7 +366,7 @@ export function FilesView() {
             </Button>
 
             {/* FA-files — تصفح تخزين الهاتف الحقيقي وبث الفيديو للمشغل الافتراضي */}
-            <Button size="sm" variant="outline" className="gap-1.5" onClick={() => setPhoneStorageOpen(true)}>
+            <Button size="sm" variant="outline" className="gap-1.5" onClick={() => setSource("phone")}>
               <Smartphone className="w-4 h-4" />
               <span className="hidden sm:inline">تخزين الهاتف</span>
             </Button>
@@ -433,7 +467,6 @@ export function FilesView() {
       </div>
 
       {/* FA-files — تخزين الهاتف الحقيقي + بث الفيديو */}
-      <PhoneStorageModal open={phoneStorageOpen} onOpenChange={setPhoneStorageOpen} />
 
       {/* rename dialog */}
       <Dialog open={!!renameOpen} onOpenChange={(v) => !v && setRenameOpen(null)}>

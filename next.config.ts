@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import pkg from "./package.json";
 
 // NexusLink — تطبيق محلي أولًا: الإنترنت ليس أبدًا على مسار البيانات،
 // فالترويسات الأمنية هنا تحصين إضافي بلا أي اعتماديات خارجية.
@@ -41,6 +42,8 @@ const STATIC_SOURCES = [
 
 const nextConfig: NextConfig = {
   output: "standalone",
+  // رقم الإصدار الحقيقي في الواجهة (كان «2.4.1» ثابتًا في «حول التطبيق»)
+  env: { NEXT_PUBLIC_APP_VERSION: pkg.version },
   reactStrictMode: true,
   // G7 — لا ترويسة X-Powered-By تكشف إطار الخادم
   poweredByHeader: false,

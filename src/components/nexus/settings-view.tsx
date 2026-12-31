@@ -19,7 +19,7 @@ import {
   Ear, Volume2, CheckCircle2, AlertTriangle, Rocket, Package, Globe,
   FolderSync, Plus, Trash2, FolderOpen, MonitorPlay, Camera, Mic,
   Lock, Fingerprint, ScrollText, History, Type, Store, RefreshCw, Building2,
-  Ban, Tag, Network, CloudOff, ArrowUpDown,
+  Ban, Tag, Network, CloudOff, ArrowUpDown, Search, ChevronLeft, ChevronRight,
 } from "lucide-react"
 import { toast } from "sonner"
 import { pickFolder } from "@/lib/desktop-files"
@@ -53,6 +53,12 @@ function SectionTitle({ icon: Icon, title, desc }: { icon: typeof Info; title: s
 }
 
 export function SettingsView() {
+  // إعادة الهيكلة (طلب المالك «الحادي عشر»): صفحة رئيسية بالأقسام،
+  // وكل قسم صفحة مستقلة — بدل صفحة واحدة طويلة فيها كل شيء.
+  const [page, setPage] = useState<SettingsPageId | null>(null)
+  const [query, setQuery] = useState("")
+  const show = (id: SettingsPageId) => page === id
+
   const {
     theme, toggleTheme, contrast, setContrast, fontScale, setFontScale,
     motion, setMotion, srMode, setSrMode,
@@ -378,653 +384,709 @@ export function SettingsView() {
   }
   // ===========================================================================
 
-  const fontBtn = (v: 1 | 1.125 | 1.25, label: string) => (
-    <Button
-      key={v}
-      size="sm"
-      variant={fontScale === v ? "default" : "outline"}
-      onClick={() => { setFontScale(v); announce(t("حجم الخط تغيّر")) }}
-      className="h-8 px-3"
-      data-no-i18n
-    >
-      {label}
-    </Button>
-  )
-
   return (
     <div className="space-y-5 max-w-2xl pb-8">
-      <div>
-        <h1 className="text-xl font-bold">{t("الإعدادات")}</h1>
-        <p className="text-sm text-muted-foreground mt-0.5">{t("خصّص تجربة NexusLink على هذا الجهاز")}</p>
-      </div>
+      {page === null ? (
+        <SettingsIndex query={query} setQuery={setQuery} onOpen={(id) => { setPage(id); setQuery("") }} />
+      ) : (
+        <SettingsPageHeader page={page} onBack={() => setPage(null)} />
+      )}
 
-      {/* المظهر */}
-      <Card>
-        <CardContent className="p-5 space-y-5">
-          <div className="flex items-center justify-between gap-3">
-            <SectionTitle
-              icon={theme === "dark" ? Moon : Sun}
-              title={t("المظهر")}
-              desc={t("داكن أو فاتح — يُحفظ تلقائياً")}
-            />
-            <div className="flex items-center gap-2">
-              <span className="text-xs text-muted-foreground">{theme === "dark" ? t("داكن") : t("فاتح")}</span>
-              <Switch checked={theme === "dark"} onCheckedChange={toggleTheme} aria-label={t("تبديل المظهر")} />
+      {show("appearance") && (
+        <>
+        {/* المظهر */}
+        <Card>
+          <CardContent className="p-5 space-y-5">
+            <div className="flex items-center justify-between gap-3">
+              <SectionTitle
+                icon={theme === "dark" ? Moon : Sun}
+                title={t("المظهر")}
+                desc={t("داكن أو فاتح — يُحفظ تلقائياً")}
+              />
+              <div className="flex items-center gap-2">
+                <span className="text-xs text-muted-foreground">{theme === "dark" ? t("داكن") : t("فاتح")}</span>
+                <Switch checked={theme === "dark"} onCheckedChange={toggleTheme} aria-label={t("تبديل المظهر")} />
+              </div>
             </div>
-          </div>
-          <Separator />
-          <div className="flex items-center justify-between gap-3">
-            <SectionTitle
-              icon={Contrast}
-              title={t("التباين العالي")}
-              desc={t("ألوان نقية وحدود أقوى — لضعاف البصر وللعرض تحت الشمس")}
-            />
-            <Switch checked={contrast === "high"} onCheckedChange={(b) => setContrast(b ? "high" : "normal")} aria-label={t("التباين العالي")} />
-          </div>
-          <Separator />
-          <div className="flex items-center justify-between gap-3">
-            <SectionTitle icon={Languages} title={t("حجم الخط")} desc={t("ثلاثة مستويات تنطبق على الواجهة كلها")} />
-            <div className="flex items-center gap-1.5">
-              {fontBtn(1, "A")}
-              {fontBtn(1.125, "A+")}
-              {fontBtn(1.25, "A++")}
+            <Separator />
+            <div className="flex items-center justify-between gap-3">
+              <SectionTitle
+                icon={Contrast}
+                title={t("التباين العالي")}
+                desc={t("ألوان نقية وحدود أقوى — لضعاف البصر وللعرض تحت الشمس")}
+              />
+              <Switch checked={contrast === "high"} onCheckedChange={(b) => setContrast(b ? "high" : "normal")} aria-label={t("التباين العالي")} />
             </div>
-          </div>
-        </CardContent>
-      </Card>
+          </CardContent>
+        </Card>
+        </>
+      )}
 
-      {/* سوق التكاملات (عقد §34.ب — M3.2) */}
-      <MarketCard />
+      {show("advanced") && (
+        <>
+        {/* سوق التكاملات (عقد §34.ب — M3.2) */}
+        <MarketCard />
+        </>
+      )}
 
-      {/* الوصول البعيد برمز اقتران (عقد §37 — إغلاق حد §36.هـ.1) */}
-      <RemoteAccessCard />
+      {show("connection") && (
+        <>
+        {/* الوصول البعيد برمز اقتران (عقد §37 — إغلاق حد §36.هـ.1) */}
+        <RemoteAccessCard />
+        </>
+      )}
 
-      {/* المرحّل الذاتي (عقد §49 — النواة المحلية لـ E4) */}
-      <RelayCard />
+      {show("connection") && (
+        <>
+        {/* المرحّل الذاتي (عقد §49 — النواة المحلية لـ E4) */}
+        <RelayCard />
+        </>
+      )}
 
-      {/* الدرع الاحتياطي المشفّر (عقد §54) */}
-      <BackupShieldCard />
+      {show("data") && (
+        <>
+        {/* الدرع الاحتياطي المشفّر (عقد §54) */}
+        <BackupShieldCard />
+        </>
+      )}
 
-      {/* الإدارة المؤسسية (عقد §38 — M4.1 النواة المحلية) */}
-      <EnterprisePolicyCard />
+      {show("advanced") && (
+        <>
+        {/* الإدارة المؤسسية (عقد §38 — M4.1 النواة المحلية) */}
+        <EnterprisePolicyCard />
+        </>
+      )}
 
-      {/* اللغة */}
-      <Card>
-        <CardContent className="p-5 space-y-4">
-          <SectionTitle icon={Globe} title={t("اللغة والاتجاه")} desc={t("ست لغات: عربي RTL + خمس LTR — التبديل فوري لكل الواجهة")} />
-          <div className="flex flex-wrap items-center gap-2">
-            {LANGS.map((L) => (
-              <Button
-                key={L.code}
-                size="sm"
-                variant={lang === L.code ? "default" : "outline"}
-                onClick={() => setLang(L.code)}
-                className="gap-1.5"
-                aria-label={`${t("اللغة")}: ${L.native} (${t(L.dir === "rtl" ? "من اليمين إلى اليسار" : "من اليسار إلى اليمين")})`}
-                aria-pressed={lang === L.code}
-              >
-                <Languages className="w-4 h-4" />
-                <span data-no-i18n>{L.native}{L.dir === "rtl" ? " · RTL" : ""}</span>
-              </Button>
-            ))}
-            <Badge variant="outline" className="ms-auto" data-no-i18n>{lang} · {langMeta(lang).dir.toUpperCase()}</Badge>
-          </div>
-          <p className="text-[11px] text-muted-foreground">{t("اختصار: Ctrl+Shift+E — يدور بين الست لغات")}</p>
-        </CardContent>
-      </Card>
-
-      {/* الإتاحة */}
-      <Card>
-        <CardContent className="p-5 space-y-5">
-          <div className="flex items-center justify-between gap-3">
-            <SectionTitle
-              icon={Ear}
-              title={t("وضع قارئ الشاشة")}
-              desc={t("رابط «تخطّي إلى المحتوى» + حلقات تركيز أوضح + إعلانات صوتية للأحداث")}
-            />
-            <Switch checked={srMode} onCheckedChange={(b) => { setSrMode(b); announce(b ? t("وضع قارئ الشاشة مفعّل") : t("وضع قارئ الشاشة معطل")) }} aria-label={t("وضع قارئ الشاشة")} />
-          </div>
-          <Separator />
-          <div className="flex items-center justify-between gap-3">
-            <SectionTitle icon={Type} title={t("حجم الخط")} desc={t("ثلاثة مستويات تُطبّق على الواجهة كلها")} />
-            <div className="flex items-center gap-1.5">
-              {([1, 1.125, 1.25] as const).map((s) => (
+      {show("language") && (
+        <>
+        {/* اللغة */}
+        <Card>
+          <CardContent className="p-5 space-y-4">
+            <SectionTitle icon={Globe} title={t("اللغة والاتجاه")} desc={t("ست لغات: عربي RTL + خمس LTR — التبديل فوري لكل الواجهة")} />
+            <div className="flex flex-wrap items-center gap-2">
+              {LANGS.map((L) => (
                 <Button
-                  key={s}
+                  key={L.code}
                   size="sm"
-                  variant={fontScale === s ? "default" : "outline"}
-                  onClick={() => { setFontScale(s); announce(t("حجم الخط") + " " + (s === 1 ? "100%" : s === 1.125 ? "112%" : "125%")) }}
-                  className="min-w-11"
-                  aria-label={`${t("حجم الخط")} ${s === 1 ? "100%" : s === 1.125 ? "112%" : "125%"}`}
-                  aria-pressed={fontScale === s}
+                  variant={lang === L.code ? "default" : "outline"}
+                  onClick={() => setLang(L.code)}
+                  className="gap-1.5"
+                  aria-label={`${t("اللغة")}: ${L.native} (${t(L.dir === "rtl" ? "من اليمين إلى اليسار" : "من اليسار إلى اليمين")})`}
+                  aria-pressed={lang === L.code}
                 >
-                  <span data-no-i18n>{s === 1 ? "A" : s === 1.125 ? "A+" : "A++"}</span>
+                  <Languages className="w-4 h-4" />
+                  <span data-no-i18n>{L.native}{L.dir === "rtl" ? " · RTL" : ""}</span>
                 </Button>
               ))}
+              <Badge variant="outline" className="ms-auto" data-no-i18n>{lang} · {langMeta(lang).dir.toUpperCase()}</Badge>
             </div>
-          </div>
-          <Separator />
-          <div className="flex items-center justify-between gap-3">
-            <SectionTitle icon={Accessibility} title={t("تقليل الحركة")} desc={t("إيقاف الوميض والانيميشن — مناسب لالحساسية البصرية للحركة")} />
-            <Switch checked={motion === "reduced"} onCheckedChange={(b) => setMotion(b ? "reduced" : "full")} aria-label={t("تقليل الحركة")} />
-          </div>
-          <Separator />
-          <div className="flex items-center justify-between gap-3">
-            <SectionTitle icon={Volume2} title={t("اختبار الإعلان الصوتي")} desc={t("يجرّب منطقة الإعلان التي يقرأها قارئ الشاشة")} />
-            <Button size="sm" variant="outline" onClick={() => announce(t("هذا اختبار للإعلان — قارئ الشاشة سينطق هذه الجملة"))} className="gap-1.5">
-              <Volume2 className="w-3.5 h-3.5" /> {t("جرّب")}
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
+            <p className="text-[11px] text-muted-foreground">{t("اختصار: Ctrl+Shift+E — يدور بين الست لغات")}</p>
+          </CardContent>
+        </Card>
+        </>
+      )}
 
-      {/* الاختصارات */}
-      <Card>
-        <CardContent className="p-5 space-y-4">
-          <div className="flex items-center justify-between gap-3">
-            <SectionTitle icon={Keyboard} title={t("اختصارات الكيبورد")} desc={t("اضغط «تغيير» ثم اضغط التركيبة الجديدة — Esc للإلغاء")} />
-            <div className="flex gap-2">
-              <Button size="sm" variant="ghost" onClick={() => setShortcutsHelpOpen(true)} className="gap-1.5">
-                <Keyboard className="w-3.5 h-3.5" /> {t("الدليل (?)")}
-              </Button>
-              <Button size="sm" variant="outline" onClick={resetShortcuts} className="gap-1.5">
-                <RotateCcw className="w-3.5 h-3.5" /> {t("استعادة الافتراضي")}
-              </Button>
-            </div>
-          </div>
-          {conflict && (
-            <div className="flex items-center gap-2 text-xs text-amber-600 dark:text-amber-400 bg-amber-500/10 rounded-xl px-3 py-2">
-              <AlertTriangle className="w-3.5 h-3.5" /> {conflict}
-            </div>
-          )}
-          <div className="grid sm:grid-cols-2 gap-1.5">
-            {SHORTCUT_ORDER.filter((a) => IS_DESKTOP_WINDOW || !DESKTOP_ONLY_ACTIONS.has(a)).map((a) => (
-              <div key={a} className="flex items-center justify-between rounded-xl border px-3 py-2 gap-2">
-                <span className="text-xs font-medium truncate">{t(SHORTCUT_META[a])}</span>
-                {recording === a ? (
-                  <Badge className="animate-pulse shrink-0" data-no-i18n>{t("اضغط…")}</Badge>
-                ) : (
-                  <button
-                    onClick={() => { setRecording(a); setConflict("") }}
-                    className="shrink-0 inline-flex items-center rounded-md border bg-muted px-1.5 py-0.5 font-mono text-[10px] font-bold hover:bg-accent transition-colors"
-                    aria-label={`${t("تغيير اختصار")} ${t(SHORTCUT_META[a])}`}
-                    data-no-i18n
-                  >
-                    {shortcuts[a]}
-                  </button>
-                )}
-              </div>
-            ))}
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* الأداء */}
-      <Card>
-        <CardContent className="p-5 space-y-5">
-          <div className="flex items-center justify-between gap-3">
-            <SectionTitle icon={Rocket} title={t("التشغيل مع النظام")} desc={t("يبدأ NexusLink مع إقلاع الجهاز في الخلفية — بدون نافذة")} />
-            <Switch checked={autostart} onCheckedChange={setAutostart} aria-label={t("التشغيل مع النظام")} />
-          </div>
-          <Separator />
-          <div className="flex items-center justify-between gap-3">
-            <SectionTitle icon={Cpu} title={t("وضع توفير البطارية")} desc={t("يخفض نبض الخلفية ويجمّد الاستطلاع الدوري — بطارية شبه معدومة")} />
-            <Switch checked={batterySaver} onCheckedChange={setBatterySaver} aria-label={t("وضع توفير البطارية")} />
-          </div>
-          <Separator />
-          <div className="flex items-center justify-between gap-3">
-            <SectionTitle icon={Gauge} title={t("ميزانية الأداء")} desc={t("سطح المكتب: أقل من 200MB ذاكرة · إطلاق أقل من ثانيتين · صفر استهلاك شبكة عند الخمول")} />
-            <Button size="sm" variant="outline" onClick={() => setView("tools")} className="gap-1.5 shrink-0">
-              <Gauge className="w-3.5 h-3.5" /> {t("قِس بنفسك")}
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* الأمان (FA-power — نافذة سطح المكتب فقط) */}
-      {IS_DESKTOP_WINDOW && (
+      {show("appearance") && (
+        <>
+        {/* الإتاحة */}
         <Card>
-          <CardContent className="p-5 space-y-4">
+          <CardContent className="p-5 space-y-5">
             <div className="flex items-center justify-between gap-3">
               <SectionTitle
-                icon={ShieldCheck}
-                title={t("القفل التلقائي عند ابتعاد الهاتف")}
-                desc={t("عند فقدان منارة هاتفك (قرب/اتصال) تُقفل جلسة الكمبيوتر تلقائيًا مع إشعار — قابل للإلغاء خلال مهلة السماح من لوحة الحماية")}
+                icon={Ear}
+                title={t("وضع قارئ الشاشة")}
+                desc={t("رابط «تخطّي إلى المحتوى» + حلقات تركيز أوضح + إعلانات صوتية للأحداث")}
               />
-              <Switch
-                checked={autoLock ?? true}
-                onCheckedChange={putAutoLock}
-                disabled={autoLock === null}
-                aria-label={t("القفل التلقائي")}
-              />
+              <Switch checked={srMode} onCheckedChange={(b) => { setSrMode(b); announce(b ? t("وضع قارئ الشاشة مفعّل") : t("وضع قارئ الشاشة معطل")) }} aria-label={t("وضع قارئ الشاشة")} />
             </div>
             <Separator />
             <div className="flex items-center justify-between gap-3">
-              <SectionTitle
-                icon={AlertTriangle}
-                title={t("تأكيد أمان أوامر النظام")}
-                desc={t("الإيقاف/إعادة التشغيل/الإسبات/تسجيل الخروج من الهاتف تُنفَّذ بعد عدّاد 10 ثوانٍ ظاهر في الشريط — قابل للإلغاء")}
-              />
-              <Badge className="bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30">10s</Badge>
+              <SectionTitle icon={Type} title={t("حجم الخط")} desc={t("ثلاثة مستويات تُطبّق على الواجهة كلها")} />
+              <div className="flex items-center gap-1.5">
+                {([1, 1.125, 1.25] as const).map((s) => (
+                  <Button
+                    key={s}
+                    size="sm"
+                    variant={fontScale === s ? "default" : "outline"}
+                    onClick={() => { setFontScale(s); announce(t("حجم الخط") + " " + (s === 1 ? "100%" : s === 1.125 ? "112%" : "125%")) }}
+                    className="min-w-11"
+                    aria-label={`${t("حجم الخط")} ${s === 1 ? "100%" : s === 1.125 ? "112%" : "125%"}`}
+                    aria-pressed={fontScale === s}
+                  >
+                    <span data-no-i18n>{s === 1 ? "A" : s === 1.125 ? "A+" : "A++"}</span>
+                  </Button>
+                ))}
+              </div>
+            </div>
+            <Separator />
+            <div className="flex items-center justify-between gap-3">
+              <SectionTitle icon={Accessibility} title={t("تقليل الحركة")} desc={t("إيقاف الوميض والانيميشن — مناسب لالحساسية البصرية للحركة")} />
+              <Switch checked={motion === "reduced"} onCheckedChange={(b) => setMotion(b ? "reduced" : "full")} aria-label={t("تقليل الحركة")} />
+            </div>
+            <Separator />
+            <div className="flex items-center justify-between gap-3">
+              <SectionTitle icon={Volume2} title={t("اختبار الإعلان الصوتي")} desc={t("يجرّب منطقة الإعلان التي يقرأها قارئ الشاشة")} />
+              <Button size="sm" variant="outline" onClick={() => announce(t("هذا اختبار للإعلان — قارئ الشاشة سينطق هذه الجملة"))} className="gap-1.5">
+                <Volume2 className="w-3.5 h-3.5" /> {t("جرّب")}
+              </Button>
             </div>
           </CardContent>
         </Card>
+        </>
       )}
 
-      {/* مزامنة المجلدات (FA-files — نافذة سطح المكتب فقط) */}
-      {IS_DESKTOP_WINDOW && (
+      {show("system") && (
+        <>
+        {/* الاختصارات */}
         <Card>
           <CardContent className="p-5 space-y-4">
             <div className="flex items-center justify-between gap-3">
-              <SectionTitle
-                icon={FolderSync}
-                title={t("مزامنة المجلدات مع الهاتف")}
-                desc={t("مراقبة أصلية فورية — أي تغيير ينعكس على الجهاز الآخر خلال ثوانٍ. الهاتف يستقبل في Download/NexusLink/Sync/<الزوج>")}
-              />
-              <Button size="sm" variant="outline" className="gap-1.5 shrink-0" onClick={() => void addSyncPair()}>
-                <Plus className="w-3.5 h-3.5" /> {t("إضافة مجلد")}
-              </Button>
+              <SectionTitle icon={Keyboard} title={t("اختصارات الكيبورد")} desc={t("اضغط «تغيير» ثم اضغط التركيبة الجديدة — Esc للإلغاء")} />
+              <div className="flex gap-2">
+                <Button size="sm" variant="ghost" onClick={() => setShortcutsHelpOpen(true)} className="gap-1.5">
+                  <Keyboard className="w-3.5 h-3.5" /> {t("الدليل (?)")}
+                </Button>
+                <Button size="sm" variant="outline" onClick={resetShortcuts} className="gap-1.5">
+                  <RotateCcw className="w-3.5 h-3.5" /> {t("استعادة الافتراضي")}
+                </Button>
+              </div>
             </div>
-            {syncPairs !== null && syncPairs.length === 0 && (
-              <div className="text-xs text-muted-foreground rounded-xl border border-dashed px-3 py-4 text-center">
-                {t("لا أزواج بعد — أضف مجلدًا من الكمبيوتر ليُزامَن مع مجلد NexusLink على الهاتف")}
+            {conflict && (
+              <div className="flex items-center gap-2 text-xs text-amber-600 dark:text-amber-400 bg-amber-500/10 rounded-xl px-3 py-2">
+                <AlertTriangle className="w-3.5 h-3.5" /> {conflict}
               </div>
             )}
-            <div className="space-y-1.5">
-              {(syncPairs ?? []).map((p) => (
-                <div key={p.id} className="flex items-center gap-2 rounded-xl border px-3 py-2">
-                  <FolderOpen className="w-4 h-4 opacity-70 shrink-0" />
-                  <div className="min-w-0 flex-1">
-                    <div className="text-xs font-medium truncate" title={p.localDir}>{p.name}</div>
-                    <div className="text-[10px] text-muted-foreground truncate" dir="ltr">{p.localDir}</div>
-                  </div>
-                  <Switch
-                    checked={p.enabled}
-                    onCheckedChange={(v) => putSyncPairs((syncPairs ?? []).map((x) => (x.id === p.id ? { ...x, enabled: v } : x)))}
-                    aria-label={t("تفعيل الزوج")}
-                  />
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    className="h-8 px-2 text-destructive hover:text-destructive shrink-0"
-                    onClick={() => putSyncPairs((syncPairs ?? []).filter((x) => x.id !== p.id))}
-                    aria-label={t("حذف الزوج")}
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </Button>
+            <div className="grid sm:grid-cols-2 gap-1.5">
+              {SHORTCUT_ORDER.filter((a) => IS_DESKTOP_WINDOW || !DESKTOP_ONLY_ACTIONS.has(a)).map((a) => (
+                <div key={a} className="flex items-center justify-between rounded-xl border px-3 py-2 gap-2">
+                  <span className="text-xs font-medium truncate">{t(SHORTCUT_META[a])}</span>
+                  {recording === a ? (
+                    <Badge className="animate-pulse shrink-0" data-no-i18n>{t("اضغط…")}</Badge>
+                  ) : (
+                    <button
+                      onClick={() => { setRecording(a); setConflict("") }}
+                      className="shrink-0 inline-flex items-center rounded-md border bg-muted px-1.5 py-0.5 font-mono text-[10px] font-bold hover:bg-accent transition-colors"
+                      aria-label={`${t("تغيير اختصار")} ${t(SHORTCUT_META[a])}`}
+                      data-no-i18n
+                    >
+                      {shortcuts[a]}
+                    </button>
+                  )}
                 </div>
               ))}
             </div>
-            <p className="text-[11px] text-muted-foreground leading-relaxed">
-              {t("ملاحظة: الأحدث يفوز عند التعارض، والحذف لا ينتشر (حد موثق) — الملفات المؤقتة والمخفية مستثناة")}
-            </p>
           </CardContent>
         </Card>
+        </>
       )}
 
-      {/* طبقة الوسائط الأصلية (FA-media — عقد §15 — نافذة سطح المكتب فقط) */}
-      {IS_DESKTOP_WINDOW && (
+      {show("system") && (
+        <>
+        {/* الأداء */}
         <Card>
-          <CardContent className="p-5 space-y-4">
+          <CardContent className="p-5 space-y-5">
             <div className="flex items-center justify-between gap-3">
-              <SectionTitle
-                icon={MonitorPlay}
-                title={t("طبقة الوسائط الأصلية")}
-                desc={t("بث شاشة الكمبيوتر إلى الهاتف (WebRTC) + كاميرا الهاتف وميكروفونها كأجهزة افتراضية حقيقية يعملان في Zoom/Meet")}
-              />
-              <Button
-                size="sm"
-                variant={mediaStatus?.vcam?.video || mediaStatus?.vcam?.audio ? "destructive" : "outline"}
-                className="gap-1.5 shrink-0"
-                onClick={() => void toggleVcam(!(mediaStatus?.vcam?.video || mediaStatus?.vcam?.audio))}
-              >
-                <Camera className="w-3.5 h-3.5" />
-                {mediaStatus?.vcam?.video || mediaStatus?.vcam?.audio ? t("إيقاف الويب كام") : t("تشغيل الويب كام")}
+              <SectionTitle icon={Rocket} title={t("التشغيل مع النظام")} desc={t("يبدأ NexusLink مع إقلاع الجهاز في الخلفية — بدون نافذة")} />
+              <Switch checked={autostart} onCheckedChange={setAutostart} aria-label={t("التشغيل مع النظام")} />
+            </div>
+            <Separator />
+            <div className="flex items-center justify-between gap-3">
+              <SectionTitle icon={Cpu} title={t("وضع توفير البطارية")} desc={t("يخفض نبض الخلفية ويجمّد الاستطلاع الدوري — بطارية شبه معدومة")} />
+              <Switch checked={batterySaver} onCheckedChange={setBatterySaver} aria-label={t("وضع توفير البطارية")} />
+            </div>
+            <Separator />
+            <div className="flex items-center justify-between gap-3">
+              <SectionTitle icon={Gauge} title={t("ميزانية الأداء")} desc={t("سطح المكتب: أقل من 200MB ذاكرة · إطلاق أقل من ثانيتين · صفر استهلاك شبكة عند الخمول")} />
+              <Button size="sm" variant="outline" onClick={() => setView("tools")} className="gap-1.5 shrink-0">
+                <Gauge className="w-3.5 h-3.5" /> {t("قِس بنفسك")}
               </Button>
             </div>
-            <div className="grid grid-cols-2 gap-2 text-xs">
-              <div className="rounded-xl border px-3 py-2 flex items-center gap-2">
-                <MonitorPlay className="w-4 h-4 opacity-70 shrink-0" />
-                <div className="min-w-0">
-                  <div className="font-medium">{t("بث الشاشة")}</div>
-                  <div className="text-[10px] text-muted-foreground">
-                    {mediaStatus?.screen?.on
-                      ? `${t("نشط")} · ${mediaStatus.screen.fps ?? 30}fps · ${mediaStatus.screen.quality ?? "high"}`
-                      : t("خامل — ابدأه من شاشة «كمبيوترك» على الهاتف")}
-                  </div>
-                </div>
-              </div>
-              <div className="rounded-xl border px-3 py-2 flex items-center gap-2">
-                <Mic className="w-4 h-4 opacity-70 shrink-0" />
-                <div className="min-w-0">
-                  <div className="font-medium">{t("الأجهزة الافتراضية")}</div>
-                  <div className="text-[10px] text-muted-foreground" dir="ltr">
-                    {vcamStatus?.video?.driver !== "none" ? `NexusLink Virtual Camera · ` : ""}
-                    {vcamStatus?.audio?.driver !== "none" ? vcamStatus?.audio?.driver : ""}
-                    {vcamStatus?.video?.driver === "none" && vcamStatus?.audio?.driver === "none" ? "—" : ""}
-                  </div>
-                </div>
-              </div>
-            </div>
-            {/* إرشادات الدوايفور المفقودة — نص صادق لكل منصة */}
-            {vcamStatus && !vcamStatus.video.ok && vcamStatus.video.guide && (
-              <div className="rounded-xl border border-amber-500/40 bg-amber-500/5 px-3 py-3 text-xs space-y-1.5">
-                <div className="font-semibold flex items-center gap-1.5"><Camera className="w-3.5 h-3.5" /> {t(String(vcamStatus.video.guide.title ?? ""))}</div>
-                {(vcamStatus.video.guide.steps ?? []).map((s, i) => (
-                  <div key={i} className="text-muted-foreground" dir="auto">{s.startsWith("http") || s.includes("sudo") || s.includes("AkVCam") || s.includes("modprobe") ? <code className="text-[10px]" dir="ltr">{s}</code> : t(s)}</div>
-                ))}
-              </div>
-            )}
-            {vcamStatus && !vcamStatus.audio.ok && vcamStatus.audio.guide && (
-              <div className="rounded-xl border border-amber-500/40 bg-amber-500/5 px-3 py-3 text-xs space-y-1.5">
-                <div className="font-semibold flex items-center gap-1.5"><Mic className="w-3.5 h-3.5" /> {t(String(vcamStatus.audio.guide.title ?? ""))}</div>
-                {(vcamStatus.audio.guide.steps ?? []).map((s, i) => (
-                  <div key={i} className="text-muted-foreground" dir="auto">{s.startsWith("http") ? <code className="text-[10px]" dir="ltr">{s}</code> : t(s)}</div>
-                ))}
-              </div>
-            )}
-            <p className="text-[11px] text-muted-foreground leading-relaxed">
-              {t("الحدود الموثقة: ويندوز/ماك يحتاجان تثبيت akvirtualcamera وVB-CABLE/BlackHole (إرشاد أعلاه)؛ لينكس يحتاج v4l2loopback ويستخدم PulseAudio مباشرة — والبث يعمل أثناء حياة التطبيق")}
-            </p>
           </CardContent>
         </Card>
+        </>
       )}
 
-      {/* FA-harden (عقد §16 بندا 1+2+4) — قفل التطبيق + الخمول + المحدّث (نافذة سطح المكتب) */}
-      {IS_DESKTOP_WINDOW && (
-        <Card>
-          <CardContent className="p-5 space-y-4">
-            <SectionTitle
-              icon={Lock}
-              title={t("قفل وحماية التطبيق")}
-              desc={t("رمز PIN + بصمة النظام (Windows Hello / Touch ID) + قفل خمول — سياسات مشتركة بين الويب والتطبيق (نفس SQLite) والهاش محلي حصرًا")}
-            />
-            <div className="flex items-center justify-between gap-3">
-              <div className="min-w-0">
-                <Label className="text-sm">{t("قفل التطبيق")}</Label>
-                <p className="text-xs text-muted-foreground">{t("يُقفل فورًا من الشريط أو تلقائيًا بعد خمول محدد")}</p>
+      {show("security") && (
+        <>
+        {/* الأمان (FA-power — نافذة سطح المكتب فقط) */}
+        {IS_DESKTOP_WINDOW && (
+          <Card>
+            <CardContent className="p-5 space-y-4">
+              <div className="flex items-center justify-between gap-3">
+                <SectionTitle
+                  icon={ShieldCheck}
+                  title={t("القفل التلقائي عند ابتعاد الهاتف")}
+                  desc={t("عند فقدان منارة هاتفك (قرب/اتصال) تُقفل جلسة الكمبيوتر تلقائيًا مع إشعار — قابل للإلغاء خلال مهلة السماح من لوحة الحماية")}
+                />
+                <Switch
+                  checked={autoLock ?? true}
+                  onCheckedChange={putAutoLock}
+                  disabled={autoLock === null}
+                  aria-label={t("القفل التلقائي")}
+                />
               </div>
-              <Switch
-                checked={hardening?.appLock.enabled ?? false}
-                onCheckedChange={(v) => putHardening({ appLock: { ...(hardening?.appLock ?? { enabled: false, idleLockMin: 0, biometric: false, hasPin: false }), enabled: v } })}
-                aria-label={t("قفل التطبيق")}
+              <Separator />
+              <div className="flex items-center justify-between gap-3">
+                <SectionTitle
+                  icon={AlertTriangle}
+                  title={t("تأكيد أمان أوامر النظام")}
+                  desc={t("الإيقاف/إعادة التشغيل/الإسبات/تسجيل الخروج من الهاتف تُنفَّذ بعد عدّاد 10 ثوانٍ ظاهر في الشريط — قابل للإلغاء")}
+                />
+                <Badge className="bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30">10s</Badge>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+        </>
+      )}
+
+      {show("data") && (
+        <>
+        {/* مزامنة المجلدات (FA-files — نافذة سطح المكتب فقط) */}
+        {IS_DESKTOP_WINDOW && (
+          <Card>
+            <CardContent className="p-5 space-y-4">
+              <div className="flex items-center justify-between gap-3">
+                <SectionTitle
+                  icon={FolderSync}
+                  title={t("مزامنة المجلدات مع الهاتف")}
+                  desc={t("مراقبة أصلية فورية — أي تغيير ينعكس على الجهاز الآخر خلال ثوانٍ. الهاتف يستقبل في Download/NexusLink/Sync/<الزوج>")}
+                />
+                <Button size="sm" variant="outline" className="gap-1.5 shrink-0" onClick={() => void addSyncPair()}>
+                  <Plus className="w-3.5 h-3.5" /> {t("إضافة مجلد")}
+                </Button>
+              </div>
+              {syncPairs !== null && syncPairs.length === 0 && (
+                <div className="text-xs text-muted-foreground rounded-xl border border-dashed px-3 py-4 text-center">
+                  {t("لا أزواج بعد — أضف مجلدًا من الكمبيوتر ليُزامَن مع مجلد NexusLink على الهاتف")}
+                </div>
+              )}
+              <div className="space-y-1.5">
+                {(syncPairs ?? []).map((p) => (
+                  <div key={p.id} className="flex items-center gap-2 rounded-xl border px-3 py-2">
+                    <FolderOpen className="w-4 h-4 opacity-70 shrink-0" />
+                    <div className="min-w-0 flex-1">
+                      <div className="text-xs font-medium truncate" title={p.localDir}>{p.name}</div>
+                      <div className="text-[10px] text-muted-foreground truncate" dir="ltr">{p.localDir}</div>
+                    </div>
+                    <Switch
+                      checked={p.enabled}
+                      onCheckedChange={(v) => putSyncPairs((syncPairs ?? []).map((x) => (x.id === p.id ? { ...x, enabled: v } : x)))}
+                      aria-label={t("تفعيل الزوج")}
+                    />
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      className="h-8 px-2 text-destructive hover:text-destructive shrink-0"
+                      onClick={() => putSyncPairs((syncPairs ?? []).filter((x) => x.id !== p.id))}
+                      aria-label={t("حذف الزوج")}
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </Button>
+                  </div>
+                ))}
+              </div>
+              <p className="text-[11px] text-muted-foreground leading-relaxed">
+                {t("ملاحظة: الأحدث يفوز عند التعارض، والحذف لا ينتشر (حد موثق) — الملفات المؤقتة والمخفية مستثناة")}
+              </p>
+            </CardContent>
+          </Card>
+        )}
+        </>
+      )}
+
+      {show("system") && (
+        <>
+        {/* طبقة الوسائط الأصلية (FA-media — عقد §15 — نافذة سطح المكتب فقط) */}
+        {IS_DESKTOP_WINDOW && (
+          <Card>
+            <CardContent className="p-5 space-y-4">
+              <div className="flex items-center justify-between gap-3">
+                <SectionTitle
+                  icon={MonitorPlay}
+                  title={t("طبقة الوسائط الأصلية")}
+                  desc={t("بث شاشة الكمبيوتر إلى الهاتف (WebRTC) + كاميرا الهاتف وميكروفونها كأجهزة افتراضية حقيقية يعملان في Zoom/Meet")}
+                />
+                <Button
+                  size="sm"
+                  variant={mediaStatus?.vcam?.video || mediaStatus?.vcam?.audio ? "destructive" : "outline"}
+                  className="gap-1.5 shrink-0"
+                  onClick={() => void toggleVcam(!(mediaStatus?.vcam?.video || mediaStatus?.vcam?.audio))}
+                >
+                  <Camera className="w-3.5 h-3.5" />
+                  {mediaStatus?.vcam?.video || mediaStatus?.vcam?.audio ? t("إيقاف الويب كام") : t("تشغيل الويب كام")}
+                </Button>
+              </div>
+              <div className="grid grid-cols-2 gap-2 text-xs">
+                <div className="rounded-xl border px-3 py-2 flex items-center gap-2">
+                  <MonitorPlay className="w-4 h-4 opacity-70 shrink-0" />
+                  <div className="min-w-0">
+                    <div className="font-medium">{t("بث الشاشة")}</div>
+                    <div className="text-[10px] text-muted-foreground">
+                      {mediaStatus?.screen?.on
+                        ? `${t("نشط")} · ${mediaStatus.screen.fps ?? 30}fps · ${mediaStatus.screen.quality ?? "high"}`
+                        : t("خامل — ابدأه من شاشة «كمبيوترك» على الهاتف")}
+                    </div>
+                  </div>
+                </div>
+                <div className="rounded-xl border px-3 py-2 flex items-center gap-2">
+                  <Mic className="w-4 h-4 opacity-70 shrink-0" />
+                  <div className="min-w-0">
+                    <div className="font-medium">{t("الأجهزة الافتراضية")}</div>
+                    <div className="text-[10px] text-muted-foreground" dir="ltr">
+                      {vcamStatus?.video?.driver !== "none" ? `NexusLink Virtual Camera · ` : ""}
+                      {vcamStatus?.audio?.driver !== "none" ? vcamStatus?.audio?.driver : ""}
+                      {vcamStatus?.video?.driver === "none" && vcamStatus?.audio?.driver === "none" ? "—" : ""}
+                    </div>
+                  </div>
+                </div>
+              </div>
+              {/* إرشادات الدوايفور المفقودة — نص صادق لكل منصة */}
+              {vcamStatus && !vcamStatus.video.ok && vcamStatus.video.guide && (
+                <div className="rounded-xl border border-amber-500/40 bg-amber-500/5 px-3 py-3 text-xs space-y-1.5">
+                  <div className="font-semibold flex items-center gap-1.5"><Camera className="w-3.5 h-3.5" /> {t(String(vcamStatus.video.guide.title ?? ""))}</div>
+                  {(vcamStatus.video.guide.steps ?? []).map((s, i) => (
+                    <div key={i} className="text-muted-foreground" dir="auto">{s.startsWith("http") || s.includes("sudo") || s.includes("AkVCam") || s.includes("modprobe") ? <code className="text-[10px]" dir="ltr">{s}</code> : t(s)}</div>
+                  ))}
+                </div>
+              )}
+              {vcamStatus && !vcamStatus.audio.ok && vcamStatus.audio.guide && (
+                <div className="rounded-xl border border-amber-500/40 bg-amber-500/5 px-3 py-3 text-xs space-y-1.5">
+                  <div className="font-semibold flex items-center gap-1.5"><Mic className="w-3.5 h-3.5" /> {t(String(vcamStatus.audio.guide.title ?? ""))}</div>
+                  {(vcamStatus.audio.guide.steps ?? []).map((s, i) => (
+                    <div key={i} className="text-muted-foreground" dir="auto">{s.startsWith("http") ? <code className="text-[10px]" dir="ltr">{s}</code> : t(s)}</div>
+                  ))}
+                </div>
+              )}
+              <p className="text-[11px] text-muted-foreground leading-relaxed">
+                {t("الحدود الموثقة: ويندوز/ماك يحتاجان تثبيت akvirtualcamera وVB-CABLE/BlackHole (إرشاد أعلاه)؛ لينكس يحتاج v4l2loopback ويستخدم PulseAudio مباشرة — والبث يعمل أثناء حياة التطبيق")}
+              </p>
+            </CardContent>
+          </Card>
+        )}
+        </>
+      )}
+
+      {show("security") && (
+        <>
+        {/* FA-harden (عقد §16 بندا 1+2+4) — قفل التطبيق + الخمول + المحدّث (نافذة سطح المكتب) */}
+        {IS_DESKTOP_WINDOW && (
+          <Card>
+            <CardContent className="p-5 space-y-4">
+              <SectionTitle
+                icon={Lock}
+                title={t("قفل وحماية التطبيق")}
+                desc={t("رمز PIN + بصمة النظام (Windows Hello / Touch ID) + قفل خمول — سياسات مشتركة بين الويب والتطبيق (نفس SQLite) والهاش محلي حصرًا")}
               />
+              <div className="flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <Label className="text-sm">{t("قفل التطبيق")}</Label>
+                  <p className="text-xs text-muted-foreground">{t("يُقفل فورًا من الشريط أو تلقائيًا بعد خمول محدد")}</p>
+                </div>
+                <Switch
+                  checked={hardening?.appLock.enabled ?? false}
+                  onCheckedChange={(v) => putHardening({ appLock: { ...(hardening?.appLock ?? { enabled: false, idleLockMin: 0, biometric: false, hasPin: false }), enabled: v } })}
+                  aria-label={t("قفل التطبيق")}
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <div className="rounded-xl border px-3 py-2 flex items-center gap-2">
+                  <Fingerprint className="w-4 h-4 opacity-70 shrink-0" />
+                  <div className="min-w-0 text-xs">
+                    <div className="font-medium">{t("رمز PIN")}</div>
+                    <div className="text-[10px] text-muted-foreground">
+                      {lockState?.hasPin || hardening?.appLock.hasPin ? t("مضبوط محليًا") : t("غير مضبوط")}
+                    </div>
+                  </div>
+                </div>
+                <div className="rounded-xl border px-3 py-2 flex items-center gap-2">
+                  <ShieldCheck className="w-4 h-4 opacity-70 shrink-0" />
+                  <div className="min-w-0 text-xs">
+                    <div className="font-medium">{t("بصمة النظام")}</div>
+                    <div className="text-[10px] text-muted-foreground">
+                      {hardening?.appLock.biometric
+                        ? t("متاحة — Windows Hello / Touch ID")
+                        : t("غير متاحة على هذا الجهاز — PIN فقط")}
+                    </div>
+                  </div>
+                </div>
+              </div>
+              {pinMode ? (
+                <div className="rounded-xl border px-3 py-3 space-y-2">
+                  <div className="grid grid-cols-2 gap-2">
+                    <input
+                      type="password" inputMode="numeric" autoComplete="new-password" dir="ltr"
+                      value={pinA} onChange={(e) => setPinA(e.target.value.slice(0, 32))}
+                      placeholder={t("الرمز الجديد")}
+                      className="h-9 rounded-lg border bg-transparent px-3 text-sm outline-none"
+                    />
+                    <input
+                      type="password" inputMode="numeric" autoComplete="new-password" dir="ltr"
+                      value={pinB} onChange={(e) => setPinB(e.target.value.slice(0, 32))}
+                      placeholder={t("تأكيد الرمز")}
+                      className="h-9 rounded-lg border bg-transparent px-3 text-sm outline-none"
+                    />
+                  </div>
+                  <div className="flex gap-2">
+                    <Button size="sm" onClick={() => void savePin()} disabled={pinBusy}>{t("حفظ الرمز")}</Button>
+                    <Button size="sm" variant="outline" onClick={() => { setPinMode(false); setPinA(""); setPinB("") }}>{t("إلغاء")}</Button>
+                  </div>
+                </div>
+              ) : (
+                <div className="flex flex-wrap gap-2">
+                  <Button size="sm" variant="outline" onClick={() => setPinMode(true)}>{t("ضبط رمز القفل…")}</Button>
+                  {(lockState?.hasPin || hardening?.appLock.hasPin) && (
+                    <Button size="sm" variant="outline" onClick={() => void clearPin()}>{t("مسح الرمز")}</Button>
+                  )}
+                  <Button size="sm" variant="outline" onClick={() => void lockNow()}>{t("قفل الآن")}</Button>
+                </div>
+              )}
+              <Separator />
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <Label className="text-xs text-muted-foreground">{t("قفل تلقائي بعد خمول (دقائق، 0 = تعطيل)")}</Label>
+                  <select
+                    className="mt-1 h-9 w-full rounded-lg border bg-transparent px-2 text-sm"
+                    value={hardening?.appLock.idleLockMin ?? 0}
+                    onChange={(e) => putHardening({ appLock: { ...(hardening?.appLock ?? { enabled: false, idleLockMin: 0, biometric: false, hasPin: false }), idleLockMin: Number(e.target.value) } })}
+                  >
+                    {[0, 1, 5, 10, 15, 30, 60].map((m) => (
+                      <option key={m} value={m}>{m === 0 ? t("معطل") : m}</option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <Label className="text-xs text-muted-foreground">{t("وضع توفير الخمول (دقائق)")}</Label>
+                  <select
+                    className="mt-1 h-9 w-full rounded-lg border bg-transparent px-2 text-sm"
+                    value={hardening?.idle.optMinutes ?? 5}
+                    onChange={(e) => putHardening({ idle: { ...(hardening?.idle ?? { optMinutes: 5, reducePolling: true }), optMinutes: Number(e.target.value) } })}
+                  >
+                    {[1, 2, 5, 10, 15, 30, 60].map((m) => (
+                      <option key={m} value={m}>{m}</option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+              <p className="text-[11px] text-muted-foreground leading-relaxed">
+                {t("في وضع الخمول تتوقف مراقبة الحافظة وتخف استطلاعات الواجهة تلقائيًا (حدث desktop://idle) — الهدف ذاكرة مستقرة <150MB واستهلاك طاقة أدنى")}
+              </p>
+              <Separator />
+              <div className="flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <Label className="text-sm">{t("المحدّث الموقّع")}</Label>
+                  <p className="text-xs text-muted-foreground">{t("فحص عند الإقلاع ضد GitHub Releases بتوقيع minisign — فشل الشبكة = تخطٍ بلا انكسار")}</p>
+                </div>
+                <Switch
+                  checked={hardening?.updater.autoCheck ?? true}
+                  onCheckedChange={(v) => putHardening({ updater: { autoCheck: v } })}
+                  aria-label={t("المحدّث الموقّع")}
+                />
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <Button size="sm" variant="outline" onClick={() => void checkUpdateNow()} disabled={updBusy} className="gap-1.5">
+                  <RotateCcw className={`w-3.5 h-3.5 ${updBusy ? "animate-spin" : ""}`} /> {t("فحص التحديث الآن")}
+                </Button>
+                <Button size="sm" variant="ghost" onClick={() => setHistOpen((v) => !v)} className="gap-1.5">
+                  <History className="w-3.5 h-3.5" /> {t("سجل الإصدارات")}
+                </Button>
+                {updResult && <span className="text-xs text-muted-foreground" dir="auto">{updResult}</span>}
+              </div>
+              {histOpen && (
+                <div className="rounded-xl border px-3 py-2 space-y-2 max-h-52 overflow-y-auto">
+                  {(hist ?? []).length === 0 ? (
+                    <p className="text-xs text-muted-foreground py-2">{t("لا سجل متاح الآن — قد تكون أوفلاين")}</p>
+                  ) : (
+                    (hist ?? []).map((h, i) => (
+                      <div key={i} className="text-xs border-b last:border-0 pb-2 last:pb-0">
+                        <div className="flex items-center gap-2">
+                          <Badge variant={i === 0 ? "default" : "outline"} className="shrink-0" data-no-i18n>v{h.version}</Badge>
+                          <span className="text-muted-foreground" data-no-i18n>{h.date}</span>
+                        </div>
+                        {(h.items ?? []).slice(0, 4).map((it, j) => (
+                          <div key={j} className="text-muted-foreground mt-0.5 leading-5" dir="auto">• {it}</div>
+                        ))}
+                      </div>
+                    ))
+                  )}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        )}
+        </>
+      )}
+
+      {show("security") && (
+        <>
+        {/* FA-harden (عقد §16 بند 3) — سجل التدقيق الأصلي (نفس SQLite — ظاهر للويب والتطبيق) */}
+        <Card>
+          <CardContent className="p-5 space-y-3">
+            <div className="flex items-center justify-between gap-3">
+              <SectionTitle
+                icon={ScrollText}
+                title={t("سجل التدقيق الأصلي")}
+                desc={t("كل عملية (نقل/تحكم/حافظة/طاقة/وسائط/قفل/تشخيص) تُكتب في SQLite واحدة يشاركها التطبيق ونسخة الويب")}
+              />
+              <div className="flex gap-1.5 shrink-0">
+                <Button size="sm" variant="outline" onClick={loadAudit} className="gap-1.5">
+                  <RotateCcw className="w-3.5 h-3.5" /> {t("تحديث")}
+                </Button>
+                <Button size="sm" variant={auditConfirm ? "destructive" : "ghost"} onClick={() => void clearAudit()} className="gap-1.5">
+                  <Trash2 className="w-3.5 h-3.5" /> {auditConfirm ? t("تأكيد المسح؟") : t("مسح")}
+                </Button>
+              </div>
             </div>
             <div className="grid grid-cols-2 gap-2">
-              <div className="rounded-xl border px-3 py-2 flex items-center gap-2">
-                <Fingerprint className="w-4 h-4 opacity-70 shrink-0" />
-                <div className="min-w-0 text-xs">
-                  <div className="font-medium">{t("رمز PIN")}</div>
-                  <div className="text-[10px] text-muted-foreground">
-                    {lockState?.hasPin || hardening?.appLock.hasPin ? t("مضبوط محليًا") : t("غير مضبوط")}
-                  </div>
-                </div>
-              </div>
-              <div className="rounded-xl border px-3 py-2 flex items-center gap-2">
-                <ShieldCheck className="w-4 h-4 opacity-70 shrink-0" />
-                <div className="min-w-0 text-xs">
-                  <div className="font-medium">{t("بصمة النظام")}</div>
-                  <div className="text-[10px] text-muted-foreground">
-                    {hardening?.appLock.biometric
-                      ? t("متاحة — Windows Hello / Touch ID")
-                      : t("غير متاحة على هذا الجهاز — PIN فقط")}
-                  </div>
-                </div>
-              </div>
+              <select
+                className="h-9 rounded-lg border bg-transparent px-2 text-sm"
+                value={auditCat}
+                onChange={(e) => setAuditCat(e.target.value)}
+                aria-label={t("تصفية الفئة")}
+              >
+                <option value="all">{t("كل الفئات")}</option>
+                {[
+                  ["native-transfer", t("نقل")], ["native-clipboard", t("حافظة")],
+                  ["native-power", t("طاقة")], ["native-input", t("تحكم لمسي")],
+                  ["native-screen", t("بث الشاشة")], ["native-vcam", t("ويب كام افتراضي")],
+                  ["native-files", t("ملفات")], ["native-sync", t("مزامنة مجلدات")],
+                  ["native-lock", t("قفل التطبيق")], ["native-updater", t("تحديث")],
+                  ["native-diag", t("تشخيص")],
+                  ["transfer", t("نقل (مسار ويب)")], ["clipboard", t("حافظة (مسار ويب)")],
+                  ["settings", t("إعدادات (مسار ويب)")], ["screen", t("شاشة (مسار ويب)")],
+                ].map(([v, l]) => (
+                  <option key={v} value={v} data-no-i18n>{l}</option>
+                ))}
+              </select>
+              <select
+                className="h-9 rounded-lg border bg-transparent px-2 text-sm"
+                value={auditSev}
+                onChange={(e) => setAuditSev(e.target.value)}
+                aria-label={t("تصفية الخطورة")}
+              >
+                <option value="all">{t("كل المستويات")}</option>
+                <option value="info">{t("معلومات")}</option>
+                <option value="warn">{t("تحذير")}</option>
+                <option value="critical">{t("حرج")}</option>
+              </select>
             </div>
-            {pinMode ? (
-              <div className="rounded-xl border px-3 py-3 space-y-2">
-                <div className="grid grid-cols-2 gap-2">
-                  <input
-                    type="password" inputMode="numeric" autoComplete="new-password" dir="ltr"
-                    value={pinA} onChange={(e) => setPinA(e.target.value.slice(0, 32))}
-                    placeholder={t("الرمز الجديد")}
-                    className="h-9 rounded-lg border bg-transparent px-3 text-sm outline-none"
-                  />
-                  <input
-                    type="password" inputMode="numeric" autoComplete="new-password" dir="ltr"
-                    value={pinB} onChange={(e) => setPinB(e.target.value.slice(0, 32))}
-                    placeholder={t("تأكيد الرمز")}
-                    className="h-9 rounded-lg border bg-transparent px-3 text-sm outline-none"
-                  />
-                </div>
-                <div className="flex gap-2">
-                  <Button size="sm" onClick={() => void savePin()} disabled={pinBusy}>{t("حفظ الرمز")}</Button>
-                  <Button size="sm" variant="outline" onClick={() => { setPinMode(false); setPinA(""); setPinB("") }}>{t("إلغاء")}</Button>
-                </div>
-              </div>
-            ) : (
-              <div className="flex flex-wrap gap-2">
-                <Button size="sm" variant="outline" onClick={() => setPinMode(true)}>{t("ضبط رمز القفل…")}</Button>
-                {(lockState?.hasPin || hardening?.appLock.hasPin) && (
-                  <Button size="sm" variant="outline" onClick={() => void clearPin()}>{t("مسح الرمز")}</Button>
-                )}
-                <Button size="sm" variant="outline" onClick={() => void lockNow()}>{t("قفل الآن")}</Button>
-              </div>
-            )}
-            <Separator />
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <Label className="text-xs text-muted-foreground">{t("قفل تلقائي بعد خمول (دقائق، 0 = تعطيل)")}</Label>
-                <select
-                  className="mt-1 h-9 w-full rounded-lg border bg-transparent px-2 text-sm"
-                  value={hardening?.appLock.idleLockMin ?? 0}
-                  onChange={(e) => putHardening({ appLock: { ...(hardening?.appLock ?? { enabled: false, idleLockMin: 0, biometric: false, hasPin: false }), idleLockMin: Number(e.target.value) } })}
-                >
-                  {[0, 1, 5, 10, 15, 30, 60].map((m) => (
-                    <option key={m} value={m}>{m === 0 ? t("معطل") : m}</option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                <Label className="text-xs text-muted-foreground">{t("وضع توفير الخمول (دقائق)")}</Label>
-                <select
-                  className="mt-1 h-9 w-full rounded-lg border bg-transparent px-2 text-sm"
-                  value={hardening?.idle.optMinutes ?? 5}
-                  onChange={(e) => putHardening({ idle: { ...(hardening?.idle ?? { optMinutes: 5, reducePolling: true }), optMinutes: Number(e.target.value) } })}
-                >
-                  {[1, 2, 5, 10, 15, 30, 60].map((m) => (
-                    <option key={m} value={m}>{m}</option>
-                  ))}
-                </select>
-              </div>
-            </div>
-            <p className="text-[11px] text-muted-foreground leading-relaxed">
-              {t("في وضع الخمول تتوقف مراقبة الحافظة وتخف استطلاعات الواجهة تلقائيًا (حدث desktop://idle) — الهدف ذاكرة مستقرة <150MB واستهلاك طاقة أدنى")}
-            </p>
-            <Separator />
-            <div className="flex items-center justify-between gap-3">
-              <div className="min-w-0">
-                <Label className="text-sm">{t("المحدّث الموقّع")}</Label>
-                <p className="text-xs text-muted-foreground">{t("فحص عند الإقلاع ضد GitHub Releases بتوقيع minisign — فشل الشبكة = تخطٍ بلا انكسار")}</p>
-              </div>
-              <Switch
-                checked={hardening?.updater.autoCheck ?? true}
-                onCheckedChange={(v) => putHardening({ updater: { autoCheck: v } })}
-                aria-label={t("المحدّث الموقّع")}
-              />
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <Button size="sm" variant="outline" onClick={() => void checkUpdateNow()} disabled={updBusy} className="gap-1.5">
-                <RotateCcw className={`w-3.5 h-3.5 ${updBusy ? "animate-spin" : ""}`} /> {t("فحص التحديث الآن")}
-              </Button>
-              <Button size="sm" variant="ghost" onClick={() => setHistOpen((v) => !v)} className="gap-1.5">
-                <History className="w-3.5 h-3.5" /> {t("سجل الإصدارات")}
-              </Button>
-              {updResult && <span className="text-xs text-muted-foreground" dir="auto">{updResult}</span>}
-            </div>
-            {histOpen && (
-              <div className="rounded-xl border px-3 py-2 space-y-2 max-h-52 overflow-y-auto">
-                {(hist ?? []).length === 0 ? (
-                  <p className="text-xs text-muted-foreground py-2">{t("لا سجل متاح الآن — قد تكون أوفلاين")}</p>
-                ) : (
-                  (hist ?? []).map((h, i) => (
-                    <div key={i} className="text-xs border-b last:border-0 pb-2 last:pb-0">
-                      <div className="flex items-center gap-2">
-                        <Badge variant={i === 0 ? "default" : "outline"} className="shrink-0" data-no-i18n>v{h.version}</Badge>
-                        <span className="text-muted-foreground" data-no-i18n>{h.date}</span>
+            <div className="rounded-xl border max-h-64 overflow-y-auto divide-y">
+              {auditEvents === null ? (
+                <p className="text-xs text-muted-foreground p-3">{t("جارٍ التحميل…")}</p>
+              ) : auditEvents.length === 0 ? (
+                <p className="text-xs text-muted-foreground p-3">{t("لا أحداث مطابقة — سجل فارغ بصدق")}</p>
+              ) : (
+                auditEvents.slice(0, 50).map((ev) => (
+                  <div key={ev.id} className="flex items-start gap-2 px-3 py-2 text-xs">
+                    <span
+                      className={`mt-1.5 w-2 h-2 rounded-full shrink-0 ${ev.severity === "critical" ? "bg-red-500" : ev.severity === "warn" ? "bg-amber-500" : "bg-emerald-500"}`}
+                      aria-hidden
+                    />
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <Badge variant="outline" className="text-[10px] shrink-0" data-no-i18n>{ev.action}</Badge>
+                        <span className="text-muted-foreground truncate">{ev.detail}</span>
                       </div>
-                      {(h.items ?? []).slice(0, 4).map((it, j) => (
-                        <div key={j} className="text-muted-foreground mt-0.5 leading-5" dir="auto">• {it}</div>
-                      ))}
+                      <div className="text-[10px] text-muted-foreground mt-0.5" data-no-i18n>
+                        {new Date(ev.at).toLocaleString()} · {ev.actor}
+                      </div>
                     </div>
-                  ))
-                )}
-              </div>
-            )}
+                  </div>
+                ))
+              )}
+            </div>
           </CardContent>
         </Card>
+        </>
       )}
 
-      {/* FA-harden (عقد §16 بند 3) — سجل التدقيق الأصلي (نفس SQLite — ظاهر للويب والتطبيق) */}
-      <Card>
-        <CardContent className="p-5 space-y-3">
-          <div className="flex items-center justify-between gap-3">
-            <SectionTitle
-              icon={ScrollText}
-              title={t("سجل التدقيق الأصلي")}
-              desc={t("كل عملية (نقل/تحكم/حافظة/طاقة/وسائط/قفل/تشخيص) تُكتب في SQLite واحدة يشاركها التطبيق ونسخة الويب")}
-            />
-            <div className="flex gap-1.5 shrink-0">
-              <Button size="sm" variant="outline" onClick={loadAudit} className="gap-1.5">
-                <RotateCcw className="w-3.5 h-3.5" /> {t("تحديث")}
-              </Button>
-              <Button size="sm" variant={auditConfirm ? "destructive" : "ghost"} onClick={() => void clearAudit()} className="gap-1.5">
-                <Trash2 className="w-3.5 h-3.5" /> {auditConfirm ? t("تأكيد المسح؟") : t("مسح")}
+      {show("about") && (
+        <>
+        {/* التحديث */}
+        <Card>
+          <CardContent className="p-5 space-y-5">
+            <div className="flex items-center justify-between gap-3">
+              <SectionTitle icon={HardDriveDownload} title={t("التحديث التلقائي الصامت")} desc={t("تنزيل بتوقيع رقمي في الخلفية وتثبيت عند إعادة التشغيل — تعطيله يجعل التطبيق offline حصرياً")} />
+              <Switch checked={silentUpdates} onCheckedChange={setSilentUpdates} aria-label={t("التحديث الصامت")} />
+            </div>
+            <Separator />
+            <div className="flex items-center justify-between gap-3">
+              <SectionTitle icon={CheckCircle2} title={t("فحص الإصدار")} desc={verInfo || t("يتحقق من قناة stable")} />
+              <Button size="sm" variant="outline" onClick={checkUpdate} disabled={checking} className="gap-1.5 shrink-0">
+                <RotateCcw className={`w-3.5 h-3.5 ${checking ? "animate-spin" : ""}`} /> {t("فحص الآن")}
               </Button>
             </div>
-          </div>
-          <div className="grid grid-cols-2 gap-2">
-            <select
-              className="h-9 rounded-lg border bg-transparent px-2 text-sm"
-              value={auditCat}
-              onChange={(e) => setAuditCat(e.target.value)}
-              aria-label={t("تصفية الفئة")}
-            >
-              <option value="all">{t("كل الفئات")}</option>
-              {[
-                ["native-transfer", t("نقل")], ["native-clipboard", t("حافظة")],
-                ["native-power", t("طاقة")], ["native-input", t("تحكم لمسي")],
-                ["native-screen", t("بث الشاشة")], ["native-vcam", t("ويب كام افتراضي")],
-                ["native-files", t("ملفات")], ["native-sync", t("مزامنة مجلدات")],
-                ["native-lock", t("قفل التطبيق")], ["native-updater", t("تحديث")],
-                ["native-diag", t("تشخيص")],
-                ["transfer", t("نقل (مسار ويب)")], ["clipboard", t("حافظة (مسار ويب)")],
-                ["settings", t("إعدادات (مسار ويب)")], ["screen", t("شاشة (مسار ويب)")],
-              ].map(([v, l]) => (
-                <option key={v} value={v} data-no-i18n>{l}</option>
-              ))}
-            </select>
-            <select
-              className="h-9 rounded-lg border bg-transparent px-2 text-sm"
-              value={auditSev}
-              onChange={(e) => setAuditSev(e.target.value)}
-              aria-label={t("تصفية الخطورة")}
-            >
-              <option value="all">{t("كل المستويات")}</option>
-              <option value="info">{t("معلومات")}</option>
-              <option value="warn">{t("تحذير")}</option>
-              <option value="critical">{t("حرج")}</option>
-            </select>
-          </div>
-          <div className="rounded-xl border max-h-64 overflow-y-auto divide-y">
-            {auditEvents === null ? (
-              <p className="text-xs text-muted-foreground p-3">{t("جارٍ التحميل…")}</p>
-            ) : auditEvents.length === 0 ? (
-              <p className="text-xs text-muted-foreground p-3">{t("لا أحداث مطابقة — سجل فارغ بصدق")}</p>
-            ) : (
-              auditEvents.slice(0, 50).map((ev) => (
-                <div key={ev.id} className="flex items-start gap-2 px-3 py-2 text-xs">
-                  <span
-                    className={`mt-1.5 w-2 h-2 rounded-full shrink-0 ${ev.severity === "critical" ? "bg-red-500" : ev.severity === "warn" ? "bg-amber-500" : "bg-emerald-500"}`}
-                    aria-hidden
-                  />
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <Badge variant="outline" className="text-[10px] shrink-0" data-no-i18n>{ev.action}</Badge>
-                      <span className="text-muted-foreground truncate">{ev.detail}</span>
-                    </div>
-                    <div className="text-[10px] text-muted-foreground mt-0.5" data-no-i18n>
-                      {new Date(ev.at).toLocaleString()} · {ev.actor}
-                    </div>
-                  </div>
-                </div>
-              ))
-            )}
-          </div>
-        </CardContent>
-      </Card>
+          </CardContent>
+        </Card>
+        </>
+      )}
 
-      {/* التحديث */}
-      <Card>
-        <CardContent className="p-5 space-y-5">
-          <div className="flex items-center justify-between gap-3">
-            <SectionTitle icon={HardDriveDownload} title={t("التحديث التلقائي الصامت")} desc={t("تنزيل بتوقيع رقمي في الخلفية وتثبيت عند إعادة التشغيل — تعطيله يجعل التطبيق offline حصرياً")} />
-            <Switch checked={silentUpdates} onCheckedChange={setSilentUpdates} aria-label={t("التحديث الصامت")} />
-          </div>
-          <Separator />
-          <div className="flex items-center justify-between gap-3">
-            <SectionTitle icon={CheckCircle2} title={t("فحص الإصدار")} desc={verInfo || t("يتحقق من قناة stable")} />
-            <Button size="sm" variant="outline" onClick={checkUpdate} disabled={checking} className="gap-1.5 shrink-0">
-              <RotateCcw className={`w-3.5 h-3.5 ${checking ? "animate-spin" : ""}`} /> {t("فحص الآن")}
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
+      {show("connection") && (
+        <>
+        {/* الشبكة والبروتوكول */}
+        <Card>
+          <CardContent className="p-5 space-y-4">
+            <div className="flex items-center justify-between gap-3">
+              <SectionTitle icon={Wifi} title={t("الاكتشاف التلقائي (mDNS)")} desc={t("ابحث عن الأجهزة على الشبكة المحلية")} />
+              <Switch defaultChecked aria-label={t("الاكتشاف التلقائي")} />
+            </div>
+            <div className="flex items-center justify-between gap-3">
+              <SectionTitle icon={Radio} title={t("نبض Nexus Protocol")} desc={t("فحص الاتصال كل 5 ثوانٍ (JSON/TCP)")} />
+              <Switch defaultChecked aria-label={t("نبض البروتوكول")} />
+            </div>
+            <Separator />
+            <div className="flex items-center justify-between gap-3">
+              <SectionTitle icon={ShieldCheck} title={t("تشفير القناة")} desc={t("E2E حقيقي: X25519 + AES-256-GCM — مفعّل دائماً وغير قابل للإيقاف")} />
+              <Badge className="bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30">{t("مفعّل دائماً")}</Badge>
+            </div>
+          </CardContent>
+        </Card>
+        </>
+      )}
 
-      {/* الشبكة والبروتوكول */}
-      <Card>
-        <CardContent className="p-5 space-y-4">
-          <div className="flex items-center justify-between gap-3">
-            <SectionTitle icon={Wifi} title={t("الاكتشاف التلقائي (mDNS)")} desc={t("ابحث عن الأجهزة على الشبكة المحلية")} />
-            <Switch defaultChecked aria-label={t("الاكتشاف التلقائي")} />
-          </div>
-          <div className="flex items-center justify-between gap-3">
-            <SectionTitle icon={Radio} title={t("نبض Nexus Protocol")} desc={t("فحص الاتصال كل 5 ثوانٍ (JSON/TCP)")} />
-            <Switch defaultChecked aria-label={t("نبض البروتوكول")} />
-          </div>
-          <Separator />
-          <div className="flex items-center justify-between gap-3">
-            <SectionTitle icon={ShieldCheck} title={t("تشفير القناة")} desc={t("E2E حقيقي: X25519 + AES-256-GCM — مفعّل دائماً وغير قابل للإيقاف")} />
-            <Badge className="bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30">{t("مفعّل دائماً")}</Badge>
-          </div>
-        </CardContent>
-      </Card>
+      {show("about") && (
+        <>
+        {/* حول */}
+        <Card>
+          <CardContent className="p-5 space-y-4">
+            <div className="flex items-center gap-2 font-semibold text-sm">
+              <Info className="w-4 h-4 text-primary" /> {t("عن التطبيق")}
+            </div>
+            <div className="grid grid-cols-2 gap-3 text-xs text-muted-foreground" data-no-i18n>
+              <div className="flex items-center gap-1.5"><Cpu className="w-3.5 h-3.5" /> {t("الإصدار")}: NexusLink {process.env.NEXT_PUBLIC_APP_VERSION}</div>
+              <div className="flex items-center gap-1.5"><Wifi className="w-3.5 h-3.5" /> {t("أجهزة متصلة")}: {connected}</div>
+              <div>{t("البروتوكول")}: Nexus/1.2 (JSON/TCP + Heartbeat)</div>
+              <div>{t("النقل")}: Chunked 256KB · Resume · Parallel</div>
+            </div>
+            <div className="flex flex-wrap gap-2 pt-1">
+              <Badge variant="outline" className="gap-1"><Package className="w-3 h-3" /> {t("نسخة Portable متوفرة")}</Badge>
+              <Badge variant="outline" className="gap-1"><Globe className="w-3 h-3" /> {t("واجهة ويب خفيفة من أي متصفح")}</Badge>
+              <Badge variant="outline" className="gap-1"><Sparkles className="w-3 h-3" /> Windows · macOS · Linux · Android · iOS</Badge>
+            </div>
+            <p className="text-[11px] text-muted-foreground leading-5">
+              {t("يعمل NexusLink محلياً بالكامل على شبكتك المنزلية — لا حاجة لأي خدمة سحابية، ولا تُرسل بياناتك خارج أجهزتك أبداً")}
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <Button variant="outline" size="sm" onClick={() => setOnboardingOpen(true)} className="gap-1.5">
+                <Sparkles className="w-3.5 h-3.5" /> {t("إعادة جولة الترحيب")}
+              </Button>
+              <Button variant="outline" size="sm" onClick={() => setView("tools")} className="gap-1.5">
+                <HardDriveDownload className="w-3.5 h-3.5" /> {t("البناء والتوزيع")}
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+        </>
+      )}
 
-      {/* حول */}
-      <Card>
-        <CardContent className="p-5 space-y-4">
-          <div className="flex items-center gap-2 font-semibold text-sm">
-            <Info className="w-4 h-4 text-primary" /> {t("عن التطبيق")}
-          </div>
-          <div className="grid grid-cols-2 gap-3 text-xs text-muted-foreground" data-no-i18n>
-            <div className="flex items-center gap-1.5"><Cpu className="w-3.5 h-3.5" /> {t("الإصدار")}: NexusLink 2.4.1</div>
-            <div className="flex items-center gap-1.5"><Wifi className="w-3.5 h-3.5" /> {t("أجهزة متصلة")}: {connected}</div>
-            <div>{t("البروتوكول")}: Nexus/1.2 (JSON/TCP + Heartbeat)</div>
-            <div>{t("النقل")}: Chunked 256KB · Resume · Parallel</div>
-          </div>
-          <div className="flex flex-wrap gap-2 pt-1">
-            <Badge variant="outline" className="gap-1"><Package className="w-3 h-3" /> {t("نسخة Portable متوفرة")}</Badge>
-            <Badge variant="outline" className="gap-1"><Globe className="w-3 h-3" /> {t("واجهة ويب خفيفة من أي متصفح")}</Badge>
-            <Badge variant="outline" className="gap-1"><Sparkles className="w-3 h-3" /> Windows · macOS · Linux · Android · iOS</Badge>
-          </div>
-          <p className="text-[11px] text-muted-foreground leading-5">
-            {t("يعمل NexusLink محلياً بالكامل على شبكتك المنزلية — لا حاجة لأي خدمة سحابية، ولا تُرسل بياناتك خارج أجهزتك أبداً")}
-          </p>
-          <div className="flex flex-wrap gap-2">
-            <Button variant="outline" size="sm" onClick={() => setOnboardingOpen(true)} className="gap-1.5">
-              <Sparkles className="w-3.5 h-3.5" /> {t("إعادة جولة الترحيب")}
-            </Button>
-            <Button variant="outline" size="sm" onClick={() => setView("tools")} className="gap-1.5">
-              <HardDriveDownload className="w-3.5 h-3.5" /> {t("البناء والتوزيع")}
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
+      {show("advanced") && <CloudModeCard />}
 
-      {/* عن المطور */}
-      <CloudModeCard />
-      <DeveloperCard />
+      {show("about") && (
+        <>
+        {/* عن المطور */}
+        <DeveloperCard />
+        </>
+      )}
     </div>
   )
 }
@@ -1699,5 +1761,99 @@ function EnterprisePolicyCard() {
         <p className="text-xs text-muted-foreground">{t("حد صادق لوضع OEM: العلم بيئي في صورة النظام (NEXUSLINK_OEM_PRIVACY=1) — من يملك القرص وصلاحيات النظام قد يزيله؛ كشف لا منع (نموذج الجهاز المحلي نفسه)")}</p>
       </CardContent>
     </Card>
+  )
+}
+
+// ============================================================
+// إعادة هيكلة الإعدادات: الأقسام وصفحاتها (طلب المالك 2026-12-31)
+// ============================================================
+type SettingsPageId = "appearance" | "language" | "connection" | "security" | "data" | "system" | "advanced" | "about"
+
+const SETTINGS_PAGES: { id: SettingsPageId; icon: typeof Info; title: string; desc: string; keys: string }[] = [
+  { id: "appearance", icon: Sun, title: "المظهر وسهولة الوصول", desc: "الوضع الداكن، التباين، حجم الخط، تقليل الحركة، قارئ الشاشة", keys: "theme dark light contrast font motion screen reader داكن فاتح تباين خط حركة إتاحة" },
+  { id: "language", icon: Globe, title: "اللغة", desc: "لغة الواجهة واتجاهها", keys: "language rtl لغة اتجاه عربي english" },
+  { id: "connection", icon: Wifi, title: "الاتصال والشبكة", desc: "الاكتشاف، الوصول البعيد، المرحّل، التشفير", keys: "network mdns remote relay encryption شبكة اكتشاف بعيد مرحل تشفير" },
+  { id: "security", icon: ShieldCheck, title: "الأمان والخصوصية", desc: "قفل التطبيق، البصمة، الطاقة، سجل التدقيق", keys: "lock pin biometric audit power قفل بصمة سجل تدقيق طاقة" },
+  { id: "data", icon: FolderSync, title: "البيانات والنسخ الاحتياطي", desc: "مزامنة المجلدات والدرع الاحتياطي المشفّر", keys: "backup sync folders نسخ احتياطي مزامنة مجلدات" },
+  { id: "system", icon: Cpu, title: "النظام والأداء", desc: "التشغيل مع النظام، البطارية، الاختصارات، الوسائط", keys: "autostart battery shortcuts keyboard media performance تشغيل بطارية اختصارات كيبورد وسائط أداء" },
+  { id: "advanced", icon: Building2, title: "متقدم", desc: "التكاملات، الإدارة المؤسسية، الوضع السحابي", keys: "market integrations enterprise cloud تكاملات مؤسسية سحابي" },
+  { id: "about", icon: Info, title: "حول التطبيق", desc: "الإصدار، التحديثات، المطوّر", keys: "about version update developer إصدار تحديث مطور" },
+]
+
+function SettingsIndex({
+  query,
+  setQuery,
+  onOpen,
+}: {
+  query: string
+  setQuery: (v: string) => void
+  onOpen: (id: SettingsPageId) => void
+}) {
+  const { t } = useI18n()
+  const q = query.trim().toLowerCase()
+  const items = SETTINGS_PAGES.filter(
+    (p) => !q || t(p.title).toLowerCase().includes(q) || t(p.desc).toLowerCase().includes(q) || p.keys.toLowerCase().includes(q),
+  )
+  return (
+    <>
+      <div>
+        <h1 className="text-xl sm:text-2xl font-bold tracking-tight">{t("الإعدادات")}</h1>
+        <p className="text-sm text-muted-foreground mt-0.5">{t("خصّص تجربة NexusLink على هذا الجهاز")}</p>
+      </div>
+      <div className="relative">
+        <Search className="w-4 h-4 absolute top-1/2 -translate-y-1/2 start-3 text-muted-foreground" />
+        <input
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder={t("ابحث في الإعدادات…")}
+          aria-label={t("ابحث في الإعدادات…")}
+          className="w-full rounded-2xl border bg-card ps-9 pe-3 py-2.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        />
+      </div>
+      {items.length === 0 ? (
+        <p className="text-sm text-muted-foreground py-6 text-center">{t("لا إعداد بهذا الاسم")}</p>
+      ) : (
+        <ul className="rounded-3xl border bg-card divide-y overflow-hidden nx-shadow-soft">
+          {items.map((p) => (
+            <li key={p.id}>
+              <button
+                onClick={() => onOpen(p.id)}
+                className="w-full flex items-center gap-3 px-4 py-3.5 text-start hover:bg-accent/60 transition-colors"
+              >
+                <span className="w-10 h-10 rounded-2xl bg-primary/12 text-primary grid place-items-center shrink-0">
+                  <p.icon className="w-5 h-5" />
+                </span>
+                <span className="flex-1 min-w-0">
+                  <span className="block font-semibold text-sm">{t(p.title)}</span>
+                  <span className="block text-xs text-muted-foreground truncate">{t(p.desc)}</span>
+                </span>
+                <ChevronLeft className="w-4 h-4 opacity-50 ltr:rotate-180" />
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </>
+  )
+}
+
+function SettingsPageHeader({ page, onBack }: { page: SettingsPageId; onBack: () => void }) {
+  const { t } = useI18n()
+  const p = SETTINGS_PAGES.find((x) => x.id === page) ?? SETTINGS_PAGES[0]
+  return (
+    <div>
+      <button onClick={onBack} className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground mb-2">
+        <ChevronRight className="w-4 h-4 ltr:rotate-180" /> {t("الإعدادات")}
+      </button>
+      <div className="flex items-center gap-3">
+        <span className="w-11 h-11 rounded-2xl bg-primary/12 text-primary grid place-items-center shrink-0">
+          <p.icon className="w-5 h-5" />
+        </span>
+        <div>
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight">{t(p.title)}</h1>
+          <p className="text-sm text-muted-foreground">{t(p.desc)}</p>
+        </div>
+      </div>
+    </div>
   )
 }
