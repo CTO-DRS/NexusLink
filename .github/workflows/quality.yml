@@ -73,6 +73,9 @@ jobs:
       - name: Unified phone E2E (agent channels, opaque security, rejoin)
         run: bun scripts/unified-phone-e2e.mjs
 
+      - name: HW stream protocol verify (fault injection, UDP loopback)
+        run: cargo run --quiet --manifest-path scripts/hw-stream-verify/Cargo.toml
+
       - name: Windows — no console windows from subprocesses (winproc::cmd)
         run: node scripts/win-console-check.mjs
 

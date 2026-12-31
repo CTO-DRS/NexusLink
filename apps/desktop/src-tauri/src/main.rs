@@ -27,6 +27,7 @@ mod idle;
 mod gyro;
 mod gyro_core;
 // الجولة 4 (عقد §18) — NexusLive: مستقبل UDP للإدخال الحي (loopback حصرًا)
+mod hw_stream;
 mod live;
 // FA-harden (عقد §16) — قفل التطبيق: PIN + Windows Hello / Touch ID (بند 1)
 mod lock;
@@ -123,6 +124,8 @@ fn main() {
             media::set_app(handle.clone());
             // الجولة 4 (عقد §18) — NexusLive: مستقبل UDP الحي على loopback
             live::spawn(handle.clone());
+            // بث عتادي §47 — إيقاف افتراضي، NEXUS_HW_STREAM=1 فقط
+            hw_stream::spawn();
             // -----------------------------------------------------------------
             // FA-harden (عقد §16):
             //  بند 6 — سحب سياسات المخزن المشترك كل 10ث (نفس SQLite)
@@ -184,6 +187,7 @@ fn main() {
             media::media_kind_stop,
             media::media_status,
             live::live_state,
+            hw_stream::hw_stream_state,
             vdisplay::vdisplay_status,
             vdisplay::vdisplay_enable,
             vdisplay::vdisplay_disable,
