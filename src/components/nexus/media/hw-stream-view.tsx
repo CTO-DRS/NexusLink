@@ -7,11 +7,13 @@
 // لا يمس بث WebRTC الحالي. أبعاد الترميز من أول إطار إعدادات/مفتاحي
 // عبر وصف Annex B — WebCodecs يقبل avc1/hevc بصيغة annexb في Chromium.
 import { useEffect, useRef, useState } from "react"
-import { MonitorPlay } from "lucide-react"
+import { MonitorPlay, Volume2, VolumeX } from "lucide-react"
+import { HwAudioSync, HW_AUDIO_CHANNELS, HW_AUDIO_SAMPLE_RATE } from "@/lib/nexus/hw-audio-core"
 import { Badge } from "@/components/ui/badge"
 
 type HwFrame = {
   codec: number; flags: number; frameId: number; ptsUs: number; dataB64: string
+  port?: number; window?: boolean
 }
 type HwState = {
   enabled: boolean; keyInstalled: boolean; frames: number
@@ -36,6 +38,12 @@ export function HwStreamView() {
     () => typeof window !== "undefined" && "VideoDecoder" in window,
   )
   const [shown, setShown] = useState(0)
+  const [audioOn, setAudioOn] = useState(false)
+  const [muted, setMuted] = useState(true)
+  const [audioStats, setAudioStats] = useState("")
+  const syncRef = useRef(new HwAudioSync())
+  const audioCtxRef = useRef<AudioContext | null>(null)
+  const audioDecRef = useRef<AudioDecoder | null>(null)
 
   useEffect(() => {
     const tauri = (window as unknown as {
@@ -61,8 +69,58 @@ export function HwStreamView() {
     if (supported && tauri.event?.listen) {
       void tauri.event.listen<HwFrame>("hw-stream-frame", (e) => {
         const f = e.payload
-        if (f.flags & FLAG_AUDIO) return // الصوت مسار لاحق موثق في العقد
+        if (f.flags & FLAG_AUDIO) {
+          // صوت المرآة فقط؛ نوافذ التطبيقات بلا صوت في §48.
+          if (f.window) return
+          const sync = syncRef.current
+          const ctx = audioCtxRef.current
+          if (!sync.enabled || sync.muted || !ctx) {
+            sync.plan(f.ptsUs, ctx?.currentTime ?? 0, 1024 / HW_AUDIO_SAMPLE_RATE)
+            return
+          }
+          try {
+            if (!audioDecRef.current) {
+              audioDecRef.current = new AudioDecoder({
+                output: (ad) => {
+                  const dur = ad.numberOfFrames / ad.sampleRate
+                  const decision = sync.plan(ad.timestamp, ctx.currentTime, dur)
+                  if (decision.play) {
+                    const buf = ctx.createBuffer(
+                      ad.numberOfChannels, ad.numberOfFrames, ad.sampleRate)
+                    for (let ch = 0; ch < ad.numberOfChannels; ch++) {
+                      ad.copyTo(buf.getChannelData(ch),
+                        { planeIndex: ch, format: "f32-planar" })
+                    }
+                    const src = ctx.createBufferSource()
+                    src.buffer = buf
+                    src.connect(ctx.destination)
+                    src.start(decision.startAtSec)
+                  }
+                  ad.close()
+                  setAudioStats(
+                    `صوت مشغّل ${sync.played} · مسقط قديم ${sync.droppedStale}` +
+                    ` · طابور ${sync.droppedQueue} · إعادة تثبيت ${sync.resyncs}`)
+                },
+                error: () => { audioDecRef.current = null },
+              })
+              audioDecRef.current.configure({
+                codec: "mp4a.40.2",
+                sampleRate: HW_AUDIO_SAMPLE_RATE,
+                numberOfChannels: HW_AUDIO_CHANNELS,
+              })
+            }
+            if (audioDecRef.current.state === "configured") {
+              audioDecRef.current.decode(new EncodedAudioChunk({
+                type: "key", timestamp: f.ptsUs, data: b64ToBytes(f.dataB64),
+              }))
+            }
+          } catch { audioDecRef.current = null }
+          return
+        }
         const data = b64ToBytes(f.dataB64)
+        if (audioCtxRef.current) {
+          syncRef.current.noteVideo(f.ptsUs, audioCtxRef.current.currentTime)
+        }
         try {
           if (!decoder || configuredFor !== f.codec) {
             decoder?.close()
@@ -105,6 +163,8 @@ export function HwStreamView() {
       clearInterval(iv)
       unlisten?.()
       try { decoder?.close() } catch { /* مغلق */ }
+      try { audioDecRef.current?.close() } catch { /* مغلق */ }
+      void audioCtxRef.current?.close().catch(() => {})
     }
   }, [supported])
 
@@ -113,6 +173,27 @@ export function HwStreamView() {
       <div className="flex items-center gap-2">
         <MonitorPlay className="w-4 h-4 text-primary" />
         <span className="text-sm font-bold flex-1">بث الشاشة العتادي (تجريبي)</span>
+        <button
+          type="button"
+          className="flex items-center gap-1 text-xs rounded-lg border border-border px-2 py-1"
+          onClick={() => {
+            const sync = syncRef.current
+            if (!audioOn) {
+              // إيقاف افتراضي وكتم افتراضي: التفعيل ورفع الكتم فعلان صريحان.
+              if (!audioCtxRef.current) audioCtxRef.current = new AudioContext()
+              void audioCtxRef.current.resume()
+              sync.setEnabled(true)
+              setAudioOn(true)
+            } else {
+              const next = !muted
+              sync.setMuted(next)
+              setMuted(next)
+            }
+          }}
+        >
+          {audioOn && !muted ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />}
+          {!audioOn ? "تفعيل الصوت" : muted ? "رفع الكتم" : "كتم"}
+        </button>
         <Badge variant={state?.enabled ? "default" : "secondary"}>
           {state?.enabled ? "المستقبل يعمل" : "موقوف افتراضيًا"}
         </Badge>
@@ -129,6 +210,7 @@ export function HwStreamView() {
         {state
           ? `إطارات مفكوكة ${state.frames} · معروضة ${shown} · فشل فك ${state.decryptFailures} · بلا مفتاح ${state.noKey} · المفتاح ${state.keyInstalled ? "مثبت بالذاكرة" : "غير مثبت بعد"}`
           : "الحالة من تطبيق سطح المكتب فقط؛ التفعيل بـ NEXUS_HW_STREAM=1 حتى قياس جهاز حقيقي."}
+        {audioStats ? ` · ${audioStats}` : ""}
       </p>
     </div>
   )
