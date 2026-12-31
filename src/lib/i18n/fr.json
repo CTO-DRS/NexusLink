@@ -4063,5 +4063,8 @@
   "يُظهر الشاشات اليومية فقط ويخفي المتقدمة (الذكاء، الأدوات، الهاتف الافتراضي، التخزين) — لا يحذف أي ميزة": "Affiche les écrans du quotidien et masque les avancés (Intelligence, Outils, Téléphone virtuel, Stockage) — aucune fonction supprimée",
   "لا توجد عمليات نقل بعد": "Aucun transfert pour l'instant",
   "افتح «الملفات» وأرسل ملفًا إلى الهاتف، أو انقل ملفًا من الهاتف إلى الكمبيوتر": "Ouvrez Fichiers et envoyez un fichier au téléphone, ou rapatriez-en un sur le PC",
-  "فتح الملفات": "Ouvrir Fichiers"
+  "فتح الملفات": "Ouvrir Fichiers",
+  "مزامنة المجلد": "Synchroniser le dossier",
+  "تلقائي كل 5 دقائق": "Auto toutes les 5 min",
+  "اكتملت المزامنة": "Synchronisation terminée"
 }
