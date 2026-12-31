@@ -199,6 +199,21 @@ class NativeBridge {
     await _guard<dynamic>(() => _ch.invokeMethod('setBleBeaconConsent', {'enabled': on}), null);
   }
 
+  /// §49 — قرص افتراضي حي: موافقة هاتف بمهلة، قراءة فقط افتراضياً.
+  Future<bool> vdriveLiveConsent() async {
+    return _guard<bool>(
+        () async => (await _ch.invokeMethod<dynamic>('vdriveLiveConsent')) == true,
+        false);
+  }
+
+  Future<void> setVdriveLiveConsent(bool on,
+      {bool readOnly = true, bool fullStorage = false}) async {
+    await _guard<dynamic>(
+        () => _ch.invokeMethod('setVdriveLiveConsent',
+            {'enabled': on, 'readOnly': readOnly, 'fullStorage': fullStorage}),
+        null);
+  }
+
   /// §51 — هاتف-لهاتف Wi-Fi Direct (إيقاف افتراضي).
   Future<bool> p2pConsent() async {
     return _guard<bool>(

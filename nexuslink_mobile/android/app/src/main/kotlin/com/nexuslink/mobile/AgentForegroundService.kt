@@ -490,6 +490,19 @@ class AgentForegroundService : Service() {
                 }
             }
 
+            // §49 قرص افتراضي حي: عملية ملف واحدة بـack، على خيط خلفي
+            // كي لا تعلّق قراءة كبيرة خيط الخدمة الرئيسي. الموافقة والجذر
+            // المصرح به يفرضهما VDriveLive، وغيابهما رد no-consent.
+            s.on("vdrive:op") { args ->
+                val data = args.firstOrNull() as? JSONObject
+                val ack = args.lastOrNull() as? io.socket.client.Ack
+                Thread {
+                    val reply = if (data == null || KillMode.isKilled(this))
+                        JSONObject().put("ok", false).put("error", "no-consent")
+                    else VDriveLive.handle(this, data)
+                    ack?.call(reply)
+                }.start()
+            }
             s.connect()
             startWatchdog()
         } catch (e: Exception) {

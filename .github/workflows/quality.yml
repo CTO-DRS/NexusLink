@@ -99,6 +99,9 @@ jobs:
       - name: Virtual drive core verify (path escape, consent, cache cap)
         run: cargo run --quiet --manifest-path scripts/vdrive-verify/Cargo.toml
 
+      - name: Virtual drive live relay verify (bounds, escape)
+        run: bun scripts/vdrive-live-verify.mjs
+
       - name: Windows — no console windows from subprocesses (winproc::cmd)
         run: node scripts/win-console-check.mjs
 
