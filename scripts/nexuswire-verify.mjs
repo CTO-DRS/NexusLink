@@ -1,6 +1,6 @@
 #!/usr/bin/env bun
 // §52 NexusWire — تحقق محلي: نواة نقية + خادم حقيقي + معالجات مباشرة وهمية
-// guard/automation/comms/prod/media مسجلة في سجل المعالجات فلا قفزة socket.io داخلية؛
+// guard/automation/comms/prod/media/remote مسجلة في سجل المعالجات فلا قفزة socket.io داخلية؛
 // جسرا socket.io الوهميان يخدمان القناة الموحدة للمقارنة فقط.
 // مصافحة X25519 وتشفير وعبث وتكرار واستئناف وحدود، وقياس محلي
 // مقارنة بالقناة الموحدة socket.io (loopback، لا ادعاء جهاز).
@@ -18,7 +18,7 @@ import {
 import { CHANNELS } from "../src/lib/nexus/unified-channel-core.ts"
 import { BridgeHub, registerDirectHub } from "../src/lib/nexus/bridge-hub.ts"
 
-const NW_PORT = 31917, GUARD_PORT = 31906, AUTO_PORT = 31908, COMMS_PORT = 31903, PROD_PORT = 31907, MEDIA_PORT = 31905, UNIFIED_PORT = 31912
+const NW_PORT = 31917, GUARD_PORT = 31906, AUTO_PORT = 31908, COMMS_PORT = 31903, PROD_PORT = 31907, MEDIA_PORT = 31905, REMOTE_PORT = 31904, UNIFIED_PORT = 31912
 process.env.NEXUS_NEXUSWIRE = "1"
 process.env.NEXUS_NEXUSWIRE_PORT = String(NW_PORT)
 process.env.NEXUS_CHAN_PORT_GUARD = String(GUARD_PORT)
@@ -26,6 +26,8 @@ process.env.NEXUS_CHAN_PORT_AUTOMATION = String(AUTO_PORT)
 process.env.NEXUS_CHAN_PORT_COMMS = String(COMMS_PORT)
 process.env.NEXUS_CHAN_PORT_PROD = String(PROD_PORT)
 process.env.NEXUS_CHAN_PORT_MEDIA = String(MEDIA_PORT)
+process.env.NEXUS_CHAN_PORT_REMOTE = String(REMOTE_PORT)
+process.env.NEXUS_LIVE_PORT = "31910"
 process.env.NEXUS_UNIFIED_PORT = String(UNIFIED_PORT)
 
 let pass = 0, fail = 0
@@ -177,6 +179,21 @@ mediaBridge.on("connection", (s) => {
 await new Promise((r) => mediaHttp.listen(MEDIA_PORT, "127.0.0.1", r))
 const { ensureMediaBridge } = await import("../src/lib/nexus/media-bridge.ts")
 ensureMediaBridge()
+
+// ── جسر remote وهمي للقناة الموحدة + معالجات remote الحقيقية مباشرة ──
+// ensureRemoteBridge يسجل مركزه في BridgeHub؛ منفذه socket.io ‏3004
+// يبقى عاملًا، وNexusWire يصل المعالجات بلا قفزة داخلية.
+let remoteSocketIoConns = 0
+const remoteHttp = createServer()
+const remoteBridge = new Server(remoteHttp, { path: "/" })
+remoteBridge.on("connection", (s) => {
+  remoteSocketIoConns++
+  s.emit("rc:hello", { at: Date.now() })
+  s.on("rc:ping", (d) => s.emit("rc:pong", { t: d?.t ?? Date.now() }))
+})
+await new Promise((r) => remoteHttp.listen(REMOTE_PORT, "127.0.0.1", r))
+const { ensureRemoteBridge } = await import("../src/lib/nexus/remote-bridge.ts")
+ensureRemoteBridge()
 
 const { ensureNexusWire } = await import("../src/lib/nexus/nexuswire-server.ts")
 const { ensureUnifiedChannel } = await import("../src/lib/nexus/unified-channel.ts")
@@ -624,6 +641,71 @@ console.log(`قياس media محلي loopback ${N} ping متسلسلة: NexusWir
   `(${(mediaUniMs / N).toFixed(3)}ms/رسالة) — محلي فقط، لا ادعاء جهاز أو شبكة`)
 check("قياس مقارنة media اكتمل بالمسارين", mediaNwMs > 0 && mediaUniMs > 0)
 
+
+// ── remote عبر NexusWire: معالجات حقيقية، بوابة طاقة، حافظة موجهة، عبث ──
+const REMOTE_ID = nwChannelByName("remote").id
+const rm = new Client()
+await rm.connect()
+await rm.join("remote")
+check("انضمام remote عبر NexusWire وrc:hello من المركز المباشر",
+  rm.joined === true && rm.msgs.some((m) => m.event === "rc:hello"))
+rm.emit("rc:ping", [{ t: 7 }], undefined, REMOTE_ID)
+await rm.until(() => rm.msgs.some((m) => m.event === "rc:pong" && m.args[0]?.t === 7))
+check("rc:ping عبر المباشر يرد rc:pong", true)
+rm.emit("rc:power", [{ action: "shutdown" }], undefined, REMOTE_ID)
+await rm.until(() => rm.msgs.some((m) => m.event === "rc:rejected" && m.args[0]?.ev === "rc:power"))
+check("rc:power من مصدر غير موثوق عبر المباشر يُرفض F1 لا يُرحّل", true)
+rm.emit("desktop:register", [{ name: "NEXUS-PC" }], undefined, REMOTE_ID)
+await wait(150)
+rm.emit("desktop:clipboard", [{ text: "نص-حافظة-موجهة", at: Date.now() }], undefined, REMOTE_ID)
+await rm.until(() => rm.msgs.some((m) => m.event === "desktop:clipboard" && m.args[0]?.text === "نص-حافظة-موجهة"))
+check("desktop:clipboard يصل جمهور الحافظة الموجّه في المركز المباشر F9", true)
+const pongBefore = rm.msgs.filter((m) => m.event === "rc:pong").length
+const rmTampered = Buffer.from(rm.seal(NW_TYPE.msg, REMOTE_ID, 0, 999, 0,
+  nwEncodeMsg("rc:ping", [{ t: 999 }])))
+rmTampered[rmTampered.length - 1] ^= 0xff
+rm.ws.send(rmTampered)
+await wait(250)
+check("حمولة remote معبث بها لا تصل المعالجات",
+  rm.msgs.filter((m) => m.event === "rc:pong").length === pongBefore)
+check("remote مباشر: لا اتصال socket.io داخلي قبل قياس القناة الموحدة",
+  remoteSocketIoConns === 0)
+
+// قياس remote: 200 rc:ping متسلسلة بانتظار pong، NexusWire مقابل الموحدة
+async function benchRemoteNexusWire(n) {
+  let seen = rm.msgs.filter((m) => m.event === "rc:pong").length
+  const t0 = performance.now()
+  for (let i = 0; i < n; i++) {
+    rm.emit("rc:ping", [{ t: i }], undefined, REMOTE_ID)
+    await rm.until(() => rm.msgs.filter((m) => m.event === "rc:pong").length > seen)
+    seen++
+  }
+  return performance.now() - t0
+}
+async function benchRemoteUnified(n) {
+  const s = io(`http://127.0.0.1:${UNIFIED_PORT}`, { path: "/", transports: ["websocket"] })
+  await new Promise((res) => s.on("connect", res))
+  await new Promise((res) => s.emit("chan:join", { channel: "remote" }, res))
+  let seen = 0, wake = null
+  s.on("chan:msg", (m) => { if (m.event === "rc:pong") { seen++; wake?.() } })
+  const t0 = performance.now()
+  for (let i = 0; i < n; i++) {
+    const before = seen
+    s.emit("chan:msg", { channel: "remote", event: "rc:ping", args: [{ t: i }] })
+    while (seen <= before) await new Promise((res) => { wake = res })
+  }
+  const ms = performance.now() - t0
+  s.disconnect()
+  return ms
+}
+const remoteNwMs = await benchRemoteNexusWire(N)
+const remoteUniMs = await benchRemoteUnified(N)
+console.log(`قياس remote محلي loopback ${N} ping متسلسلة: NexusWire ‏${remoteNwMs.toFixed(1)}ms ` +
+  `(${(remoteNwMs / N).toFixed(3)}ms/رسالة) مقابل قناة موحدة socket.io ‏${remoteUniMs.toFixed(1)}ms ` +
+  `(${(remoteUniMs / N).toFixed(3)}ms/رسالة) — محلي فقط، لا ادعاء جهاز أو شبكة`)
+check("قياس مقارنة remote اكتمل بالمسارين", remoteNwMs > 0 && remoteUniMs > 0)
+
+rm.ws.close(); remoteBridge.close(); remoteHttp.close()
 md.ws.close(); mediaBridge.close(); mediaHttp.close()
 pd.ws.close(); prodBridge.close(); prodHttp.close()
 cm.ws.close(); commsBridge.close(); commsHttp.close(); c.ws.close(); a.ws.close(); bridge.close(); bridgeHttp.close(); autoBridge.close(); autoHttp.close()
