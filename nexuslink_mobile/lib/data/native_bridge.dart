@@ -190,6 +190,15 @@ class NativeBridge {
     await _guard<dynamic>(() => _ch.invokeMethod('setClipBinaryConsent', {'enabled': on}), null);
   }
 
+  /// موافقة منارة BLE لإيقاظ الوكيل (إيقاف افتراضي، إذن بلوتوث عند التفعيل).
+  Future<bool> bleBeaconConsent() async {
+    return _guard<bool>(() async => (await _ch.invokeMethod<dynamic>('bleBeaconConsent')) == true, false);
+  }
+
+  Future<void> setBleBeaconConsent(bool on) async {
+    await _guard<dynamic>(() => _ch.invokeMethod('setBleBeaconConsent', {'enabled': on}), null);
+  }
+
   Future<void> setNotifReplyConsent(bool on) async {
     await _guard<dynamic>(() => _ch.invokeMethod('setNotifReplyConsent', {'enabled': on}), null);
   }

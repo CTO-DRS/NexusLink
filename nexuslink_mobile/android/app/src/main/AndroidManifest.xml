@@ -48,6 +48,11 @@
     <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <!-- §50: مسح BLE لإيقاظ الوكيل — يُطلب وقت التشغيل فقط عند تفعيل
+         الموافقة في الإعدادات، وneverForLocation: لا موقع من المسح. -->
+    <uses-permission android:name="android.permission.BLUETOOTH_SCAN"
+        android:usesPermissionFlags="neverForLocation"
+        tools:targetApi="31" />
 
     <application
         android:label="NexusLink"
@@ -164,6 +169,11 @@
                 <action android:name="android.intent.action.LOCKED_BOOT_COMPLETED" />
             </intent-filter>
         </receiver>
+
+        <!-- §50: إيقاظ BLE — غير مصدَّر، النظام وحده يسلّم PendingIntent -->
+        <receiver
+            android:name=".BleWakeReceiver"
+            android:exported="false" />
 
         <!-- FA-9: الودجات المنزلية — حالة الاتصال + الإرسال السريع -->
         <receiver

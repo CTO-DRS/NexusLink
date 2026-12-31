@@ -550,6 +550,16 @@ class MainActivity : FlutterFragmentActivity() {
                     ClipBinary.setEnabled(this, call.argument<Boolean>("enabled") == true)
                     result.success(true)
                 }
+                "bleBeaconConsent" -> result.success(BleBeacon.enabled(this))
+                "setBleBeaconConsent" -> {
+                    val on = call.argument<Boolean>("enabled") == true
+                    if (on && !BleBeacon.hasScanPermission(this) &&
+                        android.os.Build.VERSION.SDK_INT >= 31) {
+                        requestPermissions(arrayOf(Manifest.permission.BLUETOOTH_SCAN), 5011)
+                    }
+                    BleBeacon.setEnabled(this, on)
+                    result.success(BleBeacon.enabled(this))
+                }
                 "notifReplyConsent" -> result.success(NotifReplyRegistry.enabled(this))
                 "setNotifReplyConsent" -> {
                     NotifReplyRegistry.setEnabled(this, call.argument<Boolean>("enabled") == true)
