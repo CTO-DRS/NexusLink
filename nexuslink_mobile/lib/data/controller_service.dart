@@ -5,6 +5,7 @@ import 'package:sensors_plus/sensors_plus.dart';
 import 'package:socket_io_client/socket_io_client.dart' as sio;
 
 import '../core/protocol.dart';
+import 'clipboard_guard.dart';
 import 'live_channel.dart';
 
 /// طور الجسر — مرآة لسلوك media_service.
@@ -342,6 +343,9 @@ class ControllerService {
 
   // الحافظة الموحدة
   String? _lastPhoneClip; // آخر قيمة حافظة هاتف شوهدت
+
+  Future<String?> _readPhoneClipboard() =>
+      ClipboardGuard.readTextIfNotSensitive();
 
   void _patch(RcUiState Function(RcUiState) fn) {
     _cur = fn(_cur);
@@ -689,11 +693,8 @@ class ControllerService {
     if (sk == null || !sk.connected) return;
     var text = explicit;
     if (text == null || text.isEmpty) {
-      try {
-        text = await Clipboard.getData(Clipboard.kTextPlain).then((v) => v?.text);
-      } catch (_) {
-        return;
-      }
+      // قراءة محروسة: الموسوم حساساً لا يُدفع حتى يدوياً.
+      text = await _readPhoneClipboard();
     }
     if (text == null || text.isEmpty) return;
     _lastPhoneClip = text;
@@ -805,7 +806,7 @@ class ControllerService {
   Future<void> _checkClipboard() async {
     if (!_ready) return;
     try {
-      final text = await Clipboard.getData(Clipboard.kTextPlain).then((v) => v?.text);
+      final text = await _readPhoneClipboard();
       if (text == null || text.isEmpty) return;
       if (text == _lastPhoneClip) return;
       _lastPhoneClip = text;

@@ -250,6 +250,11 @@ class MainActivity : FlutterFragmentActivity() {
                     result.success(true)
                 }
 
+                // حافظة الهاتف إن لم تكن موسومة حساسة — الوصف يُفحص قبل
+                // المحتوى في الطبقة الأصلية، فلا يصل الحساس إلى Dart أصلاً.
+                "readClipboardTextIfNotSensitive" ->
+                    result.success(ClipboardSensitivity.readTextIfNotSensitive(this))
+
                 "setUiAlive" -> {
                     AgentForegroundService.uiAlive = call.argument<Boolean>("alive") ?: false
                     result.success(true)
