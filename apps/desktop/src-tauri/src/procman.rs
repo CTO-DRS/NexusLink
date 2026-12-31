@@ -616,6 +616,9 @@ pub fn start(app: AppHandle) {
             // G2 — الحزمة المكتبية بلا بيانات عرض وهمية أبدًا (أجهزة/جهات اتصال مزروعة):
             // قائمة الأجهزة تبدأ فارغة وتمتلئ بالاقتران الحقيقي حصرًا
             ("NEXUSLINK_DEMO".into(), "0".into()),
+            // جسور الوقت الحقيقي (3004..3009) تُقلع مع الخادم — وكيل الهاتف يتصل فورًا
+            // بعد الاقتران بلا انتظار فتح الواجهة (src/instrumentation.ts)
+            ("NEXUSLINK_EAGER_BRIDGES".into(), "1".into()),
             // FA-harden (G-26) — قاعدة SQLite قابلة للكتابة لكل جهاز (عقد §16)
             ("DATABASE_URL".into(), db_url),
             // G-30 — جذر بيانات قابل للكتابة (nexus-storage/desktop-ui.json)
