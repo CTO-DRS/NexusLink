@@ -1,12 +1,13 @@
 "use client"
 // NexusLink — اتصال القناة الموحدة مع جسر Nexus Protocol + إجراءات الطرف المرسل
 import { channelSocket, type ChannelSocket } from "./unified-socket"
+import { nexusWireChannelSocket, nexusWireEnabled } from "./nexuswire-socket"
 
 let socket: ChannelSocket | null = null
 
 export function getCommsSocket(): ChannelSocket {
   if (!socket) {
-    socket = channelSocket("comms")
+    socket = nexusWireEnabled("comms") ? nexusWireChannelSocket("comms") : channelSocket("comms")
   }
   return socket
 }
