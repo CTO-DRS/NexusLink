@@ -82,6 +82,9 @@ jobs:
       - name: HW stream protocol verify (fault injection, UDP loopback)
         run: cargo run --quiet --manifest-path scripts/hw-stream-verify/Cargo.toml
 
+      - name: Virtual drive core verify (path escape, consent, cache cap)
+        run: cargo run --quiet --manifest-path scripts/vdrive-verify/Cargo.toml
+
       - name: Windows — no console windows from subprocesses (winproc::cmd)
         run: node scripts/win-console-check.mjs
 

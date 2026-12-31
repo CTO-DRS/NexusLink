@@ -6,6 +6,11 @@ authors = ["DRS"]
 edition = "2021"
 rust-version = "1.77"
 
+[features]
+# قرص افتراضي §49 — محولات اختيارية صريحة: السائق الخارجي تثبيت نظام
+vdrive-fuse = ["dep:fuser"]
+vdrive-winfsp = ["dep:winfsp"]
+
 [build-dependencies]
 tauri-build = { version = "2", features = [] }
 
@@ -113,6 +118,7 @@ block2 = "0.6"
 #   + GetLastInputInfo (كشف الخمول) — نفس نسخة windows 0.58 التي
 #   تعتمدها windows-capture (ترجمة مشتركة لا مضاعفة)
 [target.'cfg(windows)'.dependencies]
+winfsp = { version = "0.12", optional = true }
 cpal = "0.18"
 tauri-winrt-notification = "0.8"
 winreg = "0.56"
@@ -130,3 +136,7 @@ opt-level = "s"
 lto = "thin"
 strip = true
 codegen-units = 1
+
+# قرص افتراضي §49 — FUSE على Linux/macOS (يتطلب fuse3/macFUSE مثبّتًا)
+[target.'cfg(unix)'.dependencies]
+fuser = { version = "0.15", optional = true }

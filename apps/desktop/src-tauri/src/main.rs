@@ -49,6 +49,8 @@ mod updater;
 // الجولة 4 مرحلة ① (عقد §19) — الشاشة الثانية: النواة النقية + طبقة المنصات
 mod vdisplay;
 mod vdisplay_core;
+mod vdrive;
+mod vdrive_core;
 mod winproc;
 
 use tauri::{Manager, RunEvent, WindowEvent};
@@ -197,6 +199,11 @@ fn main() {
             tablet::tablet_config_set,
             gyro::gyro_config,
             gyro::gyro_config_set,
+            vdrive::vdrive_state,
+            vdrive::vdrive_consent,
+            vdrive::vdrive_revoke,
+            vdrive::vdrive_mount,
+            vdrive::vdrive_unmount,
         ])
         .on_window_event(|window, event| match event {
             // إغلاق → إخفاء إلى الـ Tray (قابل للتعطيل من قائمة الـ Tray)
