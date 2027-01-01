@@ -176,7 +176,8 @@ function ToastCard({
   const [dragX, setDragX] = React.useState(0);
   const startRef = React.useRef<{ x: number; y: number } | null>(null);
   const remainingRef = React.useRef(item.duration ?? 4000);
-  const startedRef = React.useRef(Date.now());
+  const [mountedAt] = React.useState(() => Date.now()); // مهيئ كسول: نقي في الرندر
+  const startedRef = React.useRef(mountedAt);
 
   React.useEffect(() => {
     remainingRef.current = item.duration ?? 4000;

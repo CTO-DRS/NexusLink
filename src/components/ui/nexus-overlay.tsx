@@ -16,6 +16,22 @@ import {
 export type OverlaySide = TooltipSide;
 export type OverlayAlign = "start" | "center" | "end";
 
+/** mergeRefs كهُك: يمرر المراجع إلى هُك لا إلى دالة أثناء الرندر (قاعدة refs)، والاستدعاء عند الالتزام فقط. */
+export function useMergedRef<T>(
+  a: React.Ref<T> | undefined,
+  b: React.Ref<T> | undefined,
+): (node: T | null) => void {
+  return React.useCallback(
+    (node: T | null) => {
+      for (const r of [a, b]) {
+        if (typeof r === "function") (r as (n: T | null) => void)(node);
+        else if (r && typeof r === "object") (r as { current: T | null }).current = node;
+      }
+    },
+    [a, b],
+  );
+}
+
 export function mergeRefs<T>(
   ...refs: Array<React.Ref<T> | undefined>
 ): (node: T | null) => void {
@@ -152,10 +168,8 @@ export function useAnchoredPlacement(options: {
   ]);
 
   React.useLayoutEffect(() => {
-    if (!open) {
-      setPlacement(null);
-      return;
-    }
+    // مغلق: لا setState متزامن هنا — القيمة المعادة null عند الإغلاق، وأول قياس يسبق الرسم
+    if (!open) return;
     measure();
     window.addEventListener("scroll", measure, true);
     window.addEventListener("resize", measure);
@@ -165,7 +179,7 @@ export function useAnchoredPlacement(options: {
     };
   }, [open, measure]);
 
-  return placement;
+  return open ? placement : null;
 }
 
 export function overlayStyle(
@@ -196,7 +210,10 @@ export function useOutsideDismiss(options: {
 }): void {
   const { open, insideSelector, triggerRef, onOutside } = options;
   const handlers = React.useRef(options);
-  handlers.current = options;
+  // latest-ref بعد الالتزام لا أثناء الرندر
+  React.useLayoutEffect(() => {
+    handlers.current = options;
+  });
 
   React.useEffect(() => {
     if (!open) return;

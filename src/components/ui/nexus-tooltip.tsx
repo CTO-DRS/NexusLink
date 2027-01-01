@@ -81,6 +81,7 @@ export function TooltipRoot({
   children?: React.ReactNode;
 }) {
   const provider = React.useContext(ProviderContext);
+  const { lastClosedAt: lastClosedRef } = provider;
   const [uncontrolled, setUncontrolled] = React.useState(defaultOpen);
   const open = controlled ?? uncontrolled;
   const [instant, setInstant] = React.useState(false);
@@ -93,10 +94,10 @@ export function TooltipRoot({
     (next: boolean, isInstant: boolean) => {
       if (controlled === undefined) setUncontrolled(next);
       if (next) setInstant(isInstant);
-      else provider.lastClosedAt.current = Date.now();
+      else lastClosedRef.current = Date.now();
       onOpenChange?.(next);
     },
-    [controlled, onOpenChange, provider],
+    [controlled, onOpenChange, lastClosedRef],
   );
 
   const clearTimers = () => {
@@ -166,8 +167,9 @@ export function TooltipTriggerPrimitive({
   ...props
 }: TooltipTriggerProps) {
   const ctx = useTooltip("TooltipTrigger");
+  const { triggerRef } = ctx;
   const setRef = (node: HTMLElement | null) => {
-    ctx.triggerRef.current = node;
+    triggerRef.current = node;
     if (typeof ref === "function") (ref as (n: HTMLElement | null) => void)(node);
     else if (ref && typeof ref === "object") {
       (ref as { current: HTMLElement | null }).current = node;
@@ -267,10 +269,8 @@ export function TooltipContentPrimitive({
   }, [ctx.triggerRef, side, sideOffset, align, collisionPadding]);
 
   React.useLayoutEffect(() => {
-    if (!ctx.open) {
-      setPlacement(null);
-      return;
-    }
+    // مغلق: لا تصفير هنا — المكوّن يرجع null، وأول قياس عند الفتح يسبق الرسم (layout effect)
+    if (!ctx.open) return;
     measure();
     window.addEventListener("scroll", measure, true);
     window.addEventListener("resize", measure);

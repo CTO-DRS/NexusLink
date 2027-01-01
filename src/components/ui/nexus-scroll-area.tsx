@@ -200,11 +200,12 @@ export function ScrollAreaScrollbar({
         (ctx.type === "scroll" && ctx.scrolling)));
   const trackRef = React.useRef<HTMLDivElement | null>(null);
   const dragRef = React.useRef(false);
+  const { viewportRef } = ctx;
 
   const scrollToPointer = React.useCallback(
     (clientX: number, clientY: number) => {
       const track = trackRef.current;
-      const viewport = ctx.viewportRef.current;
+      const viewport = viewportRef.current;
       if (!track || !viewport) return;
       const rect = track.getBoundingClientRect();
       const ratio =
@@ -222,7 +223,7 @@ export function ScrollAreaScrollbar({
         viewport.scrollLeft = rtl ? -offset : offset;
       }
     },
-    [ctx.viewportRef, ctx.dir, orientation, m.viewport, m.content],
+    [viewportRef, ctx.dir, orientation, m.viewport, m.content],
   );
 
   if (!visible) return null;

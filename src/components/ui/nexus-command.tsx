@@ -83,7 +83,7 @@ export function CommandPrimitive({
     () => new Map(),
   );
   const [groups, setGroups] = React.useState<Set<string>>(() => new Set());
-  const [selectedId, setSelectedIdState] = React.useState<string | null>(null);
+  const [rawSelectedId, setSelectedIdState] = React.useState<string | null>(null);
   const baseId = React.useId().replace(/[^a-zA-Z0-9]/g, "");
   const listId = `nexus-command-list-${baseId}`;
   const inputId = `nexus-command-input-${baseId}`;
@@ -127,25 +127,19 @@ export function CommandPrimitive({
     [items, onValueChange],
   );
 
-  // Controlled value names the selected item by its value.
-  React.useEffect(() => {
-    if (value === undefined) return;
-    const match = selectable.find(
-      (i) => normalizeSearchText(i.value) === normalizeSearchText(value),
-    );
-    if (match && match.id !== selectedId) setSelectedIdState(match.id);
-  }, [value, selectable, selectedId]);
-
-  // Keep selection on a visible item; first match wins after typing.
-  React.useEffect(() => {
-    if (!selectable.length) {
-      if (selectedId !== null) setSelectedIdState(null);
-      return;
+  // الاختيار مشتق أثناء الرندر لا مزامنة بـ setState داخل effect (set-state-in-effect):
+  // القيمة المتحكَّم بها تسمّي العنصر، وإلا يبقى الاختيار على عنصر ظاهر، وأول تطابق يفوز بعد الكتابة.
+  const selectedId: string | null = (() => {
+    if (value !== undefined) {
+      const match = selectable.find(
+        (i) => normalizeSearchText(i.value) === normalizeSearchText(value),
+      );
+      if (match) return match.id;
     }
-    if (!selectedId || !selectable.some((i) => i.id === selectedId)) {
-      setSelectedIdState(selectable[0].id);
-    }
-  }, [selectable, selectedId]);
+    if (!selectable.length) return null;
+    if (rawSelectedId && selectable.some((i) => i.id === rawSelectedId)) return rawSelectedId;
+    return selectable[0].id;
+  })();
 
   React.useEffect(() => {
     if (!selectedId) return;

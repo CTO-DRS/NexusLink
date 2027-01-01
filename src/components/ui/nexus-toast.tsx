@@ -93,10 +93,11 @@ export const ToastViewportPrimitive = React.forwardRef<
   ref,
 ) {
   const provider = React.useContext(ToastProviderContext);
+  const { viewportRef } = provider;
   return (
     <ol
       ref={(node) => {
-        provider.viewportRef.current = node;
+        viewportRef.current = node;
         if (typeof ref === "function") ref(node);
         else if (ref && typeof ref === "object") ref.current = node;
       }}

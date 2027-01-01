@@ -180,17 +180,16 @@ export class StoreEngine {
 
   delegate(model: string) {
     const d = this.d
-    const self = this
-    const one = (args: Row = {}) => self.rows(model, { ...args, take: 1 })[0] ?? null
+    const one = (args: Row = {}) => this.rows(model, { ...args, take: 1 })[0] ?? null
     return {
       findUnique: async (args: Row) => one(args),
       findFirst: async (args: Row = {}) => one(args),
-      findMany: async (args: Row = {}) => self.rows(model, args),
-      create: async (args: Row) => self.shape(model, self.doInsert(model, args.data as Row), args),
-      createMany: async (args: Row) => self.tx(() => {
+      findMany: async (args: Row = {}) => this.rows(model, args),
+      create: async (args: Row) => this.shape(model, this.doInsert(model, args.data as Row), args),
+      createMany: async (args: Row) => this.tx(() => {
         let count = 0
         for (const data of args.data as Row[]) {
-          try { self.doInsert(model, data); count++ }
+          try { this.doInsert(model, data); count++ }
           catch (e) { if (!args.skipDuplicates) throw e }
         }
         return { count }
@@ -199,41 +198,41 @@ export class StoreEngine {
         const found = one({ where: args.where })
         if (!found) throw new Error(`store: ${model} record to update not found`)
         const w = whereSql(model, args.where as Row)
-        const u = self.updateData(model, args.data as Row)
+        const u = this.updateData(model, args.data as Row)
         if (u.sets.length) d.run(`UPDATE ${q(model)} SET ${u.sets.join(", ")} WHERE ${w.sql}`, [...u.params, ...w.params])
         return one({ where: args.where, select: args.select, include: args.include })
       },
       updateMany: async (args: Row) => {
         const w = whereSql(model, args.where as Row | undefined)
-        const u = self.updateData(model, args.data as Row)
+        const u = this.updateData(model, args.data as Row)
         if (!u.sets.length) return { count: 0 }
         const r = d.run(`UPDATE ${q(model)} SET ${u.sets.join(", ")}${w.sql ? ` WHERE ${w.sql}` : ""}`,
           [...u.params, ...w.params])
         return { count: r.changes }
       },
-      upsert: async (args: Row) => self.tx(() => {
+      upsert: async (args: Row) => this.tx(() => {
         const found = one({ where: args.where })
         if (found) {
           const w = whereSql(model, args.where as Row)
-          const u = self.updateData(model, (args.update as Row) ?? {})
+          const u = this.updateData(model, (args.update as Row) ?? {})
           if (u.sets.length) d.run(`UPDATE ${q(model)} SET ${u.sets.join(", ")} WHERE ${w.sql}`, [...u.params, ...w.params])
-        } else self.doInsert(model, args.create as Row)
+        } else this.doInsert(model, args.create as Row)
         return one({ where: args.where, select: args.select, include: args.include })
       }),
       delete: async (args: Row) => {
         const found = one({ where: args.where })
         if (!found) throw new Error(`store: ${model} record to delete not found`)
-        return self.tx(() => {
-          self.cascade(model, [found])
+        return this.tx(() => {
+          this.cascade(model, [found])
           const w = whereSql(model, args.where as Row)
           d.run(`DELETE FROM ${q(model)} WHERE ${w.sql}`, w.params)
           return found
         })
       },
-      deleteMany: async (args: Row = {}) => self.tx(() => {
+      deleteMany: async (args: Row = {}) => this.tx(() => {
         const w = whereSql(model, args.where as Row | undefined)
         const victims = d.all(`SELECT * FROM ${q(model)}${w.sql ? ` WHERE ${w.sql}` : ""}`, w.params)
-        self.cascade(model, victims)
+        this.cascade(model, victims)
         const r = d.run(`DELETE FROM ${q(model)}${w.sql ? ` WHERE ${w.sql}` : ""}`, w.params)
         return { count: r.changes }
       }),
