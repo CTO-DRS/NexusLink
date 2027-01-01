@@ -105,6 +105,8 @@ jobs:
         run: bash core/rust/nexus-core/jni-test/run.sh
       - name: nexus-core (Rust/JNI) ↔ TS NexusWire server interop (D3-1 phase 4a)
         run: bun scripts/nexus-core-interop.mjs
+      - name: Owned NexusWire server (Rust) vs official TS SDK client (D3-1 phase 4b)
+        run: bun scripts/nexuswire-rs-verify.mjs
 
       - name: Core boots without Next (§53)
         run: bun scripts/core-decouple-verify.mjs
