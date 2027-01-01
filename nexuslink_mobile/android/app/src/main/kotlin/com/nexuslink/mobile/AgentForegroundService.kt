@@ -287,6 +287,7 @@ class AgentForegroundService : Service() {
             connectMedia()
             connectSec()
             connectComms()
+            connectCoreWire()
         }
 
         // إعادة البدء إن قتلها النظام
@@ -646,6 +647,20 @@ class AgentForegroundService : Service() {
     // ------------------------------------------------------------------
     // §45 جسر الاتصالات 3003 — مرآة الإشعارات (هاتف → كمبيوتر)
     // ------------------------------------------------------------------
+
+    // D3-1 المرحلة ٤أ: رابط NexusWire فوق nexus-core بجانب socket.io — إيقاف افتراضي مزدوج
+    @Volatile private var coreWire: NexusWireLink? = null
+
+    private fun connectCoreWire() {
+        if (!NexusWireLink.enabled(this) || mode != "gateway") return
+        coreWire?.close()
+        val link = NexusWireLink(host, port, pairToken, onState = { st ->
+            android.util.Log.i("NexusWireLink", "حالة الرابط: $st")
+            if (st == "connected") coreWire?.join("guard")
+        })
+        coreWire = link
+        link.connect()
+    }
 
     private fun connectComms() {
         val commsPort = AgentBridge.COMMS_PORT
@@ -1639,6 +1654,7 @@ class AgentForegroundService : Service() {
         stopTimers()
         watchdogRun?.let { main.removeCallbacks(it) }
         watchdogRun = null
+        coreWire?.close(); coreWire = null
         try {
             FindMyPhone.shutdown(this)
             setBabyWake(false)

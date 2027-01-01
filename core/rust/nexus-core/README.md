@@ -24,3 +24,8 @@ cargo test --manifest-path core/rust/nexus-core/Cargo.toml
 - `android.yml` يبني `libnexus_core.so` لـ arm64-v8a/armeabi-v7a/x86_64 بـ cargo-ndk ويضعها في jniLibs.
 - `jni-test/run.sh`: اختبار JNI حقيقي على JVM المضيف بنفس رموز أندرويد (12 فحصًا: مصافحة، إرسال/استقبال، مكرر، عبث ثلاثي = إغلاق، استئناف، مقابض خاطئة بلا انهيار).
 - لم يُختبر على جهاز أندرويد حقيقي بعد.
+
+## التشغيل البيني (المرحلة ٤أ)
+
+- `scripts/nexus-core-interop.mjs`: يقلع خادم NexusWire الحقيقي (TypeScript) ويشغّل عميل JVM فوق `libnexus_core` بنفس رموز أندرويد: مصافحة، join، حدث من الخادم، emit مع `$ack`، ورفض العبث. ناجح بالكامل، وفي بوابة الجودة.
+- `NexusWireLink.kt`: الرابط نفسه في وكيل أندرويد (OkHttp ينقل البايتات، Rust ينفذ البروتوكول)، يعمل بجانب socket.io خلف مفتاح `nexusCoreWire` (مطفأ افتراضيًا).

@@ -103,6 +103,8 @@ jobs:
         run: cargo test --quiet --manifest-path core/rust/nexus-core/Cargo.toml
       - name: nexus-core JNI round-trip on host JVM (D3-1 phase 3)
         run: bash core/rust/nexus-core/jni-test/run.sh
+      - name: nexus-core (Rust/JNI) ↔ TS NexusWire server interop (D3-1 phase 4a)
+        run: bun scripts/nexus-core-interop.mjs
 
       - name: Core boots without Next (§53)
         run: bun scripts/core-decouple-verify.mjs

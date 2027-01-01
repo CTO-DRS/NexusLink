@@ -41,6 +41,8 @@ object NexusCoreNative {
     /** يستهلك المصافحة دائمًا. يرجع مقبض الجلسة أو 0. */
     @JvmStatic external fun establish(h: Long, peerPub: ByteArray, peerNonce: ByteArray, isClient: Boolean, session: ByteArray): Long
     @JvmStatic external fun send(s: Long, type: Int, channel: Int, flags: Int, ack: Int, plaintext: ByteArray): ByteArray?
+    /** إطار تحكم مختوم بلا رقم (join/leave/ack/ping). */
+    @JvmStatic external fun sendControl(s: Long, type: Int, channel: Int, ack: Int, plaintext: ByteArray): ByteArray?
     @JvmStatic external fun receive(s: Long, raw: ByteArray): ByteArray?
     @JvmStatic external fun noteAckSent(s: Long, channel: Int, seq: Int)
     @JvmStatic external fun resumeProof(s: Long, nonce: ByteArray): ByteArray?
