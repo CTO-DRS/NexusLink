@@ -201,4 +201,5 @@ function ensureUpgradeSchema(): Promise<void> {
 // الويب يفتح المسارات عند الطلب — الضمان قبل أول قراءة/كتابة إعدادات.
 export const dbReady = ensureUpgradeSchema()
 
-if (process.env.NODE_ENV !== 'production') globalForStore.store = db
+// §62: لا تُحفظ الوكيلة نفسها في globalForStore — كانت realDb()
+// تعيد الوكيلة فيتكرر get حتى RangeError خارج الإنتاج.

@@ -165,8 +165,12 @@ async function main() {
     case "measure": {
       // المختبر يعمل بـbun (يستورد خادم §52)؛ غيابه خطأ صريح لا بديل صامت
       const { spawn } = await import("node:child_process")
+      const { fileURLToPath } = await import("node:url")
       const fwd = [sub, ...rest].filter(Boolean)
-      const child = spawn("bun", ["lab/run.mjs", ...fwd], { stdio: "inherit" })
+      // §62: مسار مطلق من موقع CLI نفسه — نسبي كان ينفّذ lab/run.mjs
+      // من مجلد العمل الحالي ولو كان مجلدًا مُنزّلًا غير موثوق.
+      const labRun = fileURLToPath(new URL("../lab/run.mjs", import.meta.url))
+      const child = spawn("bun", [labRun, ...fwd], { stdio: "inherit" })
       const code = await new Promise((resolve) => {
         child.on("error", () => resolve(null))
         child.on("close", resolve)

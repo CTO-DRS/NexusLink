@@ -155,14 +155,26 @@ export class NexusWireClient {
         if (!body?.session || !body?.pub || !body?.nonce) {
           welcomeError = "welcome ناقص"; return
         }
-        this.sessionHex = body.session
-        this.sessionId = Buffer.from(body.session, "hex")
-        const serverKey = createPublicKey({ key: { kty: "OKP", crv: "X25519",
-          x: Buffer.from(body.pub, "base64").toString("base64url") }, format: "jwk" })
-        const shared = diffieHellman({ privateKey: pair.privateKey, publicKey: serverKey })
-        this.key = Buffer.from(hkdfSync("sha256", shared,
-          Buffer.concat([nonce, Buffer.from(body.nonce, "base64")]),
-          "nexuswire-v1", 32))
+        // §62: welcome مشوّه من خادم مزيف كان يرمي غير ملتقط ويقتل
+        // العملية — أطوال تُفحص والاشتقاق داخل try والسر يُصفَّر.
+        try {
+          const serverPub = Buffer.from(body.pub, "base64")
+          const serverNonce = Buffer.from(body.nonce, "base64")
+          const sid = Buffer.from(body.session, "hex")
+          if (serverPub.length !== 32 || serverNonce.length !== 16 || sid.length !== 8) {
+            welcomeError = "welcome بأطوال فاسدة"; return
+          }
+          const serverKey = createPublicKey({ key: { kty: "OKP", crv: "X25519",
+            x: serverPub.toString("base64url") }, format: "jwk" })
+          const shared = diffieHellman({ privateKey: pair.privateKey, publicKey: serverKey })
+          this.key = Buffer.from(hkdfSync("sha256", shared,
+            Buffer.concat([nonce, serverNonce]), "nexuswire-v1", 32))
+          shared.fill(0)
+          this.sessionHex = body.session
+          this.sessionId = sid
+        } catch {
+          welcomeError = "welcome غير صالح"; return
+        }
         welcomed = true
         return
       }

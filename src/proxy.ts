@@ -42,10 +42,10 @@ function originAllowed(o: string): boolean {
   const m = host.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/)
   if (m) {
     const [a, b] = [Number(m[1]), Number(m[2])]
-    if (a === 10 || a === 192) return true
+    if (a === 10) return true
+    if (a === 192 && b === 168) return true // §62: لا أي 192.*
     if (a === 172 && b >= 16 && b <= 31) return true
   }
-  if (host.startsWith("::ffff:") || host.startsWith("[::ffff:")) return true // IPv4-mapped
   return false
 }
 

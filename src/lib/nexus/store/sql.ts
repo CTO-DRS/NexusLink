@@ -55,7 +55,7 @@ function fieldCond(m: ModelDef, name: string, val: unknown): Cond {
   const params: unknown[] = []
   for (const [op, v] of Object.entries(val as Row)) {
     if (v === undefined) continue
-    if (op in OPS) {
+    if (Object.hasOwn(OPS, op)) {
       if (v === null) parts.push(op === "equals" ? `${col} IS NULL` : `${col} IS NOT NULL`)
       else { parts.push(`${col} ${OPS[op]} ?`); params.push(encode(f, v)) }
     } else if (op === "not") {
@@ -75,7 +75,9 @@ function fieldCond(m: ModelDef, name: string, val: unknown): Cond {
       parts.push(`${col} LIKE ? ESCAPE '\\'`); params.push(pat)
     } else throw new Error(`store: unsupported operator ${op}`)
   }
-  return { sql: parts.length ? `(${parts.join(" AND ")})` : "1=1", params }
+  // §62: شرط فارغ كان يتحول 1=1 فيمسح deleteMany الجدول كله
+  if (!parts.length) throw new Error(`store: empty condition on ${name}`)
+  return { sql: `(${parts.join(" AND ")})`, params }
 }
 
 export function whereSql(model: string, where: Row | undefined): Cond {
@@ -88,6 +90,7 @@ export function whereSql(model: string, where: Row | undefined): Cond {
     if (k === "OR" || k === "AND") {
       const subs = (Array.isArray(v) ? v : [v]).map((w) => whereSql(model, w as Row))
       const live = subs.filter((s) => s.sql)
+      if (!live.length) throw new Error(`store: empty ${k} condition`)
       if (live.length) {
         parts.push(`(${live.map((s) => s.sql).join(k === "OR" ? " OR " : " AND ")})`)
         params.push(...live.flatMap((s) => s.params))

@@ -13,7 +13,7 @@ import { createServer, type IncomingMessage } from "http"
 import { createHash, createHmac, createCipheriv, createDecipheriv, diffieHellman, generateKeyPairSync, hkdfSync, randomBytes, timingSafeEqual, type KeyObject } from "crypto"
 import type { Socket } from "net"
 import { io as ioClient } from "socket.io-client"
-import { isLocalSocket, realClientIp } from "./socket-security"
+import { isLocalSocket, originAllowed, realClientIp } from "./socket-security"
 import { channelByName, channelPort } from "./unified-channel-core"
 import { joinPolicyError } from "./unified-channel"
 import { directHubFor } from "./bridge-hub"
@@ -167,6 +167,10 @@ export function ensureNexusWire() {
   })
 
   httpServer.on("upgrade", (req: IncomingMessage, ws: Socket) => {
+    // §62: نفس حارس Origin في جسور socket.io — بدونه صفحة عامة
+    // تفتح WebSocket إلى loopback/البوابة وتقود القنوات. الأصلي
+    // بلا Origin يمر كما في الجسور، والواجهة من أصل خاص تمر.
+    if (!originAllowed(req.headers.origin)) { ws.destroy(); return }
     const key = req.headers["sec-websocket-key"]
     if (typeof key !== "string" || !key) { ws.destroy(); return }
     const accept = createHash("sha1").update(key + WS_GUID).digest("base64")
@@ -188,7 +192,13 @@ export function ensureNexusWire() {
     const sendError = (s: Session, channelId: number, error: string) =>
       sendSealed(s, NW_TYPE.error, channelId, 0, 0, 0, nwEncodeJson({ error }))
 
+    // §62: دوّار join/leave يفتح اتصال جسر داخليًا كل مرة بلا حد —
+    // دلو انضمام لكل اتصال (30 اندفاعًا، 2/ثانية) فوق حاجة الواجهة.
+    const joinBucket = new NwRateBucket(2, 30)
     const joinChannel = (s: Session, name: string) => {
+      if (!s.joined.has(name) && !joinBucket.take()) {
+        return sendError(s, NW_CONTROL, "rate-limited")
+      }
       const def = nwChannelByName(name)
       const bridge = channelByName(name)
       if (!def || !bridge) return sendError(s, NW_CONTROL, "unknown-channel")
@@ -272,6 +282,9 @@ export function ensureNexusWire() {
             ws.end(); return
           }
           session = old
+          // §62: الاتصال القديم يُغلق — بقاؤه حيًا يعني جلستين
+          // بمعالجين على مفتاح واحد بعد الاستئناف.
+          if (session.ws && session.ws !== ws) session.ws.destroy()
           session.ws = ws
           session.clientIp = clientIp
           session.local = local
@@ -288,15 +301,25 @@ export function ensureNexusWire() {
           for (const frame of session.core.unackedFor(ackMap)) wsSend(ws, frame)
           return
         }
+        // §62: سقف جلسات — hello بلا سقف يملأ الذاكرة بجلسات لا تنتهي
+        // إلا بإغلاق الاتصال. 256 جلسة فوق حاجة واجهة وهاتف بكثير.
+        if (sessions.size >= 256) { ws.destroy(); return }
         const pair = generateKeyPairSync("x25519")
         const pubRaw = (pair.publicKey.export({ format: "jwk" }) as { x: string }).x
-        const clientKey: KeyObject = (awaitImport(pub))
-        const shared = diffieHellman({ privateKey: pair.privateKey, publicKey: clientKey })
+        let shared: Buffer
+        try {
+          // مفتاح منخفض الرتبة (أصفار) يرمي في الاشتقاق — كان
+          // استثناء غير ملتقط في معالج data يُسقط العملية كلها.
+          shared = diffieHellman({ privateKey: pair.privateKey, publicKey: awaitImport(pub) })
+        } catch { ws.destroy(); return }
+        if (shared.every((b) => b === 0)) { ws.destroy(); return }
         const serverNonce = randomBytes(16)
         const sessionId = randomBytes(8)
+        const derived = deriveKey(shared, nonce, serverNonce)
+        shared.fill(0)
         session = {
           core: new NwSessionCore(sessionId),
-          key: deriveKey(shared, nonce, serverNonce),
+          key: derived,
           joined: new Map(), ws, clientIp, local,
           expiresAt: Date.now() + NW_RESUME_TTL_MS, tamper: 0,
         }

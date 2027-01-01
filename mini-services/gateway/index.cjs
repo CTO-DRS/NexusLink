@@ -443,10 +443,11 @@ function pairGateRaw(req, socket, reqUrl) {
 
 /** نظافة §37: إسقاط بارامتر pair قبل التحويل للأعلى — الرمز لا يغادر البوابة */
 function stripPair(u) {
-  if (!u || u.indexOf("pair=") === -1) return u
+  if (!u || !u.includes("?")) return u
   try {
     const o = new URL(u, "http://gw")
-    o.searchParams.delete("pair")
+    // §62: اسم مشفر (%70air) يفكّه searchParams فيُحذف أيضًا
+    for (const k of [...o.searchParams.keys()]) if (k === "pair") o.searchParams.delete(k)
     return `${o.pathname}${o.search || ""}`
   } catch { return u }
 }
@@ -530,7 +531,11 @@ function proxyHttp(req, res) {
   if (!policyBridgeGate(req, res, t)) return
   // SEC: تمرير IP العميل الحقيقي للجسور (يستبدل دائمًا — لا يُثق بترويسة عميل)
   const headers = hopByHop(req.headers)
-  headers["x-gw-client-ip"] = clientIp(req)
+  delete headers["x-pair-token"] // §62: الرمز لا يصل للخدمات الداخلية
+  // §62: زائر المرحّل يصل من مقبس loopback للنفق — بلا علامة كان
+  // يُعامل محليًا موثوقًا في الجسور وHTTP (pcOnly). قيمة حارسة غير
+  // loopback تجعله خارجيًا عند كل مستهلك x-gw-client-ip.
+  headers["x-gw-client-ip"] = relayed(req) ? "relay" : clientIp(req)
   // §41 — تحت TLS حصرًا: الحقيقة من البوابة لا من العميل (تُستبدل أي قيمة واردة)
   if (TLS_MODE) headers["x-forwarded-proto"] = "https"
   const up = http.request(
@@ -561,7 +566,7 @@ function proxyUpgrade(req, socket, head) {
   }
   const port = t ?? REST_PORT
   // §38/§40 — حظر جسور عن الخارج حصرًا (WS نفس الحسم — برد خام)
-  if (t && !isLoopbackIp(clientIp(req))) {
+  if (t && (!isLoopbackIp(clientIp(req)) || relayed(req))) {
     const policy = loadPolicy()
     const blocked = effectiveBlockedBridges(policy)
     if (blocked.includes(t)) {
@@ -575,11 +580,12 @@ function proxyUpgrade(req, socket, head) {
       const k = req.rawHeaders[i]
       // SEC: استبدال أي x-gw-client-ip وارد من العميل — البوابة مصدر الحقيقة
       if (k.toLowerCase() === "x-gw-client-ip") continue
+      if (k.toLowerCase() === "x-pair-token") continue // §62
       // §41: تحت TLS حصرًا — استبدال أي x-forwarded-proto وارد من العميل
       if (TLS_MODE && k.toLowerCase() === "x-forwarded-proto") continue
       raw += `${k}: ${req.rawHeaders[i + 1]}\r\n`
     }
-    raw += `x-gw-client-ip: ${clientIp(req)}\r\n`
+    raw += `x-gw-client-ip: ${relayed(req) ? "relay" : clientIp(req)}\r\n`
     if (TLS_MODE) raw += "x-forwarded-proto: https\r\n"
     raw += "\r\n"
     up.write(raw)

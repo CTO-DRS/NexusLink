@@ -211,8 +211,11 @@ export class NwSessionCore {
   /** سجّل إطارًا صادرًا قابلًا لإعادة الإرسال عند الاستئناف */
   trackOutbound(channelId: number, seq: number, frame: Uint8Array) {
     this.replay.push({ channelId, seq, frame })
-    if (this.replay.length > NW_REPLAY_CAP) {
-      this.replay.splice(0, this.replay.length - NW_REPLAY_CAP)
+    // §62: سقف بايت لا عدد فقط — 256 إطارًا × 4.5MB نحو 1.15GB
+    let bytes = this.replay.reduce((n, r) => n + r.frame.length, 0)
+    while (this.replay.length > NW_REPLAY_CAP || bytes > 16 * 1024 * 1024) {
+      bytes -= this.replay[0].frame.length
+      this.replay.shift()
       this.replaysDropped++
     }
   }
