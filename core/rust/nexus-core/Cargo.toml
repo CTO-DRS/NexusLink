@@ -1,0 +1,27 @@
+[package]
+name = "nexus-core"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.77"
+description = "NexusLink owned core: NexusWire v1 protocol (frames, handshake, sealing, resume, reliability) — D3-1"
+license = "LicenseRef-NexusLink-Proprietary"
+publish = false
+
+[lib]
+crate-type = ["rlib", "cdylib", "staticlib"]
+
+[dependencies]
+# بدائيات قياسية مدققة (RustCrypto/dalek، بلا C) — الملكية في البروتوكول لا اختراع التشفير
+x25519-dalek = { version = "2", features = ["static_secrets"] }
+hkdf = "0.12"
+sha2 = "0.10"
+hmac = "0.12"
+aes-gcm = "0.10"
+rand_core = { version = "0.6", features = ["getrandom"] }
+subtle = "2"
+zeroize = "1"
+serde_json = "1"
+
+[dev-dependencies]
+serde = { version = "1", features = ["derive"] }
+hex = "0.4"
