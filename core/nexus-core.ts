@@ -8,6 +8,7 @@
 import { createServer } from "http"
 import { bootCore, coreStatus } from "../src/lib/nexus/core-server"
 import { handleCoreApiNode, coreApiRouteCount } from "../src/lib/nexus/core-api"
+import { handleUiRequest, uiServerEnabled } from "../src/lib/nexus/ui-server"
 
 const PORT = Number(process.env.NEXUS_CORE_PORT) || 3018
 
@@ -20,6 +21,8 @@ console.log(
 const health = createServer(async (req, res) => {
   // مسارات API فوق القلب §53 — المعالجات نفسها التي يعيد Next تصديرها
   if (await handleCoreApiNode(req, res)) return
+  // §59 خادم واجهة خاص خلف إيقاف افتراضي؛ Next يبقى عاملًا بدونه
+  if (uiServerEnabled() && handleUiRequest(req, res)) return
   if (req.url === "/health" || req.url === "/status") {
     res.writeHead(200, { "content-type": "application/json" })
     res.end(JSON.stringify({ ok: failed.length === 0, ...coreStatus() }))

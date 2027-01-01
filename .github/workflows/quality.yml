@@ -117,6 +117,9 @@ jobs:
       - name: socket.io reduction (§58 unified direct relay, rollback)
         run: bun scripts/socketio-reduce-verify.mjs
 
+      - name: Owned UI server (§59 static build over core, default off)
+        run: bun scripts/ui-server-verify.mjs
+
       - name: Virtual drive core verify (path escape, consent, cache cap)
         run: cargo run --quiet --manifest-path scripts/vdrive-verify/Cargo.toml
 
