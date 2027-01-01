@@ -511,7 +511,7 @@ export function ensureRemoteBridge() {
         if (!mid) return
         const ev = String(data?.ev ?? "").slice(0, 32)
         const mt = Number(data?.mt) || 0
-        hub?.emit("rc:ack", { mid, mt, ev, at: Date.now() })
+        H.emit("rc:ack", { mid, mt, ev, at: Date.now() })
       })
 
       // -----------------------------------------------------------------

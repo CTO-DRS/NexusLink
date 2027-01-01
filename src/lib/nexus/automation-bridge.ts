@@ -193,7 +193,7 @@ async function fireRule(rule: AutoRule, detail: string, manual: boolean, reason?
       const full = `الفرض اللحظي: ${v.reason} — لم يُنفّذ الفعل (عقد §35.ب — القاعدة محفوظة لا محذوفة)`
       pushLog({ ruleId: live.id, ruleName: live.name, at: now, ok: false, detail: full, manual })
       let clients = 0
-      try { clients = io?.engine?.clientsCount ?? 0 } catch { clients = 0 }
+      try { clients = hub?.size ?? 0 } catch { clients = 0 }
       const fireEntry: AutoFireEntry = {
         id: uid(), ruleId: live.id, ruleName: live.name, at: now, ok: false, detail: full, manual,
         seenAt: clients > 0 ? now : null,
@@ -220,7 +220,7 @@ async function fireRule(rule: AutoRule, detail: string, manual: boolean, reason?
   // ترسيخ الإطلاق نفسه (§26.ح): البث الحي لواجهة متصلة يعدّه رؤية عند التسليم
   // (clientsCount > 0)، وإلا يبقى «غير مرئي» بانتظار ملخص العودة عند الاتصال التالي.
   let clients = 0
-  try { clients = io?.engine?.clientsCount ?? 0 } catch { clients = 0 }
+  try { clients = hub?.size ?? 0 } catch { clients = 0 }
   const fireEntry: AutoFireEntry = {
     id: uid(), ruleId: live.id, ruleName: live.name, at: now, ok: res.ok, detail: full, manual,
     seenAt: clients > 0 ? now : null,

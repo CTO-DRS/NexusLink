@@ -688,7 +688,6 @@ export interface NexusToastItem {
   title?: unknown;
   description?: unknown;
   duration?: number;
-  [key: string]: unknown;
 }
 
 /** Default lifetimes: loading stays until replaced or dismissed. */

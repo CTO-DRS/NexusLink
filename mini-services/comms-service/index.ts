@@ -131,7 +131,7 @@ async function startMdns() {
 
 httpServer.listen(PORT, process.env.BRIDGE_HOST || "127.0.0.1", () => {
   console.log(`NexusLink Comms Bridge (virtual phone) on port ${PORT}`)
-  scheduleAuto()
+  core.scheduleAuto()
   void startMdns()
 })
 

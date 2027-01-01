@@ -71,7 +71,7 @@ function useCheckedState(
 
 export interface TogglePrimitiveProps extends Omit<
   React.ButtonHTMLAttributes<HTMLButtonElement>,
-  "onChange" | "value" | "defaultValue"
+  "onChange" | "value" | "defaultValue" | "checked" | "defaultChecked"
 > {
   checked?: CheckedState;
   defaultChecked?: CheckedState;

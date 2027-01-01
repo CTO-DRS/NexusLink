@@ -79,7 +79,7 @@ export function nexusWireChannelSocket(channel: NexusWireChannel): ChannelSocket
     const header = nwHeader(type as never, def.id, flags | NW_FLAG_ENCRYPTED,
       seq, ack, core!.sessionId, iv.length + plain.length + 16)
     const ct = new Uint8Array(await crypto.subtle.encrypt(
-      { name: "AES-GCM", iv, additionalData: header }, key!, plain))
+      { name: "AES-GCM", iv: iv as BufferSource, additionalData: header as BufferSource }, key!, plain as BufferSource))
     const out = new Uint8Array(header.length + iv.length + ct.length)
     out.set(header); out.set(iv, header.length); out.set(ct, header.length + iv.length)
     return out
@@ -141,7 +141,7 @@ export function nexusWireChannelSocket(channel: NexusWireChannel): ChannelSocket
       rawKey = new Uint8Array(await crypto.subtle.deriveBits(
         { name: "HKDF", hash: "SHA-256", salt, info: new TextEncoder().encode("nexuswire-v1") },
         hkdfKey, 256))
-      key = await crypto.subtle.importKey("raw", rawKey, "AES-GCM", false, ["encrypt", "decrypt"])
+      key = await crypto.subtle.importKey("raw", rawKey as BufferSource, "AES-GCM", false, ["encrypt", "decrypt"])
       core = new NwSessionCore(Uint8Array.from(
         sessionHex.match(/../g)!.map((h) => parseInt(h, 16))))
       sendSealed(NW_TYPE.join, 0, 0, 0, nwEncodeJson({ channel }))
@@ -159,9 +159,9 @@ export function nexusWireChannelSocket(channel: NexusWireChannel): ChannelSocket
     try {
       plain = new Uint8Array(await crypto.subtle.decrypt(
         {
-          name: "AES-GCM", iv: peek.payload.subarray(0, 12),
-          additionalData: raw.subarray(0, NW_HEADER_BYTES),
-        }, key, peek.payload.subarray(12)))
+          name: "AES-GCM", iv: peek.payload.subarray(0, 12) as BufferSource,
+          additionalData: raw.subarray(0, NW_HEADER_BYTES) as BufferSource,
+        }, key, peek.payload.subarray(12) as BufferSource))
     } catch {
       return // عبث: إسقاط صامت، الخادم يعدّ عنده
     }
@@ -218,11 +218,11 @@ export function nexusWireChannelSocket(channel: NexusWireChannel): ChannelSocket
       const hello: Record<string, unknown> = { pub: b64(pub), nonce: b64(nonce) }
       if (core && rawKey) {
         const hmacKey = await crypto.subtle.importKey(
-          "raw", rawKey, { name: "HMAC", hash: "SHA-256" }, false, ["sign"])
+          "raw", rawKey as BufferSource, { name: "HMAC", hash: "SHA-256" }, false, ["sign"])
         const sessionHex = [...core.sessionId].map((b) => b.toString(16).padStart(2, "0")).join("")
         const proofInput = new Uint8Array([
           ...new TextEncoder().encode(`resume:${sessionHex}:`), ...nonce])
-        const proof = new Uint8Array(await crypto.subtle.sign("HMAC", hmacKey, proofInput))
+        const proof = new Uint8Array(await crypto.subtle.sign("HMAC", hmacKey, proofInput as BufferSource))
         const ack: Record<string, number> = {}
         for (const [ch, seq] of core.resumeState()) ack[String(ch)] = seq
         hello.resume = { session: sessionHex, proof: b64(proof), ack }
