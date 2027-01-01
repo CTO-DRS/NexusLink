@@ -158,3 +158,6 @@ jobs:
 
       - name: Adversarial audit fixes (§62 relay trust, origin, UI root, handshake)
         run: bun scripts/audit-fix-verify.mjs
+
+      - name: Audit remainder (§62 symlink, atomic store, API hold, shell allowlists)
+        run: bun scripts/audit-rest-verify.mjs

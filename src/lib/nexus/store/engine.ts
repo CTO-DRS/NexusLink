@@ -15,12 +15,48 @@ function cuid(): string {
 }
 
 export class StoreEngine {
+  private depth = 0
+  private queue: Promise<unknown> = Promise.resolve()
   constructor(private d: Driver) {}
 
+  // §62 بقايا: المعاملة المتزامنة الداخلية (createMany/upsert) بنقاط
+  // حفظ عند التداخل بدل BEGIN داخل BEGIN الذي يرمي، وتراجع جزئي
+  // لا يهدم معاملة خارجية قائمة.
   private tx<T>(fn: () => T): T {
+    if (this.depth > 0) {
+      const sp = `nx_sp_${this.depth}`
+      this.d.exec(`SAVEPOINT ${sp}`)
+      this.depth++
+      try { const r = fn(); this.d.exec(`RELEASE ${sp}`); return r }
+      catch (e) {
+        try { this.d.exec(`ROLLBACK TO ${sp}`); this.d.exec(`RELEASE ${sp}`) } catch { /* منتهية */ }
+        throw e
+      } finally { this.depth-- }
+    }
     this.d.exec("BEGIN IMMEDIATE")
+    this.depth++
     try { const r = fn(); this.d.exec("COMMIT"); return r }
     catch (e) { try { this.d.exec("ROLLBACK") } catch { /* منتهية */ } throw e }
+    finally { this.depth-- }
+  }
+
+  // معاملة $transaction غير المتزامنة: كانت تلتزم فور عودة الوعد
+  // قبل تنفيذ العمل، فلا ذرية. الآن تنتظر الاكتمال، وتتسلسل مع
+  // غيرها بطابور فلا تتداخل معاملتان على اتصال واحد، والمتداخلة
+  // داخلها تمر بنقاط الحفظ. صيغة المصفوفة مرفوضة صراحة: وعودها
+  // نُفذت عند إنشائها فادعاء ذريتها كاذب؛ صيغة الدالة هي العقد.
+  private async txAsync<T>(fn: () => Promise<T> | T): Promise<T> {
+    if (this.depth > 0) return fn()
+    const run = async (): Promise<T> => {
+      this.d.exec("BEGIN IMMEDIATE")
+      this.depth++
+      try { const r = await fn(); this.d.exec("COMMIT"); return r }
+      catch (e) { try { this.d.exec("ROLLBACK") } catch { /* منتهية */ } throw e }
+      finally { this.depth-- }
+    }
+    const p = this.queue.then(run, run)
+    this.queue = p.catch(() => undefined)
+    return p
   }
 
   private rows(model: string, args: Row = {}): Row[] {
@@ -283,8 +319,10 @@ export class StoreEngine {
     out.$queryRawUnsafe = async (sql: string, ...params: unknown[]) =>
       this.d.all(sql, params)
     out.$transaction = async (arg: unknown) => {
-      if (typeof arg === "function") return this.tx(() => (arg as (c: Row) => unknown)(out))
-      return Promise.all(arg as Promise<unknown>[])
+      if (typeof arg !== "function") {
+        throw new Error("store: $transaction array form is not atomic here; use the function form")
+      }
+      return this.txAsync(() => (arg as (c: Row) => Promise<unknown>)(out))
     }
     out.$disconnect = async () => this.d.close()
     return out
