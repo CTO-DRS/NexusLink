@@ -11,7 +11,8 @@
     "cli": "node cli/nexus.mjs",
     "lab": "bun lab/run.mjs",
     "db:ensure": "bun scripts/store-tool.mjs ensure",
-    "db:check": "bun scripts/store-tool.mjs check"
+    "db:check": "bun scripts/store-tool.mjs check",
+    "build:static": "node scripts/build-static.mjs"
   },
   "dependencies": {
     "@noble/curves": "1.8.2",

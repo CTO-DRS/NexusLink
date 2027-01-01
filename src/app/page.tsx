@@ -1,4 +1,5 @@
 import dynamic from "next/dynamic"
+import { HomeGate } from "./home-gate"
 
 /**
  * فصل مسار الجذر بعقد صريح:
@@ -20,6 +21,9 @@ export default async function Home({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>
 }) {
+  // §60: التصدير الثابت لا خادم صفحات فيه — الفصل في العميل بنفس العقد.
+  // وضع Next كما هو حرفيًا: فصل بالخادم بلا وميض.
+  if (process.env.NEXUS_STATIC_EXPORT === "1") return <HomeGate />
   const sp = await searchParams
   const appMode = "desktop" in sp || "app" in sp
   return appMode ? <NexusApp /> : <SiteHome />

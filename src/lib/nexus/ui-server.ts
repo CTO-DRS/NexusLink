@@ -59,6 +59,8 @@ export interface UiRoots {
   /** جذر التصدير الثابت out/ إن وجد، وإلا جذر المشروع */
   root: string
   staticDir: string
+  /** أصول .next عند غياب الأصل من التصدير — لا خلط إن وجد في out */
+  staticFallback: string
   publicDir: string
 }
 
@@ -66,7 +68,12 @@ export function uiRoots(cwd = process.cwd()): UiRoots {
   const out = join(cwd, "out")
   return {
     root: existsSync(join(out, "index.html")) ? out : cwd,
-    staticDir: join(cwd, ".next", "static"),
+    // أصول التصدير نفسه أولًا: .next قد يكون من بناء standalone أحدث
+    // أو أقدم، وخلطهما يكسر الصفحات بصمت.
+    staticDir: existsSync(join(out, "_next", "static"))
+      ? join(out, "_next", "static")
+      : join(cwd, ".next", "static"),
+    staticFallback: join(cwd, ".next", "static"),
     publicDir: join(cwd, "public"),
   }
 }
@@ -88,8 +95,11 @@ function isFile(p: string | null): p is string {
 /** يحل مسار طلب إلى ملف على القرص، أو null إن لم يوجد/هرب */
 export function resolveUiFile(roots: UiRoots, urlPath: string): string | null {
   if (urlPath.startsWith("/_next/static/")) {
-    const f = safeJoin(roots.staticDir, urlPath.slice("/_next/static".length))
-    return isFile(f) ? f : null
+    const rel = urlPath.slice("/_next/static".length)
+    const f = safeJoin(roots.staticDir, rel)
+    if (isFile(f)) return f
+    const fb = safeJoin(roots.staticFallback, rel)
+    return isFile(fb) ? fb : null
   }
   const inRoot = safeJoin(roots.root, urlPath)
   if (isFile(inRoot)) return inRoot
