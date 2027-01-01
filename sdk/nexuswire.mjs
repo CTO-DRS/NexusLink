@@ -54,12 +54,13 @@ function decode(raw) {
 }
 
 function encodeMsg(event, args) {
-  if (!event || event.length > 128 || event.startsWith("chan:") ||
+  const ev = Buffer.from(event || "", "utf8")
+  // NexusWire v1: حد 128 بايت UTF-8 (حقل u8)، لا 128 محرفًا
+  if (!event || ev.length > 128 || event.startsWith("chan:") ||
       event.startsWith("nw:") || event === "$ack")
     throw new NexusWireError(`nexuswire: bad event ${event}`)
   if (!Array.isArray(args) || args.length > 8)
     throw new NexusWireError("nexuswire: args must be an array of at most 8")
-  const ev = Buffer.from(event, "utf8")
   const body = Buffer.from(JSON.stringify(args), "utf8")
   return Buffer.concat([Buffer.from([ev.length]), ev, body])
 }

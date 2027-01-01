@@ -13,6 +13,6 @@
 | D2-1 | [D2-1-pre-rewrite-archive.md](D2-1-pre-rewrite-archive.md) | أرشيف pre-rewrite bundle: حفظ أم حذف؟ | حفظ خارج المستودع + بصمة SHA256 | مقترح |
 | D2-2 | [D2-2-m4-entry-point.md](D2-2-m4-entry-point.md) | بداية M4: MDM أم OEM أم SOC 2؟ | MDM أولًا | مقترح |
 | D2-3 | [D2-3-pairing-token-rotation.md](D2-3-pairing-token-rotation.md) | سياسة تدوير رموز الاقتران المؤسسية | مختلط حسب الفئة | مقترح |
-| D3-1 | [D3-1-nexus-core-rust.md](D3-1-nexus-core-rust.md) | نواة مملوكة واحدة: Rust أم إبقاء TS/Dart؟ | نواة Rust تدريجية خلف أعلام | مقترح |
+| D3-1 | [D3-1-nexus-core-rust.md](D3-1-nexus-core-rust.md) | نواة مملوكة واحدة: Rust أم إبقاء TS/Dart؟ | نواة Rust تدريجية خلف أعلام | مقبول |
 
 قاعدة عامة: المذكرات توثّق الواقع من الكود والسجلات حصرًا — لا تقديرات بلا مصدر.

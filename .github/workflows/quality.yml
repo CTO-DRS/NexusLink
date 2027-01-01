@@ -97,6 +97,8 @@ jobs:
         run: bun scripts/phone-to-phone-verify.mjs
       - name: NexusWire verify (§52 protocol, tamper/replay/resume, local benchmark)
         run: bun scripts/nexuswire-verify.mjs
+      - name: NexusWire v1 frozen vectors (D3-1 phase 1)
+        run: bun scripts/nexuswire-vectors.mjs
 
       - name: Core boots without Next (§53)
         run: bun scripts/core-decouple-verify.mjs
