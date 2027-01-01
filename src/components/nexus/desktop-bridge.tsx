@@ -32,7 +32,7 @@ import { getProdSocket } from "@/lib/prod-socket"
 import { channelSocket } from "@/lib/unified-socket"
 import { useProd } from "@/lib/prod-store"
 import { useNexus, type ShortcutAction, type ViewId } from "@/lib/store"
-import { tauriInvoke } from "@/lib/tauri"
+import { shellListen, tauriInvoke } from "@/lib/tauri"
 
 const DESKTOP_DEFAULTS: Partial<Record<ShortcutAction, string>> = {
   sendClipboard: "Ctrl+Shift+N",
@@ -307,16 +307,12 @@ export function DesktopBridge() {
     let unlisteners: Unlisten[] = []
     void (async () => {
       try {
-        const ev = (window as unknown as {
-          __TAURI__?: { event?: { listen?: <T>(n: string, f: (e: { payload: T }) => void) => Promise<() => void> } }
-        }).__TAURI__?.event
-        if (!ev?.listen) return
         // إنهاء من الشريط (قطع فوري) أو watchdog محلي → بلاغ الجسر للهاتف
-        const un1 = await ev.listen<{ active: boolean; reason?: string }>("desktop://input-session", (e) => {
+        const un1 = await shellListen<{ active: boolean; reason?: string }>("desktop://input-session", (e) => {
           if (!e.payload?.active) endSessionLocal("desktop-stop")
         })
         // أخطاء الحقن — على ماك تعني غالبًا صلاحية Accessibility غائبة
-        const un2 = await ev.listen<{ error: string }>("desktop://input-error", (e) => {
+        const un2 = await shellListen<{ error: string }>("desktop://input-error", (e) => {
           void tauriInvoke<{ granted: boolean; platform: string }>("input_permission")
             .then((p) => {
               if (!p.granted) setMacGuidance(true)
@@ -324,7 +320,7 @@ export function DesktopBridge() {
             })
             .catch(() => console.warn("[desktop-bridge] input error:", e.payload?.error))
         })
-        unlisteners = [un1, un2]
+        unlisteners = [un1, un2].filter((u): u is Unlisten => !!u)
       } catch {
         /* خارج Tauri — لا شيء */
       }
@@ -338,11 +334,8 @@ export function DesktopBridge() {
     let powerUn: Unlisten | null = null
     void (async () => {
       try {
-        const ev = (window as unknown as {
-          __TAURI__?: { event?: { listen?: <T>(n: string, f: (e: { payload: T }) => void) => Promise<() => void> } }
-        }).__TAURI__?.event
-        if (ev?.listen) {
-          const un = await ev.listen<{ power?: string }>("desktop://power", (e) => onPowerEvent(e.payload))
+        {
+          const un = await shellListen<{ power?: string }>("desktop://power", (e) => onPowerEvent(e.payload))
           powerUn = un
         }
       } catch {
@@ -384,12 +377,8 @@ export function DesktopBridge() {
     let mediaUnlisteners: Unlisten2[] = []
     void (async () => {
       try {
-        const ev = (window as unknown as {
-          __TAURI__?: { event?: { listen?: <T>(n: string, f: (e: { payload: T }) => void) => Promise<() => void> } }
-        }).__TAURI__?.event
-        if (!ev?.listen) return
         // حالة من محرك Rust (بدء/إيقاف/فشل) — تُدفع للمخزن وللجسر
-        const un = await ev.listen<{ screenOn?: boolean; vcamVideo?: boolean; vcamAudio?: boolean }>(
+        const un = await shellListen<{ screenOn?: boolean; vcamVideo?: boolean; vcamAudio?: boolean }>(
           "media://state",
           (e) => {
             onMediaState(e.payload)
@@ -401,7 +390,7 @@ export function DesktopBridge() {
             })
           },
         )
-        mediaUnlisteners = [un]
+        mediaUnlisteners = un ? [un] : []
       } catch {
         /* خارج Tauri */
       }
@@ -544,16 +533,12 @@ export function DesktopBridge() {
     let unVcam: Unlisten2 | null = null
     void (async () => {
       try {
-        const ev = (window as unknown as {
-          __TAURI__?: { event?: { listen?: <T>(n: string, f: (e: { payload: T }) => void) => Promise<() => void> } }
-        }).__TAURI__?.event
-        if (!ev?.listen) return
-        unVcam = await ev.listen<{ video: boolean; audio: boolean }>("media://vcam-start", (e) => {
+        unVcam = await shellListen<{ video: boolean; audio: boolean }>("media://vcam-start", (e) => {
           // تنقية محرك Rust نجحت → نطلب من الهاتف بدء البث (عقد §4.3)
           if (e.payload?.video) mediaSock.emit("cam:cmd", { action: "cam-start" })
           if (e.payload?.audio) mediaSock.emit("cam:cmd", { action: "mic-start" })
         })
-        mediaUnlisteners.push(unVcam)
+        if (unVcam) mediaUnlisteners.push(unVcam)
       } catch {
         /* خارج Tauri */
       }

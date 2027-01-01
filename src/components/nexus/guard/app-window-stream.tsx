@@ -6,6 +6,7 @@
 // ويأمر مستقبل Rust بتصفير مفتاح النافذة وإسقاط ما في الطريق.
 import { useEffect, useRef, useState } from "react"
 import { frameBelongsToWindow } from "@/lib/nexus/app-windows-core"
+import { isShell, shellListen } from "@/lib/tauri"
 
 type HwFrame = {
   port?: number; window?: boolean
@@ -31,17 +32,11 @@ export function AppWindowStream({ port }: { port: number }) {
   )
 
   useEffect(() => {
-    const tauri = (window as unknown as {
-      __TAURI__?: {
-        core?: { invoke?: (c: string, a?: Record<string, unknown>) => Promise<unknown> }
-        event?: { listen?: <T>(n: string, f: (e: { payload: T }) => void) => Promise<() => void> }
-      }
-    }).__TAURI__
-    if (!supported || !tauri?.event?.listen) return
+    if (!supported || !isShell()) return
     let decoder: VideoDecoder | null = null
     let configuredFor = 0
     let unlisten: (() => void) | undefined
-    void tauri.event.listen<HwFrame>("hw-stream-frame", (e) => {
+    void shellListen<HwFrame>("hw-stream-frame", (e) => {
       const f = e.payload
       if (!frameBelongsToWindow(f, { port })) return
       if (f.flags & FLAG_AUDIO) return
@@ -81,7 +76,7 @@ export function AppWindowStream({ port }: { port: number }) {
       } catch {
         decoder = null; configuredFor = 0
       }
-    }).then((u) => { unlisten = u })
+    }).then((u) => { unlisten = u ?? undefined })
     return () => {
       unlisten?.()
       try { decoder?.close() } catch { /* مغلق */ }

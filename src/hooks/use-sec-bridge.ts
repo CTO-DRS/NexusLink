@@ -5,6 +5,7 @@
 import { useEffect, useRef } from "react"
 import { toast } from "@/components/ui/sonner"
 import { getSecSocket } from "@/lib/sec-socket"
+import { shellInvoke } from "@/lib/tauri"
 import { useSec, type PermRow } from "@/lib/sec-store"
 import { useGuard } from "@/lib/guard-store"
 import { enqueueClipOutbox, flushClipOutbox } from "@/lib/nexus/clip-outbox" // M1.2 §28
@@ -103,17 +104,14 @@ async function deriveEpoch(myEph: Identity, peerEphB64: string, peerPubB64: stri
   if (S.role === "desktop") {
     const hw = deriveHwStreamKeys(raw)
     try {
-      const core = (window as unknown as {
-        __TAURI__?: { core?: { invoke?: (c: string, a?: Record<string, unknown>) => Promise<unknown> } }
-      }).__TAURI__?.core
-      await core?.invoke?.("hw_stream_set_key", {
+      await shellInvoke("hw_stream_set_key", {
         keyB64: toB64(hw.key), sessionIdB64: toB64(hw.sessionId),
       })
       // §48: مفتاح مشتق لكل منفذ نافذة (3013..3016) إلى خانته في
       // مستقبل Rust، ثم تصفير كل نسخة فور تسليمها.
       for (let port = 3013; port <= 3016; port++) {
         const wk = deriveHwStreamWindowKeys(raw, port)
-        await core?.invoke?.("hw_stream_set_key", {
+        await shellInvoke("hw_stream_set_key", {
           keyB64: toB64(wk.key), sessionIdB64: toB64(wk.sessionId),
           port, window: true,
         })

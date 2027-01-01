@@ -1,4 +1,5 @@
 import 'package:flutter/services.dart';
+import 'shell_gateway.dart';
 
 /// هوية الجهاز على الشبكة — تُقرأ من الطبقة الأصلية (Kotlin) عبر MethodChannel.
 /// المعرّف الثابت: Settings.Secure.ANDROID_ID (لا صلاحيات، ثابت لكل تطبيق/جهاز).
@@ -19,7 +20,7 @@ class DeviceIdentity {
     required this.battery,
   });
 
-  static const MethodChannel _ch = MethodChannel('nexuslink/agent');
+  static const MethodChannel _ch = ShellGateway.method;
 
   static Future<DeviceIdentity> load() async {
     try {

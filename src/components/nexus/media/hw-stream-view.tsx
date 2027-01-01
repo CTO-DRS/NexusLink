@@ -10,6 +10,7 @@ import { useEffect, useRef, useState } from "react"
 import { MonitorPlay, Volume2, VolumeX } from "lucide-react"
 import { HwAudioSync, HW_AUDIO_CHANNELS, HW_AUDIO_SAMPLE_RATE } from "@/lib/nexus/hw-audio-core"
 import { Badge } from "@/components/ui/badge"
+import { isShell, shellInvoke, shellListen } from "@/lib/tauri"
 
 type HwFrame = {
   codec: number; flags: number; frameId: number; ptsUs: number; dataB64: string
@@ -46,17 +47,11 @@ export function HwStreamView() {
   const audioDecRef = useRef<AudioDecoder | null>(null)
 
   useEffect(() => {
-    const tauri = (window as unknown as {
-      __TAURI__?: {
-        core?: { invoke?: (c: string) => Promise<unknown> }
-        event?: { listen?: <T>(n: string, f: (e: { payload: T }) => void) => Promise<() => void> }
-      }
-    }).__TAURI__
-    if (!tauri?.core?.invoke) return
+    if (!isShell()) return
     let alive = true
     const poll = async () => {
       try {
-        const s = (await tauri.core!.invoke!("hw_stream_state")) as HwState
+        const s = await shellInvoke<HwState>("hw_stream_state")
         if (alive) setState(s)
       } catch { /* خارج Tauri */ }
     }
@@ -66,8 +61,8 @@ export function HwStreamView() {
     let decoder: VideoDecoder | null = null
     let configuredFor = 0
     let unlisten: (() => void) | undefined
-    if (supported && tauri.event?.listen) {
-      void tauri.event.listen<HwFrame>("hw-stream-frame", (e) => {
+    if (supported) {
+      void shellListen<HwFrame>("hw-stream-frame", (e) => {
         const f = e.payload
         if (f.flags & FLAG_AUDIO) {
           // صوت المرآة فقط؛ نوافذ التطبيقات بلا صوت في §48.
@@ -156,7 +151,7 @@ export function HwStreamView() {
         } catch {
           decoder = null; configuredFor = 0
         }
-      }).then((u) => { unlisten = u })
+      }).then((u) => { unlisten = u ?? undefined })
     }
     return () => {
       alive = false

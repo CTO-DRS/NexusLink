@@ -13,6 +13,7 @@ import type { AppEntry } from "@/lib/guard-store"
 import { GuardCard } from "./guard-bits"
 import { allocateWindowPort } from "@/lib/nexus/app-windows-core"
 import { AppWindowStream } from "./app-window-stream"
+import { shellInvoke } from "@/lib/tauri"
 
 type Win = { id: string; pkg: string; name: string; port: number }
 
@@ -34,10 +35,7 @@ export function AppWindowsPanel({ apps }: { apps: AppEntry[] }) {
     setWins(wins.filter((x) => x.id !== w.id))
     cmdAppWindow("window-close", { id: w.id })
     // تنظيف مستقبل النافذة في Rust: إسقاط إطاراتها العابرة وتجميعها
-    const core = (window as unknown as {
-      __TAURI__?: { core?: { invoke?: (c: string, a?: Record<string, unknown>) => Promise<unknown> } }
-    }).__TAURI__?.core
-    void core?.invoke?.("hw_stream_close_window", { port: w.port }).catch(() => {})
+    void shellInvoke("hw_stream_close_window", { port: w.port }).catch(() => {})
   }
 
   return (

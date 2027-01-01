@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'shell_gateway.dart';
 
 import 'package:flutter/services.dart';
 
@@ -61,7 +62,7 @@ class PhonePhoto {
 /// جسر أندرويد الأصلي لنقل الملفات والمشاركة والصور.
 /// نفس القناة الموجودة "nexuslink/agent" — أساليب إضافية فوق أساليب الاتصال.
 class NativeBridge {
-  static const MethodChannel _ch = MethodChannel('nexuslink/agent');
+  static const MethodChannel _ch = ShellGateway.method;
 
   Future<T> _guard<T>(Future<T> Function() fn, T fallback) async {
     try {

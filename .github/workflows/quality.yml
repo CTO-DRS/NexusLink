@@ -152,3 +152,6 @@ jobs:
 
       - name: Static export over owned UI server (§60 five pages, desktop gate)
         run: bun run build:static && bun scripts/static-export-verify.mjs
+
+      - name: Shell contract (§61 Tauri/Flutter adapters, no leaks)
+        run: bun scripts/shell-decouple-verify.mjs

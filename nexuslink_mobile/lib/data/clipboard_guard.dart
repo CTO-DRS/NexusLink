@@ -1,4 +1,5 @@
 import 'package:flutter/services.dart';
+import 'shell_gateway.dart';
 
 /// قراءة حافظة الهاتف محروسة بحجب المحتوى الحساس.
 ///
@@ -8,7 +9,7 @@ import 'package:flutter/services.dart';
 /// فشل القناة = حجب، لا إرسال بلا فحص.
 /// حدّ صريح: العلامة تلميح من التطبيق المصدر، لا قفل.
 class ClipboardGuard {
-  static const MethodChannel _ch = MethodChannel('nexuslink/agent');
+  static const MethodChannel _ch = ShellGateway.method;
 
   static Future<String?> readTextIfNotSensitive() async {
     try {

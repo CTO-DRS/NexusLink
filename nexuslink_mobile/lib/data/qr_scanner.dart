@@ -1,4 +1,5 @@
 import 'package:flutter/services.dart';
+import 'shell_gateway.dart';
 
 /// G3 — مسح QR الاقتران محليًا بلا أي SDK سحابي.
 ///
@@ -8,7 +9,7 @@ import 'package:flutter/services.dart';
 /// بلا نماذج تُنزَّل، وبلا أي اتصال شبكي. الاستدعاء عبر القناة الموجودة
 /// "nexuslink/agent" (الأسلوب scanQr في MainActivity.kt).
 class QrScanner {
-  static const MethodChannel _ch = MethodChannel('nexuslink/agent');
+  static const MethodChannel _ch = ShellGateway.method;
 
   /// يفتح شاشة الكاميرا الأصلية ويعيد نص رمز QR، أو null عند الإلغاء/الفشل
   /// (رفض إذن الكاميرا، بيئة بلا أندرويد…).
