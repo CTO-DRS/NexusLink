@@ -161,3 +161,6 @@ jobs:
 
       - name: Audit remainder (§62 symlink, atomic store, API hold, shell allowlists)
         run: bun scripts/audit-rest-verify.mjs
+
+      - name: Release docs (§63 owned system, numbers and links)
+        run: bun scripts/release-docs-verify.mjs
