@@ -99,6 +99,8 @@ jobs:
         run: bun scripts/nexuswire-verify.mjs
       - name: NexusWire v1 frozen vectors (D3-1 phase 1)
         run: bun scripts/nexuswire-vectors.mjs
+      - name: nexus-core (Rust) matches NexusWire v1 vectors (D3-1 phase 2)
+        run: cargo test --quiet --manifest-path core/rust/nexus-core/Cargo.toml
 
       - name: Core boots without Next (§53)
         run: bun scripts/core-decouple-verify.mjs
