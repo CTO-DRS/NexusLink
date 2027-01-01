@@ -17,13 +17,15 @@ Developed by [CTO: DRS](https://cto-drs.com) · تطوير [CTO: DRS](https://ct
   <b>🎬 جولة فيديو في الواجهة (4:40) · UI walkthrough</b> — <a href="https://cto-drs.github.io/NexusLink/#video">▶ شاهدها على الموقع / Watch</a> · <a href="docs/media/NexusLink-Walkthrough.mp4">MP4</a>
 </p>
 
+> 🧩 **المنظومة المملوكة:** [docs/owned-system.md](docs/owned-system.md) — ما نملكه وما نستعيره وبوابات التفعيل، بلا ادعاء غير مقاس.
+>
 > 🧭 **خارطة الطريق:** [docs/ROADMAP-2027.md](docs/ROADMAP-2027.md) — من «منتج مكتمل محليًا» إلى الأقوى والأذكى عالميًا.
 
-> **Quick facts (باهتزاز واحد):** NexusLink · v0.1.1 · مجاني للاستخدام الشخصي ·
+> **Quick facts (باهتزاز واحد):** NexusLink · مصدر v0.1.2 (حزم منشورة v0.1.1) · مجاني للاستخدام الشخصي ·
 > Windows 10/11 · macOS 12+ · Linux x64 · Android 8+ (iOS: وسائط/ملفات/حافظة فقط — حد معلن) ·
 > ازدواجية ترخيص صادقة: نواة مملوكة + مجموعة مفتوحة MIT (انظر `LICENSE` و`docs/OPEN-COMPONENTS.md`) ·
 > لا سحابة · لا حسابات · لا تتبع · تشفير X25519 + AES-256-GCM من الطرف للطرف ·
-> 6 لغات (ar · en · fr · es · de · ru) · 2136 فحص E2E عبر 51 عقدًا موثقًا ·
+> 6 لغات (ar · en · fr · es · de · ru) · عقود موثقة حتى §63 وفحوص تحقق في CI ·
 > بوابة جودة آلية على كل دفعة (lint + tsc صفر + بناء إنتاجي) وحرس أسرار وDependabot أسبوعي.
 
 منصة واحدة تربط هاتفك بجهاز الكمبيوتر — كل شيء محلي على شبكتك، بلا سحابة وبلا حسابات.
@@ -41,7 +43,7 @@ Internet is never on the data path.
 
 | Capability | What you get |
 |---|---|
-| 🖥️ Screen & input | Live second-screen streaming (WebRTC + NexusLive over UDP, P95 ≈ 13 ms stylus), touchpad/touch control, clipboard sync both ways |
+| 🖥️ Screen & input | Live second-screen streaming (WebRTC + hardware stream over UDP; latency target, not yet two-device measured), touchpad/touch control, clipboard sync both ways |
 | 📁 Files & media | Drag-and-drop transfer, phone file browsing from the desktop, media playback control, virtual camera |
 | 🤖 Smart routines | Local automation with live & historical triggers, durable alerts, offline unified search, on-device assistant |
 | 🔐 Security | X25519 + AES-256-GCM end-to-end encryption with emoji SAS verification, rotating keys, tamper-evident audit log, zero external calls |
