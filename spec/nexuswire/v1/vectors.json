@@ -1,0 +1,278 @@
+{
+  "spec": "NexusWire",
+  "version": 1,
+  "frozen": "2027-01-01",
+  "normative": "docs/nexuswire-v1.md",
+  "constants": {
+    "headerBytes": 26,
+    "maxPayload": 4600000,
+    "sessionIdBytes": 8,
+    "replayCap": 256,
+    "replayCapBytes": 16777216,
+    "dedupWindow": 1024,
+    "resumeTtlMs": 300000,
+    "channelSlackBytes": 65536,
+    "types": {
+      "hello": 1,
+      "welcome": 2,
+      "resume": 3,
+      "msg": 4,
+      "ack": 5,
+      "ping": 6,
+      "pong": 7,
+      "error": 8,
+      "close": 9,
+      "join": 10,
+      "joined": 11,
+      "leave": 12
+    },
+    "flags": {
+      "ackReq": 1,
+      "encrypted": 2
+    },
+    "channels": [
+      {
+        "id": 1,
+        "name": "comms",
+        "maxBytes": 1000000,
+        "ratePerSec": 120,
+        "burst": 240
+      },
+      {
+        "id": 2,
+        "name": "remote",
+        "maxBytes": 1000000,
+        "ratePerSec": 600,
+        "burst": 1200
+      },
+      {
+        "id": 3,
+        "name": "media",
+        "maxBytes": 4500000,
+        "ratePerSec": 300,
+        "burst": 600
+      },
+      {
+        "id": 4,
+        "name": "guard",
+        "maxBytes": 4500000,
+        "ratePerSec": 120,
+        "burst": 240
+      },
+      {
+        "id": 5,
+        "name": "prod",
+        "maxBytes": 4500000,
+        "ratePerSec": 120,
+        "burst": 240
+      },
+      {
+        "id": 6,
+        "name": "automation",
+        "maxBytes": 1000000,
+        "ratePerSec": 120,
+        "burst": 240
+      },
+      {
+        "id": 7,
+        "name": "security",
+        "maxBytes": 3000000,
+        "ratePerSec": 300,
+        "burst": 600
+      }
+    ]
+  },
+  "frames": [
+    {
+      "name": "hello-control-empty",
+      "type": 1,
+      "channelId": 0,
+      "flags": 0,
+      "seq": 0,
+      "ack": 0,
+      "payload": "",
+      "session": "0102030405060708",
+      "wire": "4e57010100000000000000000000010203040506070800000000"
+    },
+    {
+      "name": "msg-comms-ackreq",
+      "type": 4,
+      "channelId": 1,
+      "flags": 1,
+      "seq": 1,
+      "ack": 0,
+      "payload": "00112233",
+      "session": "0102030405060708",
+      "wire": "4e5701040101000000010000000001020304050607080000000400112233"
+    },
+    {
+      "name": "ack-security-max-u32",
+      "type": 5,
+      "channelId": 7,
+      "flags": 0,
+      "seq": 0,
+      "ack": 4294967295,
+      "payload": "",
+      "session": "0102030405060708",
+      "wire": "4e570105070000000000ffffffff010203040506070800000000"
+    },
+    {
+      "name": "msg-media-encrypted-flag",
+      "type": 4,
+      "channelId": 3,
+      "flags": 3,
+      "seq": 305419896,
+      "ack": 42,
+      "payload": "deadbeef",
+      "session": "0102030405060708",
+      "wire": "4e5701040303123456780000002a010203040506070800000004deadbeef"
+    }
+  ],
+  "decodeErrors": [
+    {
+      "name": "too-short",
+      "wire": "4e570104010100000001000000000102030405060708000000",
+      "error": "too-short"
+    },
+    {
+      "name": "bad-magic",
+      "wire": "4e5801040101000000010000000001020304050607080000000400112233",
+      "error": "bad-magic"
+    },
+    {
+      "name": "bad-version",
+      "wire": "4e5702040101000000010000000001020304050607080000000400112233",
+      "error": "bad-version"
+    },
+    {
+      "name": "bad-type-0",
+      "wire": "4e5701000101000000010000000001020304050607080000000400112233",
+      "error": "bad-type"
+    },
+    {
+      "name": "bad-type-13",
+      "wire": "4e57010d0101000000010000000001020304050607080000000400112233",
+      "error": "bad-type"
+    },
+    {
+      "name": "bad-channel-8",
+      "wire": "4e5701040801000000010000000001020304050607080000000400112233",
+      "error": "bad-channel"
+    },
+    {
+      "name": "truncated",
+      "wire": "4e57010401010000000100000000010203040506070800000004001122",
+      "error": "truncated"
+    },
+    {
+      "name": "trailing",
+      "wire": "4e570104010100000001000000000102030405060708000000040011223300",
+      "error": "trailing"
+    },
+    {
+      "name": "too-large-global",
+      "wire": "4e570104010100000001000000000102030405060708004630c1",
+      "error": "too-large"
+    },
+    {
+      "name": "too-large-channel-comms",
+      "wire": "4e57010401010000000100000000010203040506070800104241",
+      "error": "too-large"
+    }
+  ],
+  "msgs": [
+    {
+      "name": "simple",
+      "event": "clip:set",
+      "args": [
+        "مرحبا",
+        1
+      ],
+      "payload": "08636c69703a7365745b22d985d8b1d8add8a8d8a7222c315d"
+    },
+    {
+      "name": "empty-args",
+      "event": "ping",
+      "args": [],
+      "payload": "0470696e675b5d"
+    },
+    {
+      "name": "arabic-event-64-chars-128-bytes",
+      "event": "عععععععععععععععععععععععععععععععععععععععععععععععععععععععععععععععع",
+      "args": [
+        1
+      ],
+      "payload": "80d8b9d8b9d8b9d8b9d8b9d8b9d8b9d8b9d8b9d8b9d8b9d8b9d8b9d8b9d8b9d8b9d8b9d8b9d8b9d8b9d8b9d8b9d8b9d8b9d8b9d8b9d8b9d8b9d8b9d8b9d8b9d8b9d8b9d8b9d8b9d8b9d8b9d8b9d8b9d8b9d8b9d8b9d8b9d8b9d8b9d8b9d8b9d8b9d8b9d8b9d8b9d8b9d8b9d8b9d8b9d8b9d8b9d8b9d8b9d8b9d8b9d8b9d8b9d8b95b315d"
+    },
+    {
+      "name": "nested",
+      "event": "file:offer",
+      "args": [
+        {
+          "id": "a1",
+          "size": 1024,
+          "tags": [
+            "x"
+          ]
+        },
+        null,
+        true
+      ],
+      "payload": "0a66696c653a6f666665725b7b226964223a226131222c2273697a65223a313032342c2274616773223a5b2278225d7d2c6e756c6c2c747275655d"
+    }
+  ],
+  "msgRejects": [
+    {
+      "name": "reserved-chan",
+      "event": "chan:join"
+    },
+    {
+      "name": "reserved-nw",
+      "event": "nw:x"
+    },
+    {
+      "name": "event-129-ascii",
+      "event": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+    },
+    {
+      "name": "event-65-arabic-130-bytes",
+      "event": "ععععععععععععععععععععععععععععععععععععععععععععععععععععععععععععععععع"
+    },
+    {
+      "name": "event-128-arabic-wraps-u8",
+      "event": "عععععععععععععععععععععععععععععععععععععععععععععععععععععععععععععععععععععععععععععععععععععععععععععععععععععععععععععععععععععععععععععععع"
+    }
+  ],
+  "handshake": {
+    "x25519": {
+      "alicePriv": "77076d0a7318a57d3c16c17251b26645df4c2f87ebc0992ab177fba51db92c2a",
+      "alicePub": "8520f0098930a754748b7ddcb43ef75a0dbf3a0d26381af4eba4a98eaa9b4e6a",
+      "bobPriv": "5dab087e624a8a4b79e17f8b83800ee66f3bb1292618b6fd1c2f8b27ff88e0eb",
+      "bobPub": "de9edb7d7b7dc1b4d35b61c2ece435373f8343c85b78674dadfc7e146f882b4f",
+      "shared": "4a5d9d5ba4ce2de1728e3bf480350f25e07e21c947d19e3376f09b3c1e161742"
+    },
+    "clientNonce": "000102030405060708090a0b0c0d0e0f",
+    "serverNonce": "f0f1f2f3f4f5f6f7f8f9fafbfcfdfeff",
+    "hkdf": {
+      "hash": "sha256",
+      "salt": "clientNonce||serverNonce",
+      "info": "nexuswire-v1",
+      "length": 32
+    },
+    "key": "808b7c8a78d4f40c36d60066d24c9dfe489567d5c63fde37219ee72a7d001397"
+  },
+  "seal": {
+    "key": "808b7c8a78d4f40c36d60066d24c9dfe489567d5c63fde37219ee72a7d001397",
+    "iv": "a0a1a2a3a4a5a6a7a8a9aaab",
+    "plaintext": "08636c69703a7365745b226869225d",
+    "header": "4e5701040503000000070000000301020304050607080000002b",
+    "wire": "4e5701040503000000070000000301020304050607080000002ba0a1a2a3a4a5a6a7a8a9aaab82cde949ae821e442669d003ae62b859b05194f357f3f429360c729bdadf9e"
+  },
+  "resume": {
+    "key": "808b7c8a78d4f40c36d60066d24c9dfe489567d5c63fde37219ee72a7d001397",
+    "session": "0102030405060708",
+    "nonce": "11111111111111111111111111111111",
+    "message": "resume:0102030405060708:<nonce bytes>",
+    "proof": "9ff1d64d139bc57957ebbfdf80507f0aafb70b9a3156ee5e7358de873c81632d"
+  }
+}

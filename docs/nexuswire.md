@@ -1,5 +1,7 @@
 # NexusWire — مواصفة بروتوكول النقل الخاص (§52)
 
+> **المرجع المعياري المجمّد:** [nexuswire-v1.md](nexuswire-v1.md) + متجهات `spec/nexuswire/v1/vectors.json`. هذه الوثيقة سردية.
+
 منظومة NexusLink تملك بروتوكولها: NexusWire بديل socket.io قناةً
 قناة، لا دفعة واحدة. الحامل WebSocket خام (RFC 6455) عبر بوابة :81
 إلى منفذ loopback ‏3017، ورمز الاقتران عند البوابة كما القناة

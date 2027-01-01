@@ -125,10 +125,14 @@ export function nwDecode(raw: Uint8Array): NwFrame | NwDecodeError {
 
 /** حمولة msg: طول حدث u8 + حدث + JSON args (مصفوفة ≤8، حدث ≤128) */
 export function nwEncodeMsg(event: string, args: unknown[]): Uint8Array {
-  if (!event || event.length > 128 || event.startsWith("chan:") || event.startsWith("nw:"))
+  if (!event || event.startsWith("chan:") || event.startsWith("nw:"))
     throw new Error("nexuswire: bad event")
   if (!Array.isArray(args) || args.length > 8) throw new Error("nexuswire: bad args")
+  // NexusWire v1: حقل الطول u8 يعدّ بايتات UTF-8 لا محارف UTF-16 —
+  // اسم عربي بـ 65 محرفًا = 130 بايتًا كان يمر فحص length ويتجاوز 128،
+  // و128 محرفًا عربيًا = 256 بايتًا كان يلتف إلى 0 فيفسد الإطار.
   const ev = TEXT_ENCODER.encode(event)
+  if (ev.length > 128) throw new Error("nexuswire: bad event")
   const body = TEXT_ENCODER.encode(JSON.stringify(args))
   const out = new Uint8Array(1 + ev.length + body.length)
   out[0] = ev.length
