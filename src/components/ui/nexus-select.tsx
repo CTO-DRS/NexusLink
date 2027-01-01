@@ -15,6 +15,7 @@ import {
 import {
   directionOf,
   mergeRefs,
+  useMergedRef,
   overlayStyle,
   useAnchoredPlacement,
   useControllable,
@@ -234,9 +235,11 @@ export function SelectTriggerPrimitive({
   const hasValue =
     ctx.value !== undefined && ctx.labels[ctx.value] !== undefined;
 
+  const { triggerRef } = ctx;
+  const mergedTriggerRef = useMergedRef(triggerRef, ref);
   const triggerProps = {
     ...props,
-    ref: mergeRefs(ctx.triggerRef, ref),
+    ref: mergedTriggerRef,
     type: "button" as const,
     role: "combobox" as const,
     "aria-haspopup": "listbox" as const,

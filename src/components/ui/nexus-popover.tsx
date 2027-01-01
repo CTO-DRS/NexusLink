@@ -13,6 +13,7 @@ import {
   directionOf,
   focusableInside,
   mergeRefs,
+  useMergedRef,
   overlayStyle,
   useAnchoredPlacement,
   useControllable,
@@ -85,9 +86,11 @@ export function PopoverTriggerPrimitive({
   ...props
 }: PopoverTriggerProps) {
   const ctx = usePopover("PopoverTrigger");
+  const { triggerRef } = ctx;
+  const mergedTriggerRef = useMergedRef(triggerRef, ref);
   const triggerProps = {
     ...props,
-    ref: mergeRefs(ctx.triggerRef, ref),
+    ref: mergedTriggerRef,
     "aria-haspopup": "dialog" as const,
     "aria-expanded": ctx.open,
     "aria-controls": ctx.contentId,
@@ -117,8 +120,14 @@ export function PopoverAnchorPrimitive({
   ...props
 }: PopoverAnchorProps) {
   const ctx = usePopover("PopoverAnchor");
-  ctx.hasAnchor.current = true;
-  const anchorProps = { ...props, ref: mergeRefs(ctx.anchorRef, ref) };
+  const { hasAnchor: hasAnchorRef, anchorRef } = ctx;
+  // التسجيل بعد الالتزام لا أثناء الرندر (قاعدة refs) — يسبق الرسم فلا وميض تموضع
+  React.useLayoutEffect(() => {
+    hasAnchorRef.current = true;
+    return () => { hasAnchorRef.current = false; };
+  }, [hasAnchorRef]);
+  const mergedAnchorRef = useMergedRef(anchorRef, ref);
+  const anchorProps = { ...props, ref: mergedAnchorRef };
   if (asChild) return <Slot {...anchorProps}>{children}</Slot>;
   return <div {...anchorProps}>{children}</div>;
 }

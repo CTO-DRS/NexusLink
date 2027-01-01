@@ -172,6 +172,10 @@ impl Reassembler {
             self.stats.dropped_oversize += 1;
             return None;
         }
+        // إعادة ترتيب داخل الإطار: قطعة أصغر من أكبر قطعة وصلت لنفس الإطار
+        if entry.chunks.last_key_value().map_or(false, |(k, _)| *k > p.chunk_idx) {
+            self.stats.reordered += 1;
+        }
         entry.chunks.insert(p.chunk_idx, p.payload);
         // سقف الجاري: إسقاط الأقدم (الأصغر تسلسليًا) عند التجاوز
         while self.partials.len() > MAX_IN_FLIGHT {

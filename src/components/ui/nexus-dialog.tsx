@@ -92,7 +92,7 @@ function makeRoot(variant: DialogVariant) {
         registerDescription: setHasDescription,
         triggerRef,
       }),
-      [variant, open, modal, setOpen, baseId, hasTitle, hasDescription],
+      [open, modal, setOpen, baseId, hasTitle, hasDescription],
     );
     return (
       <DialogContext.Provider value={value}>{children}</DialogContext.Provider>
@@ -114,6 +114,7 @@ export function DialogTriggerPrimitive({
   ...props
 }: DialogTriggerProps & { ref?: React.Ref<HTMLElement> }) {
   const ctx = useDialogContext("DialogTrigger");
+  const { triggerRef } = ctx;
   const handleClick = (event: React.MouseEvent<HTMLElement>) => {
     onClick?.(event as React.MouseEvent<HTMLButtonElement>);
     if (!event.defaultPrevented) ctx.setOpen(true);
@@ -127,7 +128,7 @@ export function DialogTriggerPrimitive({
     "data-state": ctx.open ? "open" : "closed",
     onClick: handleClick,
     ref: (node: HTMLElement | null) => {
-      ctx.triggerRef.current = node;
+      triggerRef.current = node;
       if (typeof ref === "function") ref(node);
       else if (ref && typeof ref === "object") {
         (ref as { current: HTMLElement | null }).current = node;

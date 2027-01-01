@@ -174,7 +174,8 @@ async function main() {
   // 12 — phone-client mirror (guards the old bug: the phone sent taskId as uploadId → 404)
   const phoneId = (tid) => `up_${sha(Buffer.from(`nexus-upload:${tid}`)).slice(0, 16)}`
   const dart = fs.readFileSync(path.join(ROOT, "nexuslink_mobile/lib/data/transfer_api.dart"), "utf8")
-  const route = fs.readFileSync(path.join(ROOT, "src/app/api/fs/upload/route.ts"), "utf8")
+  // §53: المعالج في القلب؛ route.ts يعيد تصديره فقط
+  const route = fs.readFileSync(path.join(ROOT, "src/lib/nexus/api/fs/upload.ts"), "utf8")
   check("Dart and route.ts derive uploadId the same way",
     dart.includes("utf8.encode('nexus-upload:$taskId')") && /\.substring\(0, 16\)/.test(dart) &&
     route.includes("`nexus-upload:${taskId}`") && route.includes("h.slice(0, 16)"))

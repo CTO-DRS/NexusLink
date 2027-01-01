@@ -126,8 +126,8 @@ object BleBeacon {
             .setReportDelay(0)
             .build()
         return try {
-            scanner.startScan(listOf(filter), settings, wakeIntent(ctx)) ==
-                android.bluetooth.le.ScanCallback.SCAN_FAILED_SUCCESS
+            // startScan(PendingIntent) يرجع 0 عند النجاح وإلا رمز SCAN_FAILED_* (لا ثابت SCAN_FAILED_SUCCESS في SDK)
+            scanner.startScan(listOf(filter), settings, wakeIntent(ctx)) == 0
         } catch (_: SecurityException) { false } catch (_: Exception) { false }
     }
 
@@ -152,7 +152,7 @@ class BleWakeReceiver : BroadcastReceiver() {
         val results = try {
             @Suppress("DEPRECATION")
             intent.getParcelableArrayListExtra<android.bluetooth.le.ScanResult>(
-                android.bluetooth.BluetoothAdapter.EXTRA_LIST_SCAN_RESULT)
+                android.bluetooth.le.BluetoothLeScanner.EXTRA_LIST_SCAN_RESULT)
         } catch (_: Exception) { null } ?: return
         val pairToken = context.getSharedPreferences(AgentServicePrefs.PREFS, Context.MODE_PRIVATE)
             .getString(AgentServicePrefs.KEY_PAIR_TOKEN, "") ?: ""

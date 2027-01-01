@@ -18,6 +18,7 @@ import {
 import {
   directionOf,
   mergeRefs,
+  useMergedRef,
   overlayStyle,
   useAnchoredPlacement,
   useControllable,
@@ -132,6 +133,8 @@ export function ContextMenuTriggerPrimitive({
 }: ContextMenuTriggerProps) {
   const ctx = useMenu("ContextMenuTrigger");
   const { setPoint } = React.useContext(ContextMenuPoint);
+  const { triggerRef, openFocus: openFocusRef } = ctx;
+  const mergedTriggerRef = useMergedRef(triggerRef, ref);
   const pressTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
   const pressAt = React.useRef<{ x: number; y: number } | null>(null);
 
@@ -143,13 +146,13 @@ export function ContextMenuTriggerPrimitive({
   const suppressClick = React.useRef(false);
   const openAt = (x: number, y: number, focusFirst = false) => {
     setPoint({ x, y, width: 0, height: 0 });
-    ctx.openFocus.current = focusFirst ? "first" : "none";
+    openFocusRef.current = focusFirst ? "first" : "none";
     ctx.setOpen(true);
   };
 
   const triggerProps = {
     ...props,
-    ref: mergeRefs(ctx.triggerRef, ref),
+    ref: mergedTriggerRef,
     "data-state": ctx.open ? "open" : "closed",
     onClickCapture: (event: React.MouseEvent<HTMLDivElement>) => {
       if (suppressClick.current) {

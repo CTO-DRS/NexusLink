@@ -20,6 +20,7 @@ import {
 import {
   directionOf,
   mergeRefs,
+  useMergedRef,
   overlayStyle,
   useAnchoredPlacement,
   useControllable,
@@ -105,9 +106,11 @@ export function MenuTriggerPrimitive({
   ...props
 }: MenuTriggerProps) {
   const ctx = useMenu("DropdownMenuTrigger");
+  const { triggerRef, openFocus: openFocusRef } = ctx;
+  const mergedTriggerRef = useMergedRef(triggerRef, ref);
   const triggerProps = {
     ...props,
-    ref: mergeRefs(ctx.triggerRef, ref),
+    ref: mergedTriggerRef,
     "aria-haspopup": "menu" as const,
     "aria-expanded": ctx.open,
     "aria-controls": ctx.contentId,
@@ -118,7 +121,7 @@ export function MenuTriggerPrimitive({
       // handler (capture) does not race the click.
       if (event.button === 0 && !event.defaultPrevented) {
         // Pointer open focuses the content, not an item (Radix).
-        ctx.openFocus.current = "none";
+        openFocusRef.current = "none";
         ctx.setOpen(!ctx.open);
       }
     },
@@ -126,7 +129,7 @@ export function MenuTriggerPrimitive({
       onClick?.(event);
       // Keyboard click (detail 0) toggles here; pointer already did.
       if (event.detail === 0 && !event.defaultPrevented) {
-        ctx.openFocus.current = "first";
+        openFocusRef.current = "first";
         ctx.setOpen(!ctx.open);
       }
     },
@@ -135,11 +138,11 @@ export function MenuTriggerPrimitive({
       if (event.defaultPrevented) return;
       if (event.key === "ArrowDown") {
         event.preventDefault();
-        ctx.openFocus.current = "first";
+        openFocusRef.current = "first";
         ctx.setOpen(true);
       } else if (event.key === "ArrowUp") {
         event.preventDefault();
-        ctx.openFocus.current = "last";
+        openFocusRef.current = "last";
         ctx.setOpen(true);
       }
     },
