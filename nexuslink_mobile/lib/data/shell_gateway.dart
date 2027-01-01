@@ -15,7 +15,7 @@ class ShellGateway {
   static const Set<String> allowedMethods = {
     'accessibilityStatus', 'babyWake', 'bleBeaconConsent',
     'cancelNotif', 'clipBinaryConsent', 'closeAllAppWindows',
-    'closeAppWindow', 'ctlDecision', 'ctlSnapshot',
+    'closeAppWindow', 'coreWireStatus', 'ctlDecision', 'ctlSnapshot',
     'ctlStop', 'deviceInfo', 'drainShare',
     'emergencyStatus', 'hwStreamRunning', 'lastState',
     'lostStop', 'mediaNotify', 'notifAccessStatus',
@@ -27,7 +27,7 @@ class ShellGateway {
     'resetUnlockFails', 'restrictedSettingsStatus', 'scanQr',
     'secListFiles', 'secLockNow', 'secSnapshot',
     'secUnlock', 'secWipe', 'setAutoStart',
-    'setBleBeaconConsent', 'setClipBinaryConsent', 'setCtlConfirm',
+    'setBleBeaconConsent', 'setClipBinaryConsent', 'setCoreWireConsent', 'setCtlConfirm',
     'setLockConfig', 'setLocked', 'setMediaEndpoint',
     'setMediaState', 'setNotifReplyConsent', 'setP2pConsent',
     'setSecFeature', 'setUiAlive', 'setVdriveLiveConsent',

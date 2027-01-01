@@ -43,10 +43,21 @@ class NexusWireLink(
         private val CHANNELS = mapOf("comms" to 1, "remote" to 2, "media" to 3, "guard" to 4,
             "prod" to 5, "automation" to 6, "security" to 7)
 
+        /** آخر حالة للرابط (للعرض في الإعدادات فقط، لا محتوى). */
+        @Volatile var lastState: String = "off"
+
+        fun setEnabled(ctx: Context, on: Boolean) {
+            ctx.getSharedPreferences(AgentServicePrefs.PREFS, Context.MODE_PRIVATE)
+                .edit().putBoolean(KEY_ENABLED, on).apply()
+            if (!on) lastState = "off"
+        }
+
         fun enabled(ctx: Context): Boolean =
             ctx.getSharedPreferences(AgentServicePrefs.PREFS, Context.MODE_PRIVATE)
                 .getBoolean(KEY_ENABLED, false) && NexusCoreNative.available
     }
+
+    private fun state(s: String) { lastState = s; onState(s) }
 
     private val client = OkHttpClient.Builder().pingInterval(20, TimeUnit.SECONDS).build()
     @Volatile private var ws: WebSocket? = null
@@ -57,15 +68,15 @@ class NexusWireLink(
     private val lastSeq = AtomicInteger(0)
 
     fun connect() {
-        if (!NexusCoreNative.available) { onState("core-unavailable"); return }
+        if (!NexusCoreNative.available) { state("core-unavailable"); return }
         val url = "ws://$host:$port/?" + AgentServicePrefs.gatewayQuery(WIRE_PORT, pairToken)
         ws = client.newWebSocket(Request.Builder().url(url).build(), object : WebSocketListener() {
             override fun onOpen(webSocket: WebSocket, response: Response) = sendHello(webSocket)
             override fun onMessage(webSocket: WebSocket, bytes: ByteString) = onFrame(bytes.toByteArray())
             override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) {
-                Log.w(TAG, "فشل الرابط: ${t.message}"); onState("failed"); release()
+                Log.w(TAG, "فشل الرابط: ${t.message}"); state("failed"); release()
             }
-            override fun onClosed(webSocket: WebSocket, code: Int, reason: String) { onState("closed"); release() }
+            override fun onClosed(webSocket: WebSocket, code: Int, reason: String) { state("closed"); release() }
         })
     }
 
@@ -87,21 +98,21 @@ class NexusWireLink(
     private fun onFrame(raw: ByteArray) {
         if (raw.size < 26) return
         if (endpoint == 0L) {
-            if (raw[3].toInt() != WELCOME) { onState("rejected"); close(); return }
+            if (raw[3].toInt() != WELCOME) { state("rejected"); close(); return }
             val j = JSONObject(String(raw, 26, raw.size - 26, Charsets.UTF_8))
             val sid = j.getString("session").chunked(2).map { it.toInt(16).toByte() }.toByteArray()
             val ep = NexusCoreNative.establish(handshake,
                 Base64.decode(j.getString("pub"), Base64.NO_WRAP),
                 Base64.decode(j.getString("nonce"), Base64.NO_WRAP), true, sid)
             handshake = 0L // استُهلكت داخل Rust
-            if (ep == 0L) { onState("handshake-failed"); close(); return }
+            if (ep == 0L) { state("handshake-failed"); close(); return }
             endpoint = ep
-            onState("connected")
+            state("connected")
             return
         }
         val r = NexusCoreNative.receive(endpoint, raw) ?: return
         when (r[0].toInt()) {
-            NexusCoreNative.STATUS_CLOSE -> { onState("tamper-close"); close(); return }
+            NexusCoreNative.STATUS_CLOSE -> { state("tamper-close"); close(); return }
             NexusCoreNative.STATUS_NEW -> Unit
             else -> return // مكرر/قديم/مرفوض: لا تنفيذ
         }
