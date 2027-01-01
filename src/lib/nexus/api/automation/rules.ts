@@ -4,6 +4,7 @@ import { io } from "socket.io-client"
 import { loadPersistedFires } from "@/lib/nexus/automation-persist"
 import { ensureAutomationBridge, automationBridgeStatus } from "@/lib/nexus/automation-bridge"
 import { publicErrorMessage } from "@/lib/nexus/safe-error"
+import { directHubFor } from "@/lib/nexus/bridge-hub"
 
 
 // API عام 2.0 — واجهة REST للأتمتة (عقد §34.أ — M3.1)
@@ -13,10 +14,81 @@ import { publicErrorMessage } from "@/lib/nexus/safe-error"
 // والقراءة لحظة الاتصال من auto:state. هذا هو المسار نفسه الذي تستخدمه
 // الواجهة، فما يرفضه المحرر يرفضه الـAPI والـSDK والـCLI بالسبب نفسه.
 
-function withBridge<T>(fn: (socket: ReturnType<typeof io>) => Promise<T>, timeoutMs = 6000): Promise<T> {
+type BridgeSocket = Pick<ReturnType<typeof io>, "emit" | "on" | "once" | "off">
+
+function withBridge<T>(fn: (socket: BridgeSocket) => Promise<T>, timeoutMs = 6000): Promise<T> {
   const boot = ensureAutomationBridge()
   if (!boot?.booted && !automationBridgeStatus()?.booted) {
     return Promise.reject(new Error("جسر الروتينات غير جاهز"))
+  }
+  // §58: NEXUS_UNIFIED_DIRECT=1 يصل معالجات automation مباشرة
+  // بلا عميل socket.io داخلي؛ حذفه يرجع الاتصال حرفيًا. نفس
+  // التعقيم والرفض المسبب لأن المعالجات نفسها في الحالتين.
+  const hub = process.env.NEXUS_UNIFIED_DIRECT === "1" ? directHubFor("automation") : null
+  if (hub) {
+    return new Promise<T>((resolve, reject) => {
+      const listeners = new Map<string, Set<(...a: never[]) => void>>()
+      // حالة الاتصال الأولى تصل قبل تسجيل المستمع — تُحجز وتُسلَّم
+      // عند أول تسجيل لحدثها، كما يفعل مقبس socket.io بعد connect.
+      const buffered = new Map<string, unknown[][]>()
+      const handle = hub.attachDirect({
+        id: `api:automation:${Math.random().toString(36).slice(2)}`,
+        handshake: { address: "127.0.0.1", headers: {} },
+        onOutbound: (event, args) => {
+          const set = listeners.get(event)
+          if (!set?.size) {
+            const q = buffered.get(event) ?? []
+            q.push(args); buffered.set(event, q)
+            return
+          }
+          for (const h of [...set]) (h as (...a: unknown[]) => void)(...args)
+        },
+      })
+      const socket: BridgeSocket = {
+        emit: ((event: string, ...args: unknown[]) => {
+          const ack = typeof args[args.length - 1] === "function"
+            ? args.pop() as (...res: unknown[]) => void : undefined
+          handle.dispatch(event, args, ack)
+          return socket
+        }) as BridgeSocket["emit"],
+        on: ((event: string, h: (...a: never[]) => void) => {
+          const set = listeners.get(event) ?? new Set()
+          set.add(h); listeners.set(event, set)
+          for (const args of buffered.get(event) ?? []) {
+            ;(h as (...a: unknown[]) => void)(...args)
+          }
+          buffered.delete(event)
+          return socket
+        }) as BridgeSocket["on"],
+        once: ((event: string, h: (...a: never[]) => void) => {
+          const wrap = ((...a: never[]) => {
+            listeners.get(event)?.delete(wrap)
+            h(...a)
+          }) as (...a: never[]) => void
+          const q = buffered.get(event)
+          if (q?.length) {
+            buffered.delete(event)
+            queueMicrotask(() => (h as (...a: unknown[]) => void)(...q[0]))
+            return socket
+          }
+          const set = listeners.get(event) ?? new Set()
+          set.add(wrap); listeners.set(event, set)
+          return socket
+        }) as BridgeSocket["once"],
+        off: ((event: string, h: (...a: never[]) => void) => {
+          listeners.get(event)?.delete(h)
+          return socket
+        }) as BridgeSocket["off"],
+      }
+      const timer = setTimeout(() => {
+        handle.disconnect()
+        reject(new Error("انتهت مهلة جسر الروتينات"))
+      }, timeoutMs)
+      fn(socket).then(
+        (v) => { clearTimeout(timer); handle.disconnect(); resolve(v) },
+        (e) => { clearTimeout(timer); handle.disconnect(); reject(e) },
+      )
+    })
   }
   return new Promise<T>((resolve, reject) => {
     const socket = io("http://127.0.0.1:3008", { transports: ["websocket"], timeout: 3000 })
@@ -32,14 +104,14 @@ function withBridge<T>(fn: (socket: ReturnType<typeof io>) => Promise<T>, timeou
 }
 
 /** انتظار auto:state التالي (أو الأول عند الاتصال) */
-function waitState(socket: ReturnType<typeof io>): Promise<Record<string, unknown>> {
+function waitState(socket: BridgeSocket): Promise<Record<string, unknown>> {
   return new Promise((resolve) => {
     socket.once("auto:state", (s: Record<string, unknown>) => resolve(s))
   })
 }
 
 /** انتظار auto:state الذي يحوي (أو لا يحوي) معرفًا — أو auto:rejected مسببًا */
-function waitSettled(socket: ReturnType<typeof io>, id: string, want: boolean): Promise<Record<string, unknown>> {
+function waitSettled(socket: BridgeSocket, id: string, want: boolean): Promise<Record<string, unknown>> {
   return new Promise((resolve, reject) => {
     const finish = (fn: () => void) => { socket.off("auto:state", onState); socket.off("auto:rejected", onRej); fn() }
     const onState = (s: Record<string, unknown>) => {
@@ -53,7 +125,7 @@ function waitSettled(socket: ReturnType<typeof io>, id: string, want: boolean): 
 }
 
 /** انتظار auto:state الذي يحوي (أو لا يحوي) اسمًا — للقواعد الجديدة بلا معرف */
-function waitNamed(socket: ReturnType<typeof io>, name: string, want: boolean): Promise<Record<string, unknown>> {
+function waitNamed(socket: BridgeSocket, name: string, want: boolean): Promise<Record<string, unknown>> {
   return new Promise((resolve, reject) => {
     const finish = (fn: () => void) => { socket.off("auto:state", onState); socket.off("auto:rejected", onRej); fn() }
     const onState = (s: Record<string, unknown>) => {

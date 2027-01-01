@@ -114,6 +114,9 @@ jobs:
       - name: Owned store (§57 SQLite engine, seed DB, no data loss)
         run: bun scripts/store-verify.mjs
 
+      - name: socket.io reduction (§58 unified direct relay, rollback)
+        run: bun scripts/socketio-reduce-verify.mjs
+
       - name: Virtual drive core verify (path escape, consent, cache cap)
         run: cargo run --quiet --manifest-path scripts/vdrive-verify/Cargo.toml
 
