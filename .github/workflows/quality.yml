@@ -51,6 +51,8 @@ jobs:
       # G8 — عدد فحوص E2E المعلن واحد في README وصفحة الإصدار (المصدر: سجل الأساس في worklog.md)
       - name: Version files in sync (package/tauri/cargo/pubspec/release.yml/api)
         run: node scripts/check-version-sync.mjs
+      - name: Runtime deps guard (owned system, phase 0)
+        run: node scripts/runtime-deps-verify.mjs
 
       - name: E2E count consistency (README + release page)
         run: node scripts/e2e-count.mjs --check
