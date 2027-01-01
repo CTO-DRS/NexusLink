@@ -37,6 +37,9 @@ for (const f of wrappers) {
 ok(`كل route.ts رقيق (${thin}/${wrappers.length})`, thin === wrappers.length)
 ok(`السجل يغطي كل المسارات (${covered}/${wrappers.length})`, covered === wrappers.length)
 ok("عدد المعالجات يساوي عدد الواجهات", handlers.length === wrappers.length)
+// انحدار بناء: معالج قلب لا يستورد route.ts نسبيًا (بقايا ما قبل §53 كسرت البناء)
+const routeImport = handlers.filter((f) => /from\s+["'][.][.][/]route["']/.test(readFileSync(f, "utf8")))
+ok("لا استيراد ../route داخل معالجات القلب", routeImport.length === 0)
 
 // 3) إقلاع قلب وحده وردود مسارات منه
 const CORE_PORT = 3919
@@ -77,6 +80,11 @@ try {
     body: JSON.stringify({ clipMode: "manual" }),
   })
   ok("حارس pc-only يرفض غير loopback عبر القلب 403", body.status === 403)
+  const claim = await fetch(`${base}/api/devices/assist/claim`, {
+    method: "POST", headers: { "content-type": "application/json" },
+    body: JSON.stringify({ action: "status", pendingId: "bad" }),
+  })
+  ok("claim يرد من القلب (400 معرّف سيئ)", claim.status === 400)
   ok("سجل الإقلاع يعلن مسارات القلب", out.includes("api routes in core"))
 } finally {
   child.kill("SIGTERM")

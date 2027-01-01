@@ -61,7 +61,7 @@ export function guardClip(input: ClipInput, binaryConsent: boolean): ClipVerdict
 
   if (kind === "image" || kind === "file") {
     if (!binaryConsent) return { ok: false, reason: "binary-consent-off" }
-    const m = /^data:([a-z0-9.+-]+\/[a-z0-9.+-]+);base64,(.+)$/s.exec(content)
+    const m = /^data:([a-z0-9.+-]+\/[a-z0-9.+-]+);base64,([\s\S]+)$/.exec(content)
     if (!m) return { ok: false, reason: "bad-data-url" }
     const mime = (input.mime || m[1]).toLowerCase()
     if (mime !== m[1].toLowerCase()) return { ok: false, reason: "mime-mismatch" }

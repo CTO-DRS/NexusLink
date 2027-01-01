@@ -1,10 +1,10 @@
 // معالج مسار فوق القلب المستقل §53 — Next يعيد تصديره والقلب يخدمه وحده.
-import type { CoreRequest } from "../../../core-api"
+import { makeCoreRequest, type CoreRequest } from "../../../core-api"
 import { store } from "@/lib/nexus/devices"
 import { ensurePairToken } from "@/lib/nexus/pair-token"
 import { writeServerAudit } from "@/lib/nexus/desktop-hardening"
 import { readEnterprisePolicy, resolveEffectivePosture } from "@/lib/enterprise-policy"
-import { POST as assistPost } from "../route"
+import { POST as assistPost } from "../assist"
 
 
 // عقد §46.و — باب الهاتف لاقتران «رمز المساعدة» بدون QR (2026-12-30)
@@ -25,7 +25,7 @@ export async function POST(req: CoreRequest) {
   const action = String(body.action ?? "")
 
   if (action === "request" || action === "dismiss") {
-    const fwd = new CoreRequest(req.url, {
+    const fwd = makeCoreRequest(req.url, {
       method: "POST",
       headers: req.headers,
       body: JSON.stringify({ ...body, action }),

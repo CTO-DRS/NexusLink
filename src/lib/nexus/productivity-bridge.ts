@@ -364,7 +364,7 @@ export function ensureProdBridge() {
 
 function emitBridge(io2: BridgeHub) {
   return (event: string, payload: Record<string, unknown>) => {
-    try { H.emit(event, payload) } catch { /* ignore */ }
+    try { io2.emit(event, payload) } catch { /* ignore */ }
   }
 }
 

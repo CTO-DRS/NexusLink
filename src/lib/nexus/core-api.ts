@@ -24,6 +24,11 @@ export function coreApiRouteCount(): number {
   return Object.keys(CORE_API_ROUTES).length
 }
 
+/** طلب مُحوَّل داخليًا بنفس nextUrl — تمرير claim إلى assist حرفيًا. */
+export function makeCoreRequest(url: string, init: RequestInit): CoreRequest {
+  return withNextUrl(new Request(url, init))
+}
+
 function withNextUrl(req: Request): CoreRequest {
   const r = req as CoreRequest
   if (!r.nextUrl) {

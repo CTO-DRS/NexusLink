@@ -108,7 +108,7 @@ function wsSend(ws: Socket, data: Uint8Array) {
 }
 
 function wsParser(onMessage: (d: Buffer) => void, onClose: () => void, ws: Socket) {
-  let buf = Buffer.alloc(0)
+  let buf: Buffer = Buffer.alloc(0)
   let frag: Buffer[] = []
   let fragBytes = 0
   return (chunk: Buffer) => {
