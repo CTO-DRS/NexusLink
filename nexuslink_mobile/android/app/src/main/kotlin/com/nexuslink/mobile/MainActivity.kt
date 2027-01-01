@@ -550,6 +550,16 @@ class MainActivity : FlutterFragmentActivity() {
                     ClipBinary.setEnabled(this, call.argument<Boolean>("enabled") == true)
                     result.success(true)
                 }
+                // D3-1: رابط NexusWire فوق النواة المملوكة (تجريبي، مطفأ افتراضيًا)
+                "coreWireStatus" -> result.success(mapOf(
+                    "enabled" to getSharedPreferences(AgentServicePrefs.PREFS, MODE_PRIVATE)
+                        .getBoolean(NexusWireLink.KEY_ENABLED, false),
+                    "available" to NexusCoreNative.available,
+                    "state" to NexusWireLink.lastState))
+                "setCoreWireConsent" -> {
+                    NexusWireLink.setEnabled(this, call.argument<Boolean>("enabled") == true)
+                    result.success(NexusWireLink.enabled(this))
+                }
                 "bleBeaconConsent" -> result.success(BleBeacon.enabled(this))
                 "setBleBeaconConsent" -> {
                     val on = call.argument<Boolean>("enabled") == true

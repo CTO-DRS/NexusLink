@@ -234,6 +234,7 @@ class SettingsScreen extends ConsumerWidget {
           const _NotifReplyCard(),
           const _ClipBinaryCard(),
           const _BleBeaconCard(),
+          const _CoreWireCard(),
           const _PhoneToPhoneCard(),
           const _VDriveLiveCard(),
           const SizedBox(height: 14),
@@ -452,6 +453,65 @@ class _BleBeaconCardState extends ConsumerState<_BleBeaconCard> {
     );
   }
 }
+/// D3-1: تشغيل رابط NexusWire فوق النواة المملوكة (Rust) بجانب socket.io — للتجربة والقياس.
+class _CoreWireCard extends ConsumerStatefulWidget {
+  const _CoreWireCard();
+  @override
+  ConsumerState<_CoreWireCard> createState() => _CoreWireCardState();
+}
+
+class _CoreWireCardState extends ConsumerState<_CoreWireCard> {
+  bool _on = false;
+  bool _available = false;
+  String _state = 'off';
+
+  Future<void> _load() async {
+    final s = await ref.read(nativeBridgeProvider).coreWireStatus();
+    if (!mounted) return;
+    setState(() {
+      _on = s['enabled'] == true;
+      _available = s['available'] == true;
+      _state = (s['state'] ?? 'off').toString();
+    });
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  String get _stateLabel => switch (_state) {
+        'connected' => 'متصل عبر النواة',
+        'failed' => 'فشل الاتصال',
+        'handshake-failed' => 'فشلت المصافحة',
+        'tamper-close' => 'أُغلق لعبث',
+        'closed' => 'مغلق',
+        'core-unavailable' => 'النواة غير متاحة',
+        _ => 'يبدأ مع اتصال الوكيل القادم',
+      };
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: SwitchListTile(
+        secondary: const Icon(Icons.memory_rounded),
+        title: const Text('النواة المملوكة (تجريبي)'),
+        subtitle: Text(_available
+            ? 'مغلق افتراضياً. يفتح رابط NexusWire مشفراً تنفذه نواة Rust بجانب المسار الحالي، للتجربة والقياس فقط.${_on ? ' الحالة: $_stateLabel' : ''}'
+            : 'النواة غير مضمّنة في هذا الإصدار.'),
+        value: _on && _available,
+        onChanged: _available
+            ? (v) async {
+                await ref.read(nativeBridgeProvider).setCoreWireConsent(v);
+                await _load();
+              }
+            : null,
+      ),
+    );
+  }
+}
+
 class _PhoneToPhoneCard extends ConsumerStatefulWidget {
   const _PhoneToPhoneCard();
   @override

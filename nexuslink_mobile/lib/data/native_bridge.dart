@@ -192,6 +192,18 @@ class NativeBridge {
   }
 
   /// موافقة منارة BLE لإيقاظ الوكيل (إيقاف افتراضي، إذن بلوتوث عند التفعيل).
+  /// D3-1: حالة رابط النواة المملوكة {enabled, available, state}.
+  Future<Map<String, dynamic>> coreWireStatus() async {
+    return _guard<Map<String, dynamic>>(() async {
+      final r = await _ch.invokeMethod<dynamic>('coreWireStatus');
+      return r is Map ? Map<String, dynamic>.from(r) : <String, dynamic>{};
+    }, <String, dynamic>{});
+  }
+
+  Future<bool> setCoreWireConsent(bool on) async {
+    return _guard<bool>(() async => (await _ch.invokeMethod<dynamic>('setCoreWireConsent', {'enabled': on})) == true, false);
+  }
+
   Future<bool> bleBeaconConsent() async {
     return _guard<bool>(() async => (await _ch.invokeMethod<dynamic>('bleBeaconConsent')) == true, false);
   }
