@@ -1,33 +1,20 @@
 // FA-files (عقد §14) — جسر الواجهة للطبقة الأصلية لدمج الملفات
 // ============================================================
-// · استدعاء أوامر Tauri عبر withGlobalTauri (بلا حزم npm — نفس نمط desktop-bridge)
+// · أوامر القشرة عبر محول §61 وحده (src/lib/tauri.ts)
 // · إظهار في Explorer/Finder (realpath من السيرفر ثم files_reveal)
-// · سحب ملف من التطبيق إلى سطح المكتب (plugin:drag عبر Channel العالمية)
+// · سحب ملف من التطبيق إلى سطح المكتب (plugin:drag عبر قناة القشرة)
 // · بث فيديو الهاتف (files_stream_open)
+import { isShell, shellChannel, shellDialogOpen, shellInvoke } from "@/lib/tauri"
 
-type TauriCore = {
-  invoke?: (cmd: string, args?: Record<string, unknown>) => Promise<unknown>
-  Channel?: new <T>() => {
-    onmessage: ((m: T) => void) | null
-  }
-}
-
-function core(): TauriCore | null {
-  if (typeof window === "undefined") return null
-  const w = window as unknown as { __TAURI__?: { core?: TauriCore } }
-  return w.__TAURI__?.core ?? null
-}
-
-/** هل نحن داخل نافذة Tauri؟ */
+/** هل نحن داخل قشرة سطح المكتب؟ */
 export function isDesktopShell(): boolean {
-  return core()?.invoke !== undefined
+  return isShell()
 }
 
 async function tauriInvoke<T>(cmd: string, args?: Record<string, unknown>): Promise<T | null> {
-  const c = core()
-  if (!c?.invoke) return null
+  if (!isShell()) return null
   try {
-    return (await c.invoke(cmd, args)) as T
+    return await shellInvoke<T>(cmd, args)
   } catch (e) {
     console.error("[desktop-files] invoke failed:", cmd, e)
     return null
@@ -65,13 +52,12 @@ const DRAG_ICON_B64 =
 /** بدء سحب خارجي (drag-out) لملفات حقيقية من التطبيق إلى سطح المكتب.
  * paths = مسارات حقيقية على القرص (من realpath). */
 export async function startDragOut(paths: string[]): Promise<boolean> {
-  const c = core()
-  if (!c?.invoke || !c.Channel) return false
+  const ch = shellChannel<unknown>()
+  if (!isShell() || !ch) return false
   if (!paths.length) return false
   try {
-    const ch = new (c.Channel as new <T>() => { onmessage: ((m: T) => void) | null })<unknown>()
     ch.onmessage = () => {}
-    await c.invoke("plugin:drag|start_drag", {
+    await shellInvoke("plugin:drag|start_drag", {
       item: paths,
       image: DRAG_ICON_B64,
       options: { mode: "copy" },
@@ -133,20 +119,10 @@ export async function cancelPhoneStream(streamId: number): Promise<void> {
   await tauriInvoke("files_stream_cancel", { streamId })
 }
 
-/** اختيار مجلد أصلي (نافذة النظام) — null خارج Tauri أو عند الإلغاء */
+/** اختيار مجلد أصلي (نافذة النظام) — null خارج القشرة أو عند الإلغاء */
 export async function pickFolder(): Promise<string | null> {
-  if (typeof window === "undefined") return null
-  const w = window as unknown as {
-    __TAURI__?: { dialog?: { open?: (o: Record<string, unknown>) => Promise<string | string[] | null> } }
-  }
-  const d = w.__TAURI__?.dialog
-  if (!d?.open) return null
-  try {
-    const r = await d.open({ directory: true, multiple: false, title: "اختر مجلد المزامنة" })
-    return typeof r === "string" && r.trim() ? r.trim() : null
-  } catch {
-    return null
-  }
+  const r = await shellDialogOpen({ directory: true, multiple: false, title: "اختر مجلد المزامنة" })
+  return typeof r === "string" && r.trim() ? r.trim() : null
 }
 
 /** حالة قائمة الزر الأيمن (عقد §14) — للتشخيص في الإعدادات */

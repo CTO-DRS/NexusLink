@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'shell_gateway.dart';
 
 import 'package:flutter/services.dart';
 
@@ -9,8 +10,8 @@ import 'pair_token_store.dart';
 /// - بدء/إيقاف الوكيل الذي يحمل اتصال socket.io الدائم (جسر الحماية 3006).
 /// - EventChannel يبث تغيّرات الحالة (online/offline/reconnecting…) للواجهة.
 class AgentChannel {
-  static const MethodChannel _ch = MethodChannel('nexuslink/agent');
-  static const EventChannel _events = EventChannel('nexuslink/agent/events');
+  static const MethodChannel _ch = ShellGateway.method;
+  static const EventChannel _events = ShellGateway.events;
 
   /// أحداث الحالة (Stream بلا انقطاع؛ أعد الاستماع عند فتح الواجهة).
   Stream<AgentEvent> get events => _events

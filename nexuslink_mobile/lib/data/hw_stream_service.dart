@@ -1,4 +1,5 @@
 import 'package:flutter/services.dart';
+import 'shell_gateway.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// بث الشاشة العتادي (عقد §47) — إيقاف افتراضي صريح: لا يبدأ إلا
@@ -6,7 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// المفتاح يشتقه SecChannel داخليًا في Kotlin ولا يمر هنا إطلاقًا؛
 /// بلا مصافحة أمان يرفض البدء.
 class HwStreamService {
-  static const MethodChannel _ch = MethodChannel('nexuslink/agent');
+  static const MethodChannel _ch = ShellGateway.method;
   static const String _prefKey = 'hw_stream_enabled';
 
   static Future<bool> enabled() async {

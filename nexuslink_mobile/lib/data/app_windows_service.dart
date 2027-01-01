@@ -1,4 +1,5 @@
 import 'package:flutter/services.dart';
+import 'shell_gateway.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// نوافذ تطبيقات الهاتف على الكمبيوتر (عقد §48) — إيقاف افتراضي:
@@ -6,7 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// حد صريح: تطبيق آمن/DRM أو غير قابل لتعدد النوافذ قد يرفضه
 /// النظام على الشاشة الافتراضية أو يعرضه أسود؛ لا تجاوز يُدّعى.
 class AppWindowsService {
-  static const MethodChannel _ch = MethodChannel('nexuslink/agent');
+  static const MethodChannel _ch = ShellGateway.method;
   static const String _prefKey = 'app_windows_enabled';
 
   static Future<bool> enabled() async {
