@@ -22,6 +22,7 @@ import {
   type ChannelDef, type EnvelopeError,
 } from "./unified-channel-core"
 import { readEnterprisePolicy, resolveEffectivePosture } from "../enterprise-policy"
+import { directHubFor, type DirectPeerHandle } from "./bridge-hub"
 
 // منفذ داخلي loopback — البوابة تحوّل إليه بـ ?XTransformPort=3012
 // (3010/3011 محجوزان لبث UDP الحي — remote-bridge)
@@ -33,14 +34,18 @@ const BOOT_KEY = "__nexusUnifiedBooted"
 
 interface Joined {
   def: ChannelDef
-  inner: ClientSocket
+  inner: ClientSocket | null
+  direct: DirectPeerHandle | null
   inBucket: RateBucket
   outBucket: RateBucket
   droppedOut: number
 }
 
 export function unifiedChannelStatus() {
-  return { booted: !!g[BOOT_KEY], port: PORT, channels: CHANNELS.map((c) => c.name) }
+  return {
+    booted: !!g[BOOT_KEY], port: PORT, channels: CHANNELS.map((c) => c.name),
+    direct: process.env.NEXUS_UNIFIED_DIRECT === "1",
+  }
 }
 
 /** حسم سياسة عند join — مرآة بوابة الجسور: الخارجي فقط يُحجب */
@@ -80,6 +85,34 @@ export function ensureUnifiedChannel() {
         if (policyError) return reply({ ok: false, error: policyError })
         if (joined.has(def.name)) return reply({ ok: true, channel: def.name, already: true })
 
+        // §58 ترحيل مباشر لسجل معالجات الجسر خلف إيقاف افتراضي:
+        // NEXUS_UNIFIED_DIRECT=1 يلغي اتصال socket.io الداخلي لكل
+        // (عميل × قناة) لقناة مسجلة، وحذفه يرجع الترحيل حرفيًا.
+        // handshake بعنوان العميل الحقيقي فثقة الجسر وحجب §46
+        // وحدود الحجم/المعدل أدناه كما هي في النقلين.
+        const hub = process.env.NEXUS_UNIFIED_DIRECT === "1" ? directHubFor(def.name) : null
+        if (hub) {
+          const entry: Joined = {
+            def, inner: null, direct: null,
+            inBucket: new RateBucket(def.ratePerSec, def.burst),
+            outBucket: new RateBucket(def.ratePerSec * 4, def.burst * 4),
+            droppedOut: 0,
+          }
+          entry.direct = hub.attachDirect({
+            id: `uni:${socket.id}:${def.name}`,
+            handshake: { address: clientIp, headers: {} },
+            onOutbound: (event, args) => {
+              if (payloadBytes(args) > def.maxBytes || !entry.outBucket.take()) {
+                entry.droppedOut += 1
+                return
+              }
+              socket.emit("chan:msg", { channel: def.name, event, args })
+            },
+          })
+          joined.set(def.name, entry)
+          return reply({ ok: true, channel: def.name, direct: true })
+        }
+
         const inner = ioClient(`http://127.0.0.1:${channelPort(def)}`, {
           path: "/",
           transports: ["websocket", "polling"],
@@ -89,7 +122,7 @@ export function ensureUnifiedChannel() {
           extraHeaders: { "x-gw-client-ip": clientIp },
         })
         const entry: Joined = {
-          def, inner,
+          def, inner, direct: null,
           inBucket: new RateBucket(def.ratePerSec, def.burst),
           outBucket: new RateBucket(def.ratePerSec * 4, def.burst * 4),
           droppedOut: 0,
@@ -119,7 +152,8 @@ export function ensureUnifiedChannel() {
       socket.on("chan:leave", (raw: unknown) => {
         const def = channelByName((raw as Record<string, unknown>)?.channel)
         if (!def) return
-        joined.get(def.name)?.inner.disconnect()
+        joined.get(def.name)?.inner?.disconnect()
+        joined.get(def.name)?.direct?.disconnect()
         joined.delete(def.name)
       })
 
@@ -146,15 +180,21 @@ export function ensureUnifiedChannel() {
           if (typeof ack === "function") ack({ ok: false, error: "rate-limited" })
           return
         }
-        if (typeof ack === "function") {
-          entry.inner.emit(parsed.event, ...parsed.args, (...res: unknown[]) => (ack as (...a: unknown[]) => void)(...res))
+        if (entry.direct) {
+          entry.direct.dispatch(parsed.event, parsed.args,
+            typeof ack === "function" ? (...res: unknown[]) => (ack as (...a: unknown[]) => void)(...res) : undefined)
+        } else if (typeof ack === "function") {
+          entry.inner?.emit(parsed.event, ...parsed.args, (...res: unknown[]) => (ack as (...a: unknown[]) => void)(...res))
         } else {
-          entry.inner.emit(parsed.event, ...parsed.args)
+          entry.inner?.emit(parsed.event, ...parsed.args)
         }
       })
 
       socket.on("disconnect", () => {
-        for (const entry of joined.values()) entry.inner.disconnect()
+        for (const entry of joined.values()) {
+          entry.inner?.disconnect()
+          entry.direct?.disconnect()
+        }
         joined.clear()
       })
     })
