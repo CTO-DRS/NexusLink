@@ -136,6 +136,8 @@ export class BridgeHub {
       id: opts.id,
       dispatch: (event, args, ack) => {
         if (gone) return
+        // §62: أحداث دورة حياة socket.io لا تُحقن من عميل منضم
+        if (event === "disconnect" || event === "connect" || event === "error") return
         const list = handlers.get(event)
         if (!list) return
         const full = ack ? [...args, ack] : args

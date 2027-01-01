@@ -217,6 +217,9 @@ export class StoreEngine {
           out[kind] = {}
           for (const f of Object.keys(spec)) {
             if (!spec[f]) continue
+            // §62: معرّف من المخطط حصرًا لا من مدخل — q تهرب الاقتباس
+            // لكن التحقق يغلق الباب قبل SQL أصلًا.
+            if (f !== "_all" && !fieldOf(MODELS[model], f)) throw new Error(`store: unknown aggregate field ${f}`)
             const fn = kind.slice(1).toUpperCase()
             const alias = `${kind}_${f}`
             sel.push(f === "_all" ? `COUNT(*) AS ${q(alias)}` : `${fn}(${q(f)}) AS ${q(alias)}`)
@@ -229,6 +232,7 @@ export class StoreEngine {
       },
       groupBy: async (args: Row) => {
         const by = args.by as string[]
+        for (const b of by) if (!fieldOf(MODELS[model], b)) throw new Error(`store: unknown groupBy field ${b}`)
         const w = whereSql(model, args.where as Row | undefined)
         const sel = [...by.map(q)]
         const kinds: string[] = []
@@ -237,6 +241,7 @@ export class StoreEngine {
           if (!spec) continue
           for (const f of Object.keys(spec)) {
             if (!spec[f]) continue
+            if (f !== "_all" && !fieldOf(MODELS[model], f)) throw new Error(`store: unknown aggregate field ${f}`)
             const fn = kind.slice(1).toUpperCase()
             sel.push(f === "_all" ? `COUNT(*) AS ${q(`${kind}_${f}`)}` : `${fn}(${q(f)}) AS ${q(`${kind}_${f}`)}`)
             kinds.push(`${kind}.${f}`)

@@ -21,6 +21,9 @@ const N = quick
 const PORT = 31937
 process.env.NEXUS_NEXUSWIRE = "1"
 process.env.NEXUS_NEXUSWIRE_PORT = String(PORT)
+// §62: بيئة موروثة BRIDGE_HOST=0.0.0.0 كانت تكشف خادم المختبر
+// غير المصادَق على الشبكة مدة القياس — loopback حصرًا هنا.
+process.env.BRIDGE_HOST = "127.0.0.1"
 
 for (const ch of ["guard", "remote", "media"]) {
   const hub = new BridgeHub()
@@ -154,9 +157,15 @@ let comparison = null
 const baselinePath = opt("baseline")
 if (baselinePath) {
   const baseline = JSON.parse(await readFile(baselinePath, "utf8"))
-  comparison = compareReports(baseline, report, {
-    regressionPct: Number(opt("regression-pct") ?? 20),
-  })
+  // §62: خط أساس غير مُتحقق وقيمة NaN كانا يحوّلان بوابة التراجع
+  // إلى ختم مرور — كلاهما خطأ صريح الآن.
+  const baseErrs = validateReport(baseline)
+  if (baseErrs.length) { console.error("خط أساس غير صالح:", baseErrs.join("؛ ")); process.exit(1) }
+  const regressionPct = Number(opt("regression-pct") ?? 20)
+  if (!Number.isFinite(regressionPct) || regressionPct < 0) {
+    console.error("regression-pct غير صالحة"); process.exit(1)
+  }
+  comparison = compareReports(baseline, report, { regressionPct })
 }
 const outPath = opt("out")
 if (outPath) await writeFile(outPath, JSON.stringify(report, null, 2) + "\n")

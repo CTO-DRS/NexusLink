@@ -9,6 +9,7 @@
 // يمرر الترويسات كما وصلت ولا يخترع عنوان عميل.
 import type { IncomingMessage, ServerResponse } from "http"
 import { CORE_API_ROUTES } from "./api-registry"
+import { originAllowed } from "./socket-security"
 
 /** طلب المعالجات: Request قياسي + nextUrl كما كانت تقرأه المسارات. */
 export type CoreRequest = Request & { nextUrl: URL }
@@ -43,6 +44,16 @@ function withNextUrl(req: Request): CoreRequest {
  * و404 لمسار غير مسجل، و405 لطريقة غير معرّفة على مسار مسجل.
  */
 export async function dispatchCoreApi(req: Request): Promise<Response | null> {
+  // §62: حرس CSRF كان في وسيط Next فقط — القلب المستقل بلا Next
+  // كان يقبل POST من أي موقع يزوره المالك بثقة loopback.
+  if (!["GET", "HEAD", "OPTIONS"].includes(req.method)) {
+    const origin = req.headers.get("origin")
+    if (origin && !originAllowed(origin)) {
+      let sameHost = false
+      try { sameHost = new URL(origin).host === req.headers.get("host") } catch { /* رفض */ }
+      if (!sameHost) return Response.json({ ok: false, error: "cross-origin-blocked" }, { status: 403 })
+    }
+  }
   const url = new URL(req.url)
   if (url.pathname !== "/api" && !url.pathname.startsWith("/api/")) return null
   const load = CORE_API_ROUTES[url.pathname]

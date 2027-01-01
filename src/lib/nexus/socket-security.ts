@@ -36,15 +36,18 @@ export function originAllowed(origin: string | undefined): boolean {
   const host = u.hostname.toLowerCase()
   if (LOOPBACK.has(host)) return true
   if (host.endsWith(".local")) return true // mDNS — اسم الكمبيوتر المحلي
-  // نطاقات خاصة (IPv4): 10/8 · 172.16-31 · 192.168 — شبكة المنزل/المكتب
-  const m = host.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/)
+  // نطاقات خاصة (IPv4): 10/8 · 172.16-31 · 192.168/16 حصرًا —
+  // §62: كان الشرط يقبل أي 192.* وأي عنوان mapped، فيمر أصل عام
+  // مثل https://192.0.2.1 أو [::ffff:8.8.8.8] كأنه شبكة منزل.
+  const bare = host.startsWith("::ffff:") ? host.slice(7) : host
+  const m = bare.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/)
   if (m) {
-    const [a, b] = [Number(m[1]), Number(m[2])]
-    if (a === 10 || a === 192) return true
+    const [a, b, c, d] = [Number(m[1]), Number(m[2]), Number(m[3]), Number(m[4])]
+    if ([a, b, c, d].some((n) => n > 255)) return false
+    if (a === 10) return true
+    if (a === 192 && b === 168) return true
     if (a === 172 && b >= 16 && b <= 31) return true
-    if (host.startsWith("[::ffff:")) return true
   }
-  if (host.startsWith("::ffff:")) return true // IPv4-mapped IPv6
   return false
 }
 

@@ -67,7 +67,10 @@ export interface UiRoots {
 export function uiRoots(cwd = process.cwd()): UiRoots {
   const out = join(cwd, "out")
   return {
-    root: existsSync(join(out, "index.html")) ? out : cwd,
+    // §62: بلا تصدير ثابت لا يُخدم جذر المشروع — كان root=cwd فيصل
+    // /.env وdb/*.db وdata/ لأي واصل عبر البوابة. الجذر out حصرًا؛
+    // غيابه يعني صفحات غير موجودة وpublic/static فقط.
+    root: out,
     // أصول التصدير نفسه أولًا: .next قد يكون من بناء standalone أحدث
     // أو أقدم، وخلطهما يكسر الصفحات بصمت.
     staticDir: existsSync(join(out, "_next", "static"))
@@ -79,7 +82,16 @@ export function uiRoots(cwd = process.cwd()): UiRoots {
 }
 
 function safeJoin(base: string, urlPath: string): string | null {
-  const clean = normalize(decodeURIComponent(urlPath)).replace(/^(\.\.[/\\])+/, "")
+  let decoded: string
+  try {
+    decoded = decodeURIComponent(urlPath)
+  } catch {
+    return null // ترميز فاسد (%zz) كان يرمي ويُسقط الطلب بلا رد
+  }
+  if (decoded.includes("\0")) return null
+  const clean = normalize(decoded).replace(/^(\.\.[/\\])+/, "")
+  // ملف مخفي في أي مقطع (.env/.git) لا يُخدم ولو داخل out/public
+  if (clean.split(/[/\\]/).some((seg) => seg.startsWith(".") && seg !== "." && seg !== "..")) return null
   const full = resolve(base, "." + sep + clean)
   return full === resolve(base) || full.startsWith(resolve(base) + sep) ? full : null
 }
@@ -94,6 +106,10 @@ function isFile(p: string | null): p is string {
 
 /** يحل مسار طلب إلى ملف على القرص، أو null إن لم يوجد/هرب */
 export function resolveUiFile(roots: UiRoots, urlPath: string): string | null {
+  // §62: امتداد خارج قائمة MIME لا يُخدم (.db/.env/.sqlite ولو نُسخ
+  // داخل out بالخطأ) — الواجهة لا تحتاج غيرها.
+  const ext = urlPath.slice(urlPath.lastIndexOf(".")).toLowerCase()
+  if (/\.[a-z0-9]+$/i.test(urlPath) && !(ext in MIME)) return null
   if (urlPath.startsWith("/_next/static/")) {
     const rel = urlPath.slice("/_next/static".length)
     const f = safeJoin(roots.staticDir, rel)

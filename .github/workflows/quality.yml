@@ -155,3 +155,6 @@ jobs:
 
       - name: Shell contract (§61 Tauri/Flutter adapters, no leaks)
         run: bun scripts/shell-decouple-verify.mjs
+
+      - name: Adversarial audit fixes (§62 relay trust, origin, UI root, handshake)
+        run: bun scripts/audit-fix-verify.mjs

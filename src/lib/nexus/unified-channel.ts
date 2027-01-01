@@ -72,6 +72,8 @@ export function ensureUnifiedChannel() {
 
     io2.on("connection", (socket: Socket) => {
       const joined = new Map<string, Joined>()
+      // §62: دوّار join/leave يفتح اتصال جسر داخليًا كل مرة بلا حد
+      const joinBucket = new RateBucket(2, 30)
       const local = isLocalSocket(socket.handshake)
       const clientIp = realClientIp(socket.handshake)
       socket.emit("chan:hello", { channels: CHANNELS.map((c) => c.name), at: Date.now() })
@@ -84,6 +86,7 @@ export function ensureUnifiedChannel() {
         const policyError = joinPolicyError(def, local)
         if (policyError) return reply({ ok: false, error: policyError })
         if (joined.has(def.name)) return reply({ ok: true, channel: def.name, already: true })
+        if (!joinBucket.take()) return reply({ ok: false, error: "rate-limited" })
 
         // §58 ترحيل مباشر لسجل معالجات الجسر خلف إيقاف افتراضي:
         // NEXUS_UNIFIED_DIRECT=1 يلغي اتصال socket.io الداخلي لكل
