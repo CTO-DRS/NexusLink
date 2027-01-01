@@ -66,6 +66,16 @@ pub extern "system" fn Java_com_nexuslink_mobile_NexusCoreNative_send(env: JNIEn
     })
 }
 
+#[no_mangle]
+pub extern "system" fn Java_com_nexuslink_mobile_NexusCoreNative_sendControl(env: JNIEnv, _: JClass, s: jlong,
+    frame_type: jint, channel: jint, ack: jint, plaintext: JByteArray) -> jbyteArray {
+    guard(std::ptr::null_mut(), || {
+        let e = unsafe { ep(s) }?;
+        let t = FrameType::from_u8(u8::try_from(frame_type).ok()?)?;
+        out(&env, &e.send_control(t, u8::try_from(channel).ok()?, ack as u32, &bytes(&env, &plaintext)?).ok()?)
+    })
+}
+
 /// يرجع `[status(1)] ‖ header(26) ‖ plaintext`؛ status: 0 جديد، 1 مكرر، 2 قديم، 3 مرفوض، 4 مرفوض ويجب الإغلاق.
 #[no_mangle]
 pub extern "system" fn Java_com_nexuslink_mobile_NexusCoreNative_receive(env: JNIEnv, _: JClass, s: jlong, raw: JByteArray) -> jbyteArray {

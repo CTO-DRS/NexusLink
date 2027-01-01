@@ -36,6 +36,11 @@ impl Endpoint {
         Ok(wire)
     }
 
+    /// إطار تحكم مختوم بلا رقم (join/leave/ack/ping) — seq=0 ولا يُحفظ للإعادة، كما عميل TS وSDK.
+    pub fn send_control(&mut self, t: FrameType, channel: u8, ack: u32, plaintext: &[u8]) -> Result<Vec<u8>, CryptoError> {
+        seal(&self.key, t, channel, 0, 0, ack, &self.core.session, plaintext, None)
+    }
+
     /// يفتح إطارًا واردًا ويطبق النافذة وack التراكمي. ثلاثة فشل = يجب إغلاق الجلسة.
     pub fn receive(&mut self, raw: &[u8]) -> Received {
         let f = match open(&self.key, raw) { Ok(f) => f, Err(_) => { self.tamper += 1; return Received::Rejected; } };

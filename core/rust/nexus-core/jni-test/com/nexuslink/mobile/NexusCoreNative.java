@@ -8,6 +8,7 @@ public final class NexusCoreNative {
   public static native void handshakeFree(long h);
   public static native long establish(long h, byte[] peerPub, byte[] peerNonce, boolean isClient, byte[] session);
   public static native byte[] send(long s, int type, int channel, int flags, int ack, byte[] plaintext);
+  public static native byte[] sendControl(long s, int type, int channel, int ack, byte[] plaintext);
   public static native byte[] receive(long s, byte[] raw);
   public static native void noteAckSent(long s, int channel, int seq);
   public static native byte[] resumeProof(long s, byte[] nonce);
