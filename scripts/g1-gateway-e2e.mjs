@@ -188,7 +188,8 @@ try {
 
   // ---------- 7) أسلاك المصدر: QR يحمل الرمز والهاتف يرسله ----------
   const rd = (p) => fs.readFileSync(path.join(ROOT, p), "utf8")
-  const qr = rd("src/app/api/devices/qr/route.ts")
+  // §53: المعالج انتقل إلى القلب، وroute.ts واجهة Next رقيقة تعيد تصديره
+  const qr = rd("src/lib/nexus/api/devices/qr.ts")
   ok("G1-20 QR الاقتران يحمل الرمز (payload.pair من ensurePairToken) ويعلن LAN+منفذ البوابة بدل loopback",
     qr.includes("ensurePairToken()") && qr.includes("pair: pairRec.token") && qr.includes("isLoopbackHost(host)") && qr.includes("gatewayPort()"))
   const models = rd("nexuslink_mobile/lib/domain/models.dart")
@@ -199,8 +200,12 @@ try {
   const svc = rd("nexuslink_mobile/android/app/src/main/kotlin/com/nexuslink/mobile/AgentForegroundService.kt")
   const sec = rd("nexuslink_mobile/android/app/src/main/kotlin/com/nexuslink/mobile/SecChannel.kt")
   const boot = rd("nexuslink_mobile/android/app/src/main/kotlin/com/nexuslink/mobile/BootReceiver.kt")
+  const uni = rd("nexuslink_mobile/android/app/src/main/kotlin/com/nexuslink/mobile/UnifiedChannel.kt")
+  // §46: القنوات الخمس تمر عبر chanSocket(…, pairToken) ← القناة الموحدة 3012 بالرمز (gatewayQuery)
   ok("G1-22 Android: الخدمة الأصلية تمرر الرمز لكل سوكِت (3006/3007/3005/3003/3009) وتحفظه للإقلاع التلقائي",
-    (svc.match(/AgentServicePrefs\.gatewayQuery\(/g) || []).length === 4 && sec.includes("AgentServicePrefs.gatewayQuery(secPort, pairToken)")
+    (svc.match(/chanSocket\(host, port, mode, \w+, pairToken\)/g) || []).length === 4
+    && sec.includes("chanSocket(host, port, mode, secPort, pairToken)")
+    && uni.includes("AgentServicePrefs.gatewayQuery(UNIFIED_PORT, pairToken)")
     && svc.includes("KEY_PAIR_TOKEN, pairToken") && boot.includes("KEY_PAIR_TOKEN") && !svc.includes('opts.query = "XTransformPort='))
   const proc = rd("apps/desktop/src-tauri/src/procman.rs")
   ok("G1-23 سطح المكتب: Next على 127.0.0.1 حصرًا (لا تجاوز للبوابة) ومسار رمز واحد للطرفين في مجلد البيانات",
