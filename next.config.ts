@@ -40,13 +40,20 @@ const STATIC_SOURCES = [
   "/seo/:path*",
 ]
 
+// §60: بناء ثابت صريح بعلم — الافتراضي standalone كما هو حرفيًا،
+// والرجوع حذف العلم. الصور بلا محسّن خادم في الثابت (تُخدم كما هي).
+const STATIC_EXPORT = process.env.NEXUS_STATIC_EXPORT === "1"
+
 const nextConfig: NextConfig = {
-  output: "standalone",
+  output: STATIC_EXPORT ? "export" : "standalone",
+  ...(STATIC_EXPORT ? { images: { unoptimized: true } } : {}),
   // رقم الإصدار الحقيقي في الواجهة (كان «2.4.1» ثابتًا في «حول التطبيق»)
   env: { NEXT_PUBLIC_APP_VERSION: pkg.version },
   reactStrictMode: true,
   // G7 — لا ترويسة X-Powered-By تكشف إطار الخادم
   poweredByHeader: false,
+  // التصدير الثابت لا خادم Next يطبقها — خادم الواجهة §59 يضعها حرفيًا.
+  ...(STATIC_EXPORT ? {} : {
   async headers() {
     return [
       {
@@ -59,6 +66,7 @@ const nextConfig: NextConfig = {
       })),
     ]
   },
+  }),
 };
 
 export default nextConfig;

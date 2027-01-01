@@ -26,7 +26,12 @@ export default async function RootLayout({
   // في CSP — بلا nonce سيرفضه المتصفح فورًا (script-src nonce + strict-dynamic).
   // قراءة headers() تجعل التخطيط ديناميكيًا — التكلفة مللي ثوانٍ محليًا مقابل
   // قفل XSS كامل (موثقة بصدق في §FA-18).
-  const nonce = (await headers()).get("x-nonce") ?? undefined;
+  // §60: في التصدير الثابت لا وسيط يضع nonce — خادم الواجهة §59 يحقنه
+  // عند الخدمة في وسوم script. وضع Next كما هو: nonce من الوسيط.
+  const nonce =
+    process.env.NEXUS_STATIC_EXPORT === "1"
+      ? undefined
+      : ((await headers()).get("x-nonce") ?? undefined);
   // G2/P0: علم العرض التوضيحي يُقرأ وقت الطلب على الخادم ويُمرَّر خاصيةً (قيمة منطقية فقط)
   const demo = isDemoMode();
   return (

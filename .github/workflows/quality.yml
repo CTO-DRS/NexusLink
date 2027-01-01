@@ -149,3 +149,6 @@ jobs:
       # P1 — transfer v2 (§8.6): parallel pieces, hash per piece, resume, root, v1 unchanged
       - name: Transfer v2 E2E (P1)
         run: node scripts/xfer-v2-e2e.mjs
+
+      - name: Static export over owned UI server (§60 five pages, desktop gate)
+        run: bun run build:static && bun scripts/static-export-verify.mjs
