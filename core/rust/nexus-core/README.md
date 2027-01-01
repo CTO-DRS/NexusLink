@@ -16,3 +16,11 @@ cargo test --manifest-path core/rust/nexus-core/Cargo.toml
 
 الاختبارات تقرأ `spec/nexuswire/v1/vectors.json` نفسه الذي يتحقق منه تنفيذ TypeScript، فالتنفيذان متطابقان بايتًا ببايت.
 البدائيات من RustCrypto/dalek (Rust خالص، بلا C). الربط بأندرويد عبر JNI هو المرحلة ٣.
+
+## ربط أندرويد (المرحلة ٣)
+
+- `--features jni` يضيف `src/jni.rs`: مقابض `Long` للمصافحة والجلسة (`Endpoint`)، والمفتاح لا يغادر Rust، ولا panic يعبر حدود JNI.
+- الطرف Kotlin: `nexuslink_mobile/.../NexusCoreNative.kt`، إيقاف افتراضي (`available=false` بلا .so).
+- `android.yml` يبني `libnexus_core.so` لـ arm64-v8a/armeabi-v7a/x86_64 بـ cargo-ndk ويضعها في jniLibs.
+- `jni-test/run.sh`: اختبار JNI حقيقي على JVM المضيف بنفس رموز أندرويد (12 فحصًا: مصافحة، إرسال/استقبال، مكرر، عبث ثلاثي = إغلاق، استئناف، مقابض خاطئة بلا انهيار).
+- لم يُختبر على جهاز أندرويد حقيقي بعد.

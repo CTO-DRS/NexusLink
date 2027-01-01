@@ -101,6 +101,8 @@ jobs:
         run: bun scripts/nexuswire-vectors.mjs
       - name: nexus-core (Rust) matches NexusWire v1 vectors (D3-1 phase 2)
         run: cargo test --quiet --manifest-path core/rust/nexus-core/Cargo.toml
+      - name: nexus-core JNI round-trip on host JVM (D3-1 phase 3)
+        run: bash core/rust/nexus-core/jni-test/run.sh
 
       - name: Core boots without Next (§53)
         run: bun scripts/core-decouple-verify.mjs

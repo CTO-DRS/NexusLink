@@ -97,3 +97,4 @@ scripts/hardening-verify/target/
 # §49 — حالة تشغيل النفق والسجل (لا تُلتزم أبدًا — مصدر الحقيقة محلي عابر)
 .zstate/
 core/rust/nexus-core/target/
+nexuslink_mobile/android/app/src/main/jniLibs/**/libnexus_core.so

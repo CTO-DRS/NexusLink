@@ -6,12 +6,16 @@
 //! مباشرة وبأندرويد عبر JNI/FFI في المرحلة ٣.
 
 pub mod crypto;
+pub mod endpoint;
 pub mod frame;
 pub mod msg;
 pub mod rate;
 pub mod session;
+#[cfg(feature = "jni")]
+pub mod jni;
 
 pub use crypto::{derive_key, open, resume_proof, seal, verify_resume_proof, Handshake, CryptoError};
+pub use endpoint::Endpoint;
 pub use frame::{decode, encode, header, Channel, DecodeError, Frame, FrameType, CHANNELS};
 pub use msg::{decode_msg, encode_msg, MsgError};
 pub use rate::RateBucket;
