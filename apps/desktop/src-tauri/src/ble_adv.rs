@@ -45,12 +45,11 @@ fn start_adapter(payload: &[u8; 13]) -> Result<Box<dyn Advertiser>, AdvError> {
 #[cfg(target_os = "linux")]
 mod linux {
     use super::*;
-    use std::process::Command;
 
     pub struct BtmgmtAdv;
     impl Advertiser for BtmgmtAdv {
         fn stop(&mut self) {
-            let _ = Command::new("btmgmt").args(["rm-adv", "1"]).output();
+            let _ = crate::winproc::cmd("btmgmt").args(["rm-adv", "1"]).output();
         }
     }
 
@@ -64,8 +63,8 @@ mod linux {
         let adv = hex(&encode_adv_data());
         let scan = hex(&encode_scan_response(payload));
         // نسخة سابقة عالقة من حقبة أقدم تُزال أولاً، فشلها لا يحجب.
-        let _ = Command::new("btmgmt").args(["rm-adv", "1"]).output();
-        let out = Command::new("btmgmt")
+        let _ = crate::winproc::cmd("btmgmt").args(["rm-adv", "1"]).output();
+        let out = crate::winproc::cmd("btmgmt")
             .args(["add-adv", "-d", &adv, "-s", &scan, "1"])
             .output()
             .map_err(|_| AdvError::AdapterUnavailable {

@@ -25,7 +25,8 @@ if (!process.argv.includes("--check")) {
 const readme = read("README.md").match(/(\d+) فحص E2E/)?.[1]
 const site = read("public/NexusLink-Release-Page.html").match(/<b>(\d+)<\/b><span data-i="stat4">/)?.[1]
 const bad = []
-if (Number(readme) !== count) bad.push(`README.md=${readme}`)
+// README لا يحمل الرقم عمدًا منذ §63 (release-docs-verify يمنع رقم الفحص في README) — إن عاد فيجب أن يطابق
+if (readme !== undefined && Number(readme) !== count) bad.push(`README.md=${readme}`)
 if (Number(site) !== count) bad.push(`NexusLink-Release-Page.html stat4=${site}`)
 if (bad.length) {
   console.error(`E2E count mismatch — ledger=${count} · ${bad.join(" · ")}`)
